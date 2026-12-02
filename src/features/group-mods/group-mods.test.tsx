@@ -304,6 +304,22 @@ describe("research body, review states and legacy routes",()=>{
   expect(html).toContain("正在打开组内 MOD");
   expect(html).not.toContain("正在加载日报索引");
  });
+ it("resolves historical snapshot aliases while verifying canonical file and payload hashes",async()=>{
+  validateIndex(index);
+  for(const snapshot of index.snapshots){
+   const raw=Object.entries(frozen).find(([key])=>key.endsWith(snapshot.bundlePath!))![1];
+   for(const alias of snapshot.aliases||[]){
+    expect((await decodeBundle(raw,index,alias)).payloadSha256).toBe(snapshot.snapshotId);
+    await expect(decodeBundle(raw+" ",index,alias)).rejects.toThrow("文件校验");
+   }
+  }
+  for(const aliases of [[row.snapshotId],["../escape"],[row.aliases![0],row.aliases![0]]]){
+   const invalid=structuredClone(index);invalid.snapshots.find(s=>s.snapshotId===row.snapshotId)!.aliases=aliases;
+   expect(()=>validateIndex(invalid)).toThrow("别名");
+  }
+  const collision=structuredClone(index);collision.snapshots[0].aliases=[row.aliases![0]];
+  expect(()=>validateIndex(collision)).toThrow("别名");
+ });
  it("validates frozen bundle hashes and rejects traversal, nonexistent snapshots and tampering",async()=>{
   expect(await decodeBundle(text,index,row.snapshotId)).toEqual(bundle);
   expect(()=>validateIndex({...index,snapshots:[{...row,bundlePath:"../escape.json"}]})).toThrow();

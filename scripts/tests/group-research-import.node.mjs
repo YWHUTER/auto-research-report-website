@@ -238,3 +238,35 @@ test("published MOD topic contexts and citations resolve to published topics",as
   checkReferences(payload.coverage,payload.sourceSnapshots);
  }
 });
+
+
+test("public snapshot aliases reject invalid or conflicting identities",async()=>{
+ const directory=await mkdtemp(path.join(os.tmpdir(),"group-alias-validation-"));
+ const row=registry.snapshots.find(item=>item.snapshotId===registry.currentSnapshotId);
+ const single={...registry,snapshots:[row]};
+ await mkdir(path.join(directory,path.dirname(row.bundlePath)),{recursive:true});
+ await writeFile(path.join(directory,row.bundlePath),await readFile(path.join(root,"public/group-research",row.bundlePath)));
+ for(const aliases of ["invalid",["../escape"],[row.snapshotId],[row.aliases[0],row.aliases[0]]]){
+  await writeFile(path.join(directory,"index.json"),JSON.stringify({...single,snapshots:[{...row,aliases}]}));
+  await assert.rejects(verifyPublic(directory),/alias/i);
+ }
+ await writeFile(path.join(directory,"index.json"),JSON.stringify(single));
+ assert.equal((await verifyPublic(directory)).currentSnapshotId,row.snapshotId);
+});
+
+test("retrieval profiles resolve every MOD source to its indexed bundle",async()=>{
+ const profiles=JSON.parse(await readFile(path.join(root,"data/group-research/retrieval-profiles.json"),"utf8"));
+ const scope=registry.snapshots.find(row=>row.snapshotId===profiles.scope.snapshotId);
+ assert.equal(profiles.scope.sourceFile,"public/group-research/"+scope.bundlePath);
+ assert.equal(profiles.scope.sourceSha256,scope.bundleSha256);
+ const bundles=new Map();
+ for(const profile of profiles.profiles){
+  const source=profile.source,row=registry.snapshots.find(item=>item.snapshotId===source.snapshotId);
+  assert.ok(row,profile.modId);
+  assert.equal(source.sourceFile,"public/group-research/"+row.bundlePath);
+  if(!bundles.has(source.sourceFile))bundles.set(source.sourceFile,JSON.parse(await readFile(path.join(root,source.sourceFile),"utf8")));
+  const mod=source.jsonPointer.split("/").slice(1).reduce((value,key)=>value[key],bundles.get(source.sourceFile));
+  assert.equal(mod.id,profile.modId);
+  assert.deepEqual(mod.sourceRefs,source.officialSourceRefs);
+ }
+});
