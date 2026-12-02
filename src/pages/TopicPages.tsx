@@ -12,6 +12,7 @@ import AclGraphTopic, { AclGraphTopicCard } from "./AclGraphTopic";
 import { getAclGraphAnalysisStats } from "./aclgraph-analysis";
 import SpecDecTopic, { SpecDecTopicCard } from "./SpecDecTopic";
 import EngineeringTopicWorkbench, { EngineeringTopicCard } from "./EngineeringTopicWorkbench";
+import RequestSchedulingTopic, { RequestSchedulingCard } from "./RequestSchedulingTopic";
 
 export type Entry = {
   workId: string;
@@ -69,7 +70,9 @@ export default function TopicPages({ index, error }: { index?: TopicIndex; error
     <div className="topic-page">
       {topic && <RelatedGroupMods topicId={topic.id} />}
       {topic ? (
-        topic.id === "distributed-inference-control-plane" ? (
+        topic.id === "request-scheduling" ? (
+          <RequestSchedulingTopic />
+        ) : topic.id === "distributed-inference-control-plane" ? (
           <ControlPlaneTopic topic={topic} />
         ) : topic.id === "aclgraph" ? (
           <AclGraphTopic />
@@ -106,7 +109,9 @@ export default function TopicPages({ index, error }: { index?: TopicIndex; error
 
           <ul className="topic-directory">
             {publishedTopics.map((row) =>
-              row.id === "distributed-inference-control-plane" ? (
+              row.id === "request-scheduling" ? (
+                <RequestSchedulingCard key={row.id} />
+              ) : row.id === "distributed-inference-control-plane" ? (
                 <ControlPlaneCard key={row.id} topic={row} />
               ) : row.id === "aclgraph" ? (
                 <AclGraphTopicCard key={row.id} />

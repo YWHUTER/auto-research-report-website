@@ -2,6 +2,57 @@
   "schemaVersion": 2,
   "topics": [
     {
+      "id": "request-scheduling",
+      "title": "请求调度",
+      "description": "单实例请求准入与连续批处理：迭代级组批、Prefill / Decode 预算、多租户公平性、优先级与 KV 压力。负责人：姚世文。",
+      "labels": {
+        "priority": "优先级与显存压力"
+      },
+      "coverage": {
+        "firstDay": "2026-12-02",
+        "lastDay": "2026-12-02",
+        "days": 1,
+        "prs": 2
+      },
+      "counts": {
+        "total": 2,
+        "byRepository": {
+          "vllm": 2,
+          "vllm-ascend": 0
+        }
+      },
+      "entries": [
+        {
+          "workId": "github:vllm-project/vllm#62253",
+          "title": "在线与离线 Beam Search 保留请求调度优先级",
+          "repository": "vllm",
+          "url": "https://github.com/vllm-project/vllm/pull/62253",
+          "day": "2026-12-02",
+          "version": "b65a754dca7be282941b7acedf3d3ead810276be",
+          "number": "PR62253",
+          "label": "priority",
+          "reason": "2026-12-02 人工核查原始 PR 元数据、描述与代码补丁；日期为专题核查日，不冒充日报条目。",
+          "method": "manual",
+          "summary": "在线与离线 Beam Search 保留请求调度优先级；完整触发条件、验证边界和来源见专题卡片。",
+          "stage": "scheduling"
+        },
+        {
+          "workId": "github:vllm-project/vllm#61976",
+          "title": "低优先级请求自抢占后继续调度后续运行请求",
+          "repository": "vllm",
+          "url": "https://github.com/vllm-project/vllm/pull/61976",
+          "day": "2026-12-02",
+          "version": "8fc06f2473ceca66945a3fc236484b238d8bb8c1",
+          "number": "PR61976",
+          "label": "priority",
+          "reason": "2026-12-02 人工核查原始 PR 元数据、描述与代码补丁；日期为专题核查日，不冒充日报条目。",
+          "method": "manual",
+          "summary": "低优先级请求自抢占后继续调度后续运行请求；完整触发条件、验证边界和来源见专题卡片。",
+          "stage": "scheduling"
+        }
+      ]
+    },
+    {
       "counts": {
         "byLabel": {
           "capture": 4,

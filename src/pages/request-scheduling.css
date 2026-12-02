@@ -1,0 +1,42 @@
+.sched-guide { display: grid; gap: 2.5rem; color: var(--ink-primary); font: .9375rem/1.8 var(--font-sans); overflow-wrap: anywhere; }
+.sched-guide *, .sched-guide *::before, .sched-guide *::after { box-sizing: border-box; min-width: 0; }
+.sched-guide :is(h2,h3,p,figure) { margin: 0; }
+.sched-guide section { display: grid; gap: 1rem; }
+.sched-guide h2 { font-size: clamp(1.2rem,2.5vw,1.65rem); line-height: 1.5; }
+.sched-guide h3 { font-size: 1rem; }
+.sched-guide p, .sched-guide dd, .sched-guide figcaption { color: var(--ink-secondary); }
+.sched-guide a { color: var(--brand-primary); text-underline-offset: .2em; }
+.sched-intro, .sched-sources { padding: clamp(1rem,3vw,1.8rem); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.sched-kicker { font-size: .75rem; letter-spacing: .08em; font-weight: 700; }
+.sched-reading { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .65rem; }
+.sched-reading a { padding: .65rem; border: 1px solid var(--border-default); border-radius: var(--radius-sm); text-decoration: none; background: var(--bg-subtle); }
+.sched-figure { padding: clamp(.9rem,2vw,1.5rem); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); display: grid; gap: 1.1rem; }
+.sched-flow { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); list-style: none; padding: 0; margin: 0; gap: .8rem; counter-reset: step; }
+.sched-flow li { display: grid; gap: .5rem; padding: 1rem; border: 1px solid var(--border-default); background: var(--bg-subtle); border-radius: var(--radius-md); }
+.sched-flow strong::before { counter-increment: step; content: counter(step,decimal-leading-zero) " → "; color: var(--brand-primary); }
+.sched-flow span { font-size: .85rem; color: var(--ink-secondary); }
+.sched-guide figcaption { font-size: .8rem; line-height: 1.7; }
+.sched-terms { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; gap: 1rem; }
+.sched-terms div { border-left: 3px solid var(--brand-primary); padding-left: 1rem; }
+.sched-terms dt { font-weight: 700; }
+.sched-terms dd { margin: .3rem 0 0; }
+.sched-batch-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.sched-batch-grid ol { margin: .5rem 0 0; padding-left: 1.5rem; }
+.sched-controls { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+.sched-controls button { font: inherit; color: var(--ink-primary); cursor: pointer; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); padding: .6rem .9rem; }
+.sched-controls button[aria-pressed=true] { color: var(--brand-primary); background: var(--brand-soft); border-color: var(--brand-primary); }
+.sched-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.sched-controls input { max-width: 100%; accent-color: var(--brand-primary); }
+.sched-controls output { font-weight: 750; color: var(--brand-primary); }
+.sched-tokens { display: flex; gap: .4rem; flex-wrap: wrap; }
+.sched-tokens span { width: 2.35rem; height: 2.35rem; display: grid; place-items: center; border: 1px solid var(--border-default); border-radius: var(--radius-sm); font-weight: 700; }
+.sched-token-decode { color: var(--ink-primary); background: var(--bg-subtle); }
+.sched-token-prefill { color: var(--brand-primary); background: var(--brand-soft); }
+.sched-table-wrap { overflow-x: auto; border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.sched-guide table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+.sched-guide caption { padding: .8rem; text-align: left; color: var(--ink-secondary); }
+.sched-guide :is(th,td) { text-align: left; padding: .8rem; vertical-align: top; border-top: 1px solid var(--border-default); }
+.sched-guide thead th { background: var(--bg-subtle); }
+.sched-guide :is(a,button,input):focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 3px; }
+@media (max-width: 760px) { .sched-flow,.sched-reading { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 480px) { .sched-flow,.sched-batch-grid,.sched-terms { grid-template-columns: 1fr; } .sched-guide :is(th,td) { padding: .55rem; } }
