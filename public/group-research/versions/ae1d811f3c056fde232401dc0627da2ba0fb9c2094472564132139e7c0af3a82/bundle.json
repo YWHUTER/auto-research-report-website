@@ -16,16 +16,12 @@
       },
       "deploymentProvenanceBeforeAfterEqual": true
     },
-    "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe",
+    "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64",
     "activeSourceIds": [
-      "github:vllm-project/vllm#54625@e9a74cc6d5e797ea3057627e4766f55a5661fdc18f9959461a642b3d221fef09",
       "github:vllm-project/vllm#59774@60010af359b71bf2b9d56f0c6cdf14e081f7ddca60031523654874d293e4d08c",
       "github:vllm-project/vllm#60130@ec9b13d3e2f03ea60995159e02114d13bf89e41a902de894eef32f5c1ffb673d",
       "github:vllm-project/vllm#61589@77d3e09ff72fe3e0a4c97b14f2411d3c17d989c23f8881b92d348667de3f2f45",
-      "github:vllm-project/vllm#66052@5543dbdcacf082a3242c216094b29970ed91eeda29d25a8ad67d320c8255508f",
       "github:vllm-project/vllm#66558@dc4b63c2ac976c59755b53f28d3dfb09cf59f16e018dabfe501b7b9c644f86f3",
-      "github:vllm-project/vllm#67489@fbe4aff9a1e2758b57b0fd4fe323f5063a7af9bbee2a6a98be85410b24cde87e",
-      "github:vllm-project/vllm#69401@9ad5e7d194108b53f426f0959666c187d184a44afe1db0cefc51e2d0d2fc52a6",
       "github:vllm-project/vllm-ascend#19708@eaf294999a0b193e00f0c48fada104aeda62ba276ee8357df2ef928cf0cfd680",
       "github:vllm-project/vllm-ascend#19976@207556b0bc51e34749b228fe05e7a222a6f026d2ff0d7376dc0a7aa3f30d3c91",
       "github:vllm-project/vllm-ascend#21191@6fe57d99002aae2008218a5bbb71e65cbaa19dac87f32c25b730558e4c69bf6c",
@@ -57,24 +53,6 @@
           "jsonPointer": "/body"
         },
         "reviewScope": "本轮核对 PR 说明与相关代码补丁定位；未审计全部代码，未运行或复现实验。",
-        "reportReferences": [
-          {
-            "role": "daily_main",
-            "href": "/reports/2026-10-24?version=73d0302412d8b535dcc4acbf829bfa298830d4509d3a357b69fb7cc87c57b778&section=A3",
-            "day": "2026-10-24",
-            "version": "73d0302412d8b535dcc4acbf829bfa298830d4509d3a357b69fb7cc87c57b778",
-            "entryNumber": "A3",
-            "title": "日报 2026-10-24 · A3",
-            "observationId": "obs:4ff8299e560b481d151e2ac4300a9f27"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/kv-cache?view=evidence&q=github%3Avllm-project%2Fvllm-ascend%2319708",
-            "version": "2026-11-23",
-            "title": "专题出处：[Feature][Proxy] Add opt-in ",
-            "observationId": "obs:7a462b441d36d2513bd23dc6323d2174"
-          }
-        ],
         "publicExcerpt": "可选会话亲和，以会话和模型身份作rendezvous hashing，后续轮次尽量回到同一端点。"
       },
       {
@@ -99,30 +77,6 @@
           "jsonPointer": "/body"
         },
         "reviewScope": "本轮核对 PR 说明与相关代码补丁定位；未审计全部代码，未运行或复现实验。",
-        "reportReferences": [
-          {
-            "role": "daily_main",
-            "href": "/reports/2026-10-27?version=dff5d350da31c9699c00b4471feb9ebec2297215412279a3138fb368c97ddefd&section=A1",
-            "day": "2026-10-27",
-            "version": "dff5d350da31c9699c00b4471feb9ebec2297215412279a3138fb368c97ddefd",
-            "entryNumber": "A1",
-            "title": "日报 2026-10-27 · A1",
-            "observationId": "obs:e3e5988c1123cc2c5a9d12553ab651b4"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/aclgraph?view=report&legacy=1&part=survey-ref-E6",
-            "title": "专题出处：Ascend #19976：声明式Triton预热与并行",
-            "observationId": "obs:45d22d8ddd6fc61330e8729f2d7965e2"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/aclgraph?view=report",
-            "version": "2026-11-24",
-            "title": "专题出处：[Refactor][Triton] triton wa",
-            "observationId": "obs:79f706cb19239d079c135aa315bada08"
-          }
-        ],
         "publicExcerpt": "将五份手写逐算子预热脚本迁到 VllmTritonJitKernel/JitWarmupRegistry；编译键与算子共置，在构造窗口登记，ACL Graph 捕获前执行串行或并行编译。"
       },
       {
@@ -147,80 +101,7 @@
           "jsonPointer": "/body"
         },
         "reviewScope": "本轮核对 PR 说明与相关代码补丁定位；未审计全部代码，未运行或复现实验。",
-        "reportReferences": [
-          {
-            "role": "daily_main",
-            "href": "/reports/2026-11-12?version=112a1cfa2247762027a7002aab6f6d0a6524be18d58ca7ecad10dc6a37019864&section=A4",
-            "day": "2026-11-12",
-            "version": "112a1cfa2247762027a7002aab6f6d0a6524be18d58ca7ecad10dc6a37019864",
-            "entryNumber": "A4",
-            "title": "日报 2026-11-12 · A4",
-            "observationId": "obs:d9458fab5c7c79c714727f4799bead14"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/aclgraph?view=report&legacy=1&part=survey-ref-E1",
-            "title": "专题出处：Ascend #21191：复用设备查询边界以避免冗余H",
-            "observationId": "obs:23b7edf052ca5636e37b38f4ee5d7c9c"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/aclgraph?view=report",
-            "version": "2026-11-24",
-            "title": "专题出处：[Performance][Attention] Reu",
-            "observationId": "obs:b8e3108f47cb17583236436adf85e852"
-          }
-        ],
         "publicExcerpt": "PR复用设备query boundaries以去掉冗余H2D。"
-      },
-      {
-        "id": "github:vllm-project/vllm#54625@e9a74cc6d5e797ea3057627e4766f55a5661fdc18f9959461a642b3d221fef09",
-        "canonicalWorkId": "github:vllm-project/vllm#54625",
-        "kind": "pr",
-        "title": "[Core] Add cache-aware admission ordering",
-        "titleZh": "增加基于驻留前缀的缓存感知准入排序",
-        "url": "https://github.com/vllm-project/vllm/pull/54625",
-        "observedOn": "2026-11-26",
-        "version": {
-          "headSha": "f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c",
-          "baseSha": "e423d357254a2438dd6c58505c3ade7e3be33197",
-          "mergeCommitSha": "2a777ce26e8315fa503ac5e88b595235d1c2b928",
-          "bodySha256": "f2d6dea298730004869b800e8b633efc07db7e52107fe35c5fa9c1107d98dfe3",
-          "state": "closed",
-          "merged": true,
-          "draft": false
-        },
-        "contentSha256": "887c26e337f469980fe024a267e5eeee10b43c946261f53f096a47ff11cde814",
-        "locator": {
-          "jsonPointer": "/body"
-        },
-        "reviewScope": "核对原始 PR 说明与生产文件补丁；固定 head 定位。作者实验按其声明版本保留；本站未运行或复现。",
-        "reportReferences": [
-          {
-            "role": "daily_main",
-            "href": "/reports/2026-11-05?version=880f2531c1438a6b63f45726ce69485dfb316b41472b716a8405aee2ef13a917&section=V4",
-            "day": "2026-11-05",
-            "version": "880f2531c1438a6b63f45726ce69485dfb316b41472b716a8405aee2ef13a917",
-            "entryNumber": "V4",
-            "title": "日报 2026-11-05 · V4",
-            "observationId": "obs:26121621841fd64d8444146d14257c18"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/kv-cache?view=compare&part=kv-pr-54625",
-            "version": "2026-11-17",
-            "title": "专题出处：先接纳能复用设备内前缀的请求",
-            "observationId": "obs:3fc0c0a3ec7454ad7a36ab742c7f26fd"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/kv-cache?view=evidence&q=github%3Avllm-project%2Fvllm%2354625",
-            "version": "2026-11-23",
-            "title": "专题出处：[Core] Add cache-aware admis",
-            "observationId": "obs:461c331647702d399147a4cca4d1d16c"
-          }
-        ],
-        "publicExcerpt": "在有界的先进先出（FCFS） 等待窗口中按驻留 GPU 前缀长度排序，使用无副作用命中查询，保留阻塞和已部分计算请求的位置。"
       },
       {
         "id": "github:vllm-project/vllm#59774@60010af359b71bf2b9d56f0c6cdf14e081f7ddca60031523654874d293e4d08c",
@@ -244,32 +125,6 @@
           "jsonPointer": "/body"
         },
         "reviewScope": "本轮核对 PR 说明与相关代码补丁定位；未审计全部代码，未运行或复现实验。",
-        "reportReferences": [
-          {
-            "role": "daily_main",
-            "href": "/reports/2026-10-26?version=424fe883df6a9e2644172ac227f39ed36d105343925065004b2ee8e45cdde8ca&section=V5",
-            "day": "2026-10-26",
-            "version": "424fe883df6a9e2644172ac227f39ed36d105343925065004b2ee8e45cdde8ca",
-            "entryNumber": "V5",
-            "title": "日报 2026-10-26 · V5",
-            "observationId": "obs:c489e2d97931666cd955d876a9756ee5"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/kv-cache?view=evidence&q=github%3Avllm-project%2Fvllm%2359774",
-            "version": "2026-11-23",
-            "title": "专题出处：[ROCm] Octave KV (`ROCM_OCTA",
-            "observationId": "obs:52f6517799d36ec746b879c9e22b4176"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/speculative-decoding?view=evidence&q=github%3Avllm-project%2Fvllm%2359774",
-            "day": "2026-10-26",
-            "version": "424fe883df6a9e2644172ac227f39ed36d105343925065004b2ee8e45cdde8ca",
-            "title": "专题出处：压缩 KV 缓存以容纳更长的上下文",
-            "observationId": "obs:8da3046e0e00d9e10833972083ed185d"
-          }
-        ],
         "publicExcerpt": "ROCM_OCTAVE使用针对gfx1100/gfx942的HIP低位KV后端，并限制配置范围。"
       },
       {
@@ -294,24 +149,6 @@
           "jsonPointer": "/body"
         },
         "reviewScope": "本轮核对 PR 说明与相关代码补丁定位；未审计全部代码，未运行或复现实验。",
-        "reportReferences": [
-          {
-            "role": "daily_main",
-            "href": "/reports/2026-11-07?version=597ad9bbe3e0811b794d8b7bc71357dfc39ed4831b0cb065973dde97a185d55d&section=V2",
-            "day": "2026-11-07",
-            "version": "597ad9bbe3e0811b794d8b7bc71357dfc39ed4831b0cb065973dde97a185d55d",
-            "entryNumber": "V2",
-            "title": "日报 2026-11-07 · V2",
-            "observationId": "obs:993de82e97e1dc5628075a59511e7c0b"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/kv-cache?view=evidence&q=github%3Avllm-project%2Fvllm%2360130",
-            "version": "2026-11-23",
-            "title": "专题出处：[KV Offload] SimpleCPUOffloa",
-            "observationId": "obs:a3842344cad8789e087fec03280f52ee"
-          }
-        ],
         "publicExcerpt": "SimpleCPUOffload按rank把KV视图放在单一host mapping，另有HugeTLB与注册边界处理。"
       },
       {
@@ -336,67 +173,7 @@
           "jsonPointer": "/body"
         },
         "reviewScope": "本轮核对 PR 说明与相关代码补丁定位；未审计全部代码，未运行或复现实验。",
-        "reportReferences": [
-          {
-            "role": "daily_main",
-            "href": "/reports/2026-10-26?version=424fe883df6a9e2644172ac227f39ed36d105343925065004b2ee8e45cdde8ca&section=V2",
-            "day": "2026-10-26",
-            "version": "424fe883df6a9e2644172ac227f39ed36d105343925065004b2ee8e45cdde8ca",
-            "entryNumber": "V2",
-            "title": "日报 2026-10-26 · V2",
-            "observationId": "obs:332e41c7a4079d3139f5b9560e85cbd2"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/speculative-decoding?view=report&edition=2026-11-18&part=survey-ref-E5",
-            "title": "专题出处：Lookahead Block Hash for EAG",
-            "observationId": "obs:1807bf35904e15de702e2622204088f0"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/speculative-decoding?view=evidence&q=github%3Avllm-project%2Fvllm%2361589",
-            "day": "2026-10-26",
-            "version": "424fe883df6a9e2644172ac227f39ed36d105343925065004b2ee8e45cdde8ca",
-            "title": "专题出处：确认后续文本一致后复用最后一个缓存块",
-            "observationId": "obs:3bca6d845d064e77411e01102a8424e2"
-          }
-        ],
         "publicExcerpt": "PR给EAGLE/EAGLE3/MTP本地前缀缓存的块哈希加入lookahead身份；有KV connector时保留旧路径。"
-      },
-      {
-        "id": "github:vllm-project/vllm#66052@5543dbdcacf082a3242c216094b29970ed91eeda29d25a8ad67d320c8255508f",
-        "canonicalWorkId": "github:vllm-project/vllm#66052",
-        "kind": "pr",
-        "title": "[Bugfix][DSA] Stage ShardQ indexer indices in fresh host memory each step",
-        "titleZh": "每步使用独立主机内存暂存 ShardQ 索引",
-        "url": "https://github.com/vllm-project/vllm/pull/66052",
-        "observedOn": "2026-11-26",
-        "version": {
-          "headSha": "6fdccc780ef31947b56cbfc7d67c26067322531f",
-          "baseSha": "565932f97425111bf6514a52702e4200dc1098fc",
-          "mergeCommitSha": "12eb1d4eec9288b21f5d6d0ac31ffe84f47d91da",
-          "bodySha256": "1daaf433d8c54af229cf33a4dde04e6ea53e698b5fef0d4e6c0d17850a62a869",
-          "state": "closed",
-          "merged": true,
-          "draft": false
-        },
-        "contentSha256": "0c128dfc86d23982d4ee1f87c95b4effde153b454a5c3598b1d5081fb5e20339",
-        "locator": {
-          "jsonPointer": "/body"
-        },
-        "reviewScope": "核对原始 PR 说明与生产文件补丁；固定 head 定位。作者实验按其声明版本保留；本站未运行或复现。",
-        "reportReferences": [
-          {
-            "role": "daily_main",
-            "href": "/reports/2026-11-24?version=f2be123e128c64d7303bda9daf3b741c6c5458a5b62d6f724f2cbed980c866ae&section=V8",
-            "day": "2026-11-24",
-            "version": "f2be123e128c64d7303bda9daf3b741c6c5458a5b62d6f724f2cbed980c866ae",
-            "entryNumber": "V8",
-            "title": "日报 2026-11-24 · V8",
-            "observationId": "obs:5d898248234a85ce93aaae8671831f38"
-          }
-        ],
-        "publicExcerpt": "ShardQ 索引和 query ranges 每步使用独立 NumPy 源，经 async_tensor_h2d 暂存；主机分配器把暂存块保留到 DMA 完成。"
       },
       {
         "id": "github:vllm-project/vllm#66558@dc4b63c2ac976c59755b53f28d3dfb09cf59f16e018dabfe501b7b9c644f86f3",
@@ -420,109 +197,7 @@
           "jsonPointer": "/body"
         },
         "reviewScope": "本轮核对 PR 说明与相关代码补丁定位；未审计全部代码，未运行或复现实验。",
-        "reportReferences": [
-          {
-            "role": "daily_main",
-            "href": "/reports/2026-11-09?version=9de45ccb271e6f43aada611152a196fc9edb7c4c86d50c7b7471263c322bf0f1&section=V7",
-            "day": "2026-11-09",
-            "version": "9de45ccb271e6f43aada611152a196fc9edb7c4c86d50c7b7471263c322bf0f1",
-            "entryNumber": "V7",
-            "title": "日报 2026-11-09 · V7",
-            "observationId": "obs:9e4d18e25308b5eeee78fe9c1e705f5d"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/kv-cache?view=compare&part=kv-pr-66558",
-            "version": "2026-11-17",
-            "title": "专题出处：把 CPU 中仍能复用的前缀也计入排序",
-            "observationId": "obs:9ac77582b65fef47240c9bda1dc82625"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/kv-cache?view=evidence&q=github%3Avllm-project%2Fvllm%2366558",
-            "version": "2026-11-23",
-            "title": "专题出处：[Core] Count KV connector hi",
-            "observationId": "obs:e616c0a04f419575b03cac0e9ef1e505"
-          }
-        ],
         "publicExcerpt": "在受限FCFS窗口内把单CPU tier命中计入准入排序，查询不修改缓存状态。"
-      },
-      {
-        "id": "github:vllm-project/vllm#67489@fbe4aff9a1e2758b57b0fd4fe323f5063a7af9bbee2a6a98be85410b24cde87e",
-        "canonicalWorkId": "github:vllm-project/vllm#67489",
-        "kind": "pr",
-        "title": "[Bugfix] Fix OOM from unused FA3 MLA split-KV buffer on decode batches above CUDA graph sizes",
-        "titleZh": "避免图捕获范围外 MLA 解码批次分配未使用的 split-KV 缓冲",
-        "url": "https://github.com/vllm-project/vllm/pull/67489",
-        "observedOn": "2026-11-26",
-        "version": {
-          "headSha": "a8671b082240d575b66d2a14373a069b0111bf7e",
-          "baseSha": "f3f0a014240e1e0a778728f90469cba8d15ed1bb",
-          "mergeCommitSha": "5b9b189d8b3e024d1d6108a22a2cdf08233cd1cf",
-          "bodySha256": "5666dd60e4b8aa563d862033ca0dec0eef11a44760a7f84fa7212c8e26cec11a",
-          "state": "closed",
-          "merged": true,
-          "draft": false
-        },
-        "contentSha256": "3c61c065c1d3da58efa6dc3cd34a570b02bb2334b4979308502bed06cde7359f",
-        "locator": {
-          "jsonPointer": "/body"
-        },
-        "reviewScope": "核对原始 PR 说明与生产文件补丁；固定 head 定位。作者实验按其声明版本保留；本站未运行或复现。",
-        "reportReferences": [
-          {
-            "role": "daily_main",
-            "href": "/reports/2026-11-17?version=5d347de85fef0fa92b40eb834e0a26447844d21ccf3a13d7ba6ebc3357f0cee8&section=V29",
-            "day": "2026-11-17",
-            "version": "5d347de85fef0fa92b40eb834e0a26447844d21ccf3a13d7ba6ebc3357f0cee8",
-            "entryNumber": "V29",
-            "title": "日报 2026-11-17 · V29",
-            "observationId": "obs:2a00961130a97c237091417518b9085c"
-          },
-          {
-            "role": "topic",
-            "href": "/topics/aclgraph?view=report",
-            "version": "2026-11-24",
-            "title": "专题出处：[Bugfix] Fix OOM from unused",
-            "observationId": "obs:f6927f6cb205d862b89e804f23947d8c"
-          }
-        ],
-        "publicExcerpt": "在 FA3 MLA 解码批次超过最大捕获规格时设 num_splits=1，避免未使用的 split-KV 临时缓冲；没有把请求拆小。"
-      },
-      {
-        "id": "github:vllm-project/vllm#69401@9ad5e7d194108b53f426f0959666c187d184a44afe1db0cefc51e2d0d2fc52a6",
-        "canonicalWorkId": "github:vllm-project/vllm#69401",
-        "kind": "pr",
-        "title": "[Perf][GDN] Write only the used FlashInfer prefill checkpoint states",
-        "titleZh": "只写入实际使用的 FlashInfer GDN 预填充检查点",
-        "url": "https://github.com/vllm-project/vllm/pull/69401",
-        "observedOn": "2026-11-26",
-        "version": {
-          "headSha": "7ba4f32c582a271e1fdb8806f9296fcc60dd1e2b",
-          "baseSha": "ea625affc8d2bd62d2a80d47e5164a1074971ad0",
-          "mergeCommitSha": "14e9c30d86249eb1c0d3aa57d9779dd68207aede",
-          "bodySha256": "66b8c47796a16058713fffdd33a7bc999a45a31a476634a4bfac066ec8fa1be6",
-          "state": "closed",
-          "merged": true,
-          "draft": false
-        },
-        "contentSha256": "cd2c145bd6a0b887d812fc8fbd30271b99dcadff17d3f2aa10a99d899c6c4c04",
-        "locator": {
-          "jsonPointer": "/body"
-        },
-        "reviewScope": "核对原始 PR 说明与生产文件补丁；固定 head 定位。作者实验按其声明版本保留；本站未运行或复现。",
-        "reportReferences": [
-          {
-            "role": "daily_main",
-            "href": "/reports/2026-11-24?version=f2be123e128c64d7303bda9daf3b741c6c5458a5b62d6f724f2cbed980c866ae&section=V14",
-            "day": "2026-11-24",
-            "version": "f2be123e128c64d7303bda9daf3b741c6c5458a5b62d6f724f2cbed980c866ae",
-            "entryNumber": "V14",
-            "title": "日报 2026-11-24 · V14",
-            "observationId": "obs:c586ace8f4b1eff6fd025b69bcd28b78"
-          }
-        ],
-        "publicExcerpt": "plan_flashinfer_checkpoints 用 slots 把未使用的检查点映射为 -1，经 checkpoint_state_indices 只写实际保留的状态。"
       },
       {
         "id": "paper:arxiv:2402.02750v2@675d3b09870ede9592bc27f3f64dc6976d4245ac9d6b1b70901c4025760cc75e",
@@ -4459,11 +4134,6 @@
         "associationReason": "MOD 处理检索式草稿 KV，并排除 dummy 与拒绝后缀；PR 明确修正 EAGLE/EAGLE3/MTP 的本地前缀块身份。关系在缓存状态正确性与潜在组合条件，不表示已完成组合。",
         "comparisonAxes": [
           {
-            "dimension": "具体问题",
-            "mod": "检索/紧凑draft KV只应使用已提交真实query，排除图padding与拒绝后缀；当前资格关闭APC。",
-            "community": "EAGLE类draft KV依赖后一token，原block hash若遗漏lookahead身份会错误复用。"
-          },
-          {
             "dimension": "修改对象",
             "mod": "DiffSpec 检索、紧凑 draft KV 与图填充排除；已测 target/draft 版本固定。",
             "community": "块哈希增加 lookahead token，事件携带该身份，并调整末块回退与检查点对齐。"
@@ -4477,16 +4147,6 @@
             "dimension": "可比较的边界",
             "mod": "完整输出等价、HTTP 服务和当前版本性能仍需核验。",
             "community": "本拆分 PR 的单测与此前组合 PR 的历史性能分开；没有替本 MOD 做过验证。"
-          },
-          {
-            "dimension": "适用条件",
-            "mod": "Core 762f85b3/Ascend 4e57439e/DiffSpec 48b1828；910B2 TP4/draft TP4、BF16 PIECEWISE，APC/async关闭。",
-            "community": "EAGLE/EAGLE3/MTP本地APC；配置KV connector则保留旧hash路径。"
-          },
-          {
-            "dimension": "已有结果",
-            "mod": "现版受控双请求功能回归通过，完整等价/服务/性能待核；旧版1294c95的1.37×/1.48×吞吐不转移。",
-            "community": "作者在GB200报告1,256个单测通过及hash CPU成本；当前拆分PR没有替DiffSpec验证性能，历史组合PR结果另列。"
           }
         ],
         "researchSignificance": "可以研究在保持草稿块身份与输出等价的前提下，检索与 APC 是否互补。先核查目标宿主接口，不能在页面或配置中直接打开 APC 并宣称收益。",
@@ -4499,7 +4159,7 @@
             "excerpt": "    def num_hash_lookahead_tokens(self) -> int:\n        \"\"\"Tokens after each block that its hash covers; 0 keeps the legacy hashes.\"\"\"\n        speculative_config = self.speculative_config\n        if (\n            speculative_config is None\n            or not speculative_config.use_eagle_block_drop()"
           }
         ],
-        "curationHash": "2c2d39b413d38c77882e29a23b4588a16416ab17fe1e8bed7b442a6bdda42344",
+        "curationHash": "54a70ffaa98cf8c5ec9f4bc2deb374e9215a94cc2ad1bf2a395eac6aab078af7",
         "reviewedAgainst": {
           "mod:diffspec": {
             "summary_zh": "ce5e5c08b87b10f577dea0a781f86d464b3bf5e4de640a2da212519379d504e5",
@@ -4535,724 +4195,6 @@
         "sourceSnapshotId": "github:vllm-project/vllm#61589@77d3e09ff72fe3e0a4c97b14f2411d3c17d989c23f8881b92d348667de3f2f45"
       },
       {
-        "id": "rel-gdn-69401",
-        "modId": "mod:vllm-hust:gdn-state-codec",
-        "communityWorkId": "github:vllm-project/vllm#69401",
-        "relationType": "same_object_different_mechanism",
-        "reviewStatus": "supported",
-        "assessedOn": "2026-11-26",
-        "assessedBy": "本站离线双边来源核查（Codex；未复现实验）",
-        "commonProblem": "门控增量网络（GDN）的循环状态需要存储和恢复。组内 MOD 减小状态表示，社区 PR 减少预填充时根本不会被使用的检查点写入，作用于不同成本。",
-        "modApproach": "对 Qwen 门控增量层的循环状态作可选 Ascend 编解码；当前 0.2.0 尚未通过性能资格验收。",
-        "communityApproach": "plan_flashinfer_checkpoints 用 slots 把未使用的检查点映射为 -1，经 checkpoint_state_indices 只写实际保留的状态。",
-        "associationReason": "双方明确处理 GDN 状态，但“每个状态多大”和“写多少个状态”是不同维度；可以建立方法参照，不能把 PR 视为 MOD 的压缩实现或验证。",
-        "comparisonAxes": [
-          {
-            "dimension": "具体问题",
-            "mod": "循环状态编解码必须保持正确恢复；当前代码的精确输出和并发回退尚未验收。",
-            "community": "混合 prefill 的 gcd 间隔产生约60–130个检查点、仅使用约3个，多余写入占用内核时间。"
-          },
-          {
-            "dimension": "处理方法",
-            "mod": "压缩/恢复状态表示；默认关闭，通过 ECPA 0.3 bundle 启动。",
-            "community": "生成 slots 仅保留需要的检查点；若全部状态都要用则保留原调用，避免排除 FlashInfer 自动 CP 路径。"
-          },
-          {
-            "dimension": "适用条件",
-            "mod": "GDN State Codec 0.2.0：Qwen3.5-35B-A3B、Ascend 910B2 TP2、eager、AgentX。",
-            "community": "FlashInfer 0.7.4、Qwen3.8-Flash-Next-FP8、单B300 TP1、APC、prefix-match-unit 128；slots 不支持强制 CP。"
-          },
-          {
-            "dimension": "已有结果",
-            "mod": "公开登记：TTFT四格回退2.09%–4.43%，128-token输出哈希0/4一致，并发2 fail-closed；组件提交下降不等于端到端收益。",
-            "community": "作者报告 GDN prefill 内核降时≥34%，约占完整step的2%；端到端吞吐噪声±10%无法分辨收益。输出、final state、所用检查点bitwise检查通过。报告实验对比2b97e2f516与ad227db3ce；代码引用另固定本次head。"
-          }
-        ],
-        "researchSignificance": "先把“少写检查点”作为保持原表示的基线，分离状态数量与表示压缩的效果。组合只有在接口、恢复语义、精确输出及并发回退通过后才值得测试；现有资料没有组合收益。",
-        "differences": [
-          "PR 优化 prefill 检查点写入数量，MOD 改变循环状态表示。",
-          "硬件、模型、后端和阶段不同，34%内核降时不能作为 MOD 成绩。",
-          "MOD 当前资格失败，不能把未来组合写成已可部署能力。"
-        ],
-        "applicability": {
-          "state": "partially_comparable",
-          "checks": [
-            {
-              "dimension": "处理对象",
-              "mod": "GDN 循环状态表示",
-              "community": "GDN prefill 检查点写入计划",
-              "result": "different"
-            },
-            {
-              "dimension": "宿主后端",
-              "mod": "Ascend 编解码器",
-              "community": "CUDA/FlashInfer slots",
-              "result": "incompatible"
-            },
-            {
-              "dimension": "正确性结果",
-              "mod": "精确输出尚未验收",
-              "community": "作者报告使用状态bitwise相等",
-              "result": "different"
-            }
-          ]
-        },
-        "reusableCapability": "先把“少写检查点”作为保持原表示的基线，分离状态数量与表示压缩的效果。组合只有在接口、恢复语义、精确输出及并发回退通过后才值得测试；现有资料没有组合收益。",
-        "forbiddenInference": "不同模型、硬件、宿主与测量协议的数字分别保留；本对照未证明兼容、替代、组合收益或性能迁移。",
-        "conclusionScope": "公开登记与 PR 原文/补丁支持的机制和条件比较；未复现、未移植。",
-        "performanceTransfer": "not_established",
-        "modEvidence": [
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/44/summary_zh",
-            "identityValue": "gdn-state-codec",
-            "valueSha256": "e80d9622daf85ddf44d1ce2a1e7b5cf0c3fd8d9bf0b44ace5bc276c8d5f16bca",
-            "sourceSnapshotId": "public:data__ecosystem.json@b0753c90fffe008a1e327cbff95e247e533f5a0f451e3cf957f88bea72e8dc48"
-          },
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/44/compatibility",
-            "identityValue": "gdn-state-codec",
-            "valueSha256": "ca1070227fbc03e291f2d9007b0f6b2797082c1d7c432c0e5cf6fb8945d66bfd",
-            "sourceSnapshotId": "public:data__ecosystem.json@b0753c90fffe008a1e327cbff95e247e533f5a0f451e3cf957f88bea72e8dc48"
-          },
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/44/public_effect_zh",
-            "identityValue": "gdn-state-codec",
-            "valueSha256": "7bdb77cf736a080feb847ff15e882fcb6e1dd180e2efd327faa5acfac98c62af",
-            "sourceSnapshotId": "public:data__ecosystem.json@b0753c90fffe008a1e327cbff95e247e533f5a0f451e3cf957f88bea72e8dc48"
-          }
-        ],
-        "communityEvidence": [
-          {
-            "sourceId": "github:vllm-project/vllm#69401",
-            "locator": {
-              "jsonPointer": "/body"
-            },
-            "sourceVersion": {
-              "headSha": "7ba4f32c582a271e1fdb8806f9296fcc60dd1e2b",
-              "baseSha": "ea625affc8d2bd62d2a80d47e5164a1074971ad0",
-              "mergeCommitSha": "14e9c30d86249eb1c0d3aa57d9779dd68207aede",
-              "bodySha256": "66b8c47796a16058713fffdd33a7bc999a45a31a476634a4bfac066ec8fa1be6",
-              "state": "closed",
-              "merged": true,
-              "draft": false,
-              "updatedAt": "2026-11-24T06:42:50Z",
-              "observedOn": "2026-11-26"
-            },
-            "valueSha256": "58505d266795b011f681152dea67a3566f01b89c2fda1ae07e73e5f9fcf48308",
-            "valueHashRule": "sha256_canonical_json"
-          }
-        ],
-        "dependencies": [
-          {
-            "kind": "mod_fields",
-            "componentId": "gdn-state-codec",
-            "fields": [
-              "summary_zh",
-              "compatibility",
-              "public_effect_zh"
-            ]
-          },
-          {
-            "kind": "community_source",
-            "sourceId": "github:vllm-project/vllm#69401",
-            "fields": [
-              "headSha",
-              "bodySha256"
-            ],
-            "stateFields": [
-              "state",
-              "merged",
-              "draft"
-            ],
-            "statePolicy": "来源状态更新不自动证明兼容、收益或关闭问题。"
-          }
-        ],
-        "codeReferences": [
-          {
-            "side": "community",
-            "label": "plan_flashinfer_checkpoints（固定提交文件）",
-            "url": "https://github.com/vllm-project/vllm/blob/7ba4f32c582a271e1fdb8806f9296fcc60dd1e2b/vllm/v1/attention/backends/gdn_attn.py#L39",
-            "revision": "7ba4f32c582a271e1fdb8806f9296fcc60dd1e2b",
-            "excerpt": "SHINFER_GDN_CHECKPOINT_ALIGNMENT = 64\n\n\ndef plan_flashinfer_checkpoints(\n    offsets: list[int], query_lens: list[int]\n) -> tuple[int, list[int], list[int], list[int] | None]:\n    \"\"\"Lay out internal checkpoints as FlashInfer GDN prefill emits them.\n\n    The interval (gcd of the offsets) can emit states no row uses; `slots`\n    skips writing them. Slots rule out FlashInfer's CP route, so they are\n    returned only when needed.\n\n    Args:\n        offsets: Checkpoint offset into each checkpoint row's query, 0 for\n            none. The last `len(query_lens)` rows are the prefill kernel's.\n        query_lens: Query length of each sequence the prefill kernel runs.\n\n    Returns:\n        `(every_n_tokens, cu_starts, rows, slots)`: the interval, cumulative\n        per-sequence counts of emitted states, each checkpoint row's buffer\n        row, and each emitted state's buffer row (-1: skipped), or None when\n        every emitted state is used.\n\n    \"\"\"\n    every_n_tokens = math.gcd(*offsets)\n    cu_starts = [0]\n    for query_len in query_lens:\n        cu_starts.append(cu_starts[-1] + query_len // every_n_tokens)\n    first = len(offsets) - len(query_lens)\n    rows = [0] * len(offsets)\n    slots = [-1] * cu_starts[-1]\n    num_used "
-          },
-          {
-            "side": "community",
-            "label": "fi_chunk_gated_delta_rule checkpoint_state_indices（固定提交文件）",
-            "url": "https://github.com/vllm-project/vllm/blob/7ba4f32c582a271e1fdb8806f9296fcc60dd1e2b/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py#L423",
-            "revision": "7ba4f32c582a271e1fdb8806f9296fcc60dd1e2b",
-            "excerpt": "output: torch.Tensor | None = None,\n    checkpoint_state_indices: torch.Tensor | None = None,\n):\n    from flashinfer.gdn_prefill import (\n        chunk_gated_delta_rule as chunk_gated_delta_rule_fi,\n    )\n\n    if use_qk_l2norm_in_kernel:\n        q = l2norm_fwd(q)\n        k = l2norm_fwd(k)\n\n    # use flashinfer implementation\n    q = q.squeeze(0).contiguous()\n    k = k.squeeze(0).contiguous()\n    v = v.squeeze(0).contiguous()\n\n    g = g.squeeze(0).contiguous()\n    beta = beta.squeeze(0).contiguous()\n    fi_state = initial_state.to(torch.float32)\n    # Like FlashInfer's own API, g is the already-exponentiated gate;\n    # fused_post_conv_prep emits it directly (output_g_exp=True).\n    fi_g = g.to(torch.float32)\n    fi_beta = beta.to(torch.float32)\n    # cu_seqlens goes through as is: FlashInfer accepts int32 and int64.\n    result = chunk_gated_delta_rule_fi(\n        q=q,\n        k=k,\n        v=v,\n        g=fi_g,\n        beta=fi_beta,\n        initial_state=fi_state,\n        output_final_state=output_final_state,\n        cu_seqlens=cu_seqlens,\n        output=output,\n        state_checkpoints=state_checkpoints,\n        checkpoint_cu_starts=checkpoint_cu_starts,\n        checkpoint_every_n_tokens=checkpoint_every_n_tokens,\n     "
-          }
-        ],
-        "curationHash": "f712c37596222164b06fe815fd333e84f31d29b76d483d773c4116fa76704d4a",
-        "reviewedAgainst": {
-          "mod:gdn-state-codec": {
-            "summary_zh": "e80d9622daf85ddf44d1ce2a1e7b5cf0c3fd8d9bf0b44ace5bc276c8d5f16bca",
-            "compatibility": "ca1070227fbc03e291f2d9007b0f6b2797082c1d7c432c0e5cf6fb8945d66bfd",
-            "public_effect_zh": "7bdb77cf736a080feb847ff15e882fcb6e1dd180e2efd327faa5acfac98c62af"
-          },
-          "source:github:vllm-project/vllm#69401": {
-            "headSha": "7ba4f32c582a271e1fdb8806f9296fcc60dd1e2b",
-            "baseSha": "ea625affc8d2bd62d2a80d47e5164a1074971ad0",
-            "bodySha256": "66b8c47796a16058713fffdd33a7bc999a45a31a476634a4bfac066ec8fa1be6",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "14e9c30d86249eb1c0d3aa57d9779dd68207aede"
-          }
-        },
-        "currentAgainst": {
-          "mod:gdn-state-codec": {
-            "summary_zh": "e80d9622daf85ddf44d1ce2a1e7b5cf0c3fd8d9bf0b44ace5bc276c8d5f16bca",
-            "compatibility": "ca1070227fbc03e291f2d9007b0f6b2797082c1d7c432c0e5cf6fb8945d66bfd",
-            "public_effect_zh": "7bdb77cf736a080feb847ff15e882fcb6e1dd180e2efd327faa5acfac98c62af"
-          },
-          "source:github:vllm-project/vllm#69401": {
-            "headSha": "7ba4f32c582a271e1fdb8806f9296fcc60dd1e2b",
-            "baseSha": "ea625affc8d2bd62d2a80d47e5164a1074971ad0",
-            "bodySha256": "66b8c47796a16058713fffdd33a7bc999a45a31a476634a4bfac066ec8fa1be6",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "14e9c30d86249eb1c0d3aa57d9779dd68207aede"
-          }
-        },
-        "reviewNeeded": false,
-        "reviewNeededReasons": [],
-        "sourceSnapshotId": "github:vllm-project/vllm#69401@9ad5e7d194108b53f426f0959666c187d184a44afe1db0cefc51e2d0d2fc52a6"
-      },
-      {
-        "id": "rel-graph-67489",
-        "modId": "mod:vllm-hust:graph-coverage",
-        "communityWorkId": "github:vllm-project/vllm#67489",
-        "relationType": "adjacent_interface",
-        "reviewStatus": "unsupported",
-        "assessedOn": "2026-11-26",
-        "assessedBy": "本站离线双边来源核查（Codex；未复现实验）",
-        "commonProblem": "两者都提到图捕获范围，但公开材料未建立相同后端、分支或可直接移植的机制关系。",
-        "modApproach": "在 Ascend 启动前扩展原生捕获规格，增加覆盖，同时承担图内存和启动成本。",
-        "communityApproach": "在 FA3 MLA 解码批次超过最大捕获规格时设 num_splits=1，避免未使用的 split-KV 临时缓冲；没有把请求拆小。",
-        "associationReason": "初步关注点是图范围外批次，但 MOD 是 Ascend 配置工具，PR 是 CUDA FA3 MLA 的缓冲策略修复。本轮未找到 MOD 经过该调用点的证据。",
-        "comparisonAxes": [
-          {
-            "dimension": "处理对象",
-            "mod": "Ascend 原生图捕获配置和分发范围。",
-            "community": "CUDA FA3 MLA _build_decode 的 split数与临时内存。"
-          },
-          {
-            "dimension": "处理方法",
-            "mod": "扩大捕获规格。",
-            "community": "范围外批次强制一个split；扩大捕获范围反而可能进入原有多split分支。"
-          },
-          {
-            "dimension": "现有结论",
-            "mod": "有自身冻结窗口结果和质量限制。",
-            "community": "仅H100/DeepSeek-V2-Lite等指定测试；不能解释 Ascend MOD 的收益或故障。"
-          }
-        ],
-        "researchSignificance": "本轮不建立方法对照：只共享图范围这一背景，不足以支持接入或组合。若后续另研究 CUDA MLA，需重新核对后端契约。",
-        "differences": [
-          "平台和实现位置不同。",
-          "扩大捕获范围不等于该 PR 的范围外缓冲策略。"
-        ],
-        "applicability": {
-          "state": "unknown",
-          "checks": [
-            {
-              "dimension": "同一调用点",
-              "mod": "没有 FA3 MLA 证据",
-              "community": "FlashAttnMLAMetadataBuilder._build_decode",
-              "result": "unknown"
-            }
-          ]
-        },
-        "reusableCapability": "本轮不建立方法对照：只共享图范围这一背景，不足以支持接入或组合。若后续另研究 CUDA MLA，需重新核对后端契约。",
-        "forbiddenInference": "不同模型、硬件、宿主与测量协议的数字分别保留；本对照未证明兼容、替代、组合收益或性能迁移。",
-        "conclusionScope": "公开登记与 PR 原文/补丁支持的机制和条件比较；未复现、未移植。",
-        "performanceTransfer": "not_established",
-        "modEvidence": [
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/56/summary_zh",
-            "identityValue": "graph-coverage",
-            "valueSha256": "f16de9b608b8398ad5341be9fca1fa0718c3e20fdcf541795c9d4d87d0d54f51",
-            "sourceSnapshotId": "public:data__ecosystem.json@b0753c90fffe008a1e327cbff95e247e533f5a0f451e3cf957f88bea72e8dc48"
-          },
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/56/compatibility",
-            "identityValue": "graph-coverage",
-            "valueSha256": "4291a4a4070f0c7b43c3aaff91b7039d5026fb94bd7d8ca5db84f8fe0ce8b958",
-            "sourceSnapshotId": "public:data__ecosystem.json@b0753c90fffe008a1e327cbff95e247e533f5a0f451e3cf957f88bea72e8dc48"
-          },
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/56/public_effect_zh",
-            "identityValue": "graph-coverage",
-            "valueSha256": "b581783dd3b95fbc3bf88afeb653ca708afdcbfc9476cd9e37799d11eb36edc1",
-            "sourceSnapshotId": "public:data__ecosystem.json@b0753c90fffe008a1e327cbff95e247e533f5a0f451e3cf957f88bea72e8dc48"
-          }
-        ],
-        "communityEvidence": [
-          {
-            "sourceId": "github:vllm-project/vllm#67489",
-            "locator": {
-              "jsonPointer": "/body"
-            },
-            "sourceVersion": {
-              "headSha": "a8671b082240d575b66d2a14373a069b0111bf7e",
-              "baseSha": "f3f0a014240e1e0a778728f90469cba8d15ed1bb",
-              "mergeCommitSha": "5b9b189d8b3e024d1d6108a22a2cdf08233cd1cf",
-              "bodySha256": "5666dd60e4b8aa563d862033ca0dec0eef11a44760a7f84fa7212c8e26cec11a",
-              "state": "closed",
-              "merged": true,
-              "draft": false,
-              "updatedAt": "2026-11-17T08:26:50Z",
-              "observedOn": "2026-11-26"
-            },
-            "valueSha256": "7e1790008a8ca44c7d52de225bb52469df93e889f3b7daac03cc88a827445081",
-            "valueHashRule": "sha256_canonical_json"
-          }
-        ],
-        "dependencies": [
-          {
-            "kind": "mod_fields",
-            "componentId": "graph-coverage",
-            "fields": [
-              "summary_zh",
-              "compatibility",
-              "public_effect_zh"
-            ]
-          },
-          {
-            "kind": "community_source",
-            "sourceId": "github:vllm-project/vllm#67489",
-            "fields": [
-              "headSha",
-              "bodySha256"
-            ],
-            "stateFields": [
-              "state",
-              "merged",
-              "draft"
-            ],
-            "statePolicy": "来源状态更新不自动证明兼容、收益或关闭问题。"
-          }
-        ],
-        "codeReferences": [
-          {
-            "side": "community",
-            "label": "FlashAttnMLAMetadataBuilder._build_decode（固定提交文件）",
-            "url": "https://github.com/vllm-project/vllm/blob/a8671b082240d575b66d2a14373a069b0111bf7e/vllm/v1/attention/backends/mla/flashattn_mla.py#L227",
-            "revision": "a8671b082240d575b66d2a14373a069b0111bf7e",
-            "excerpt": "        # batches beyond the captured sizes do not split; 0 would let FA3\n        # size those buffers as if one request held every query. Eager mode\n        # keeps FA3's choice, which small long-context decodes rely on.\n        max_num_splits = 1\n        if not envs.VLLM_BATCH_INVARIANT:\n            if not self.max_cudagraph_size:\n                max_num_splits = 0\n            elif num_decode_tokens <= self.max_cudagraph_size:\n                max_num_splits = self.max_num_splits\n"
-          }
-        ],
-        "curationHash": "74ef84be067996de6ec71dc738e5489bbe346919025a9aa275d9ef98b3ca8074",
-        "reviewedAgainst": {
-          "mod:graph-coverage": {
-            "summary_zh": "f16de9b608b8398ad5341be9fca1fa0718c3e20fdcf541795c9d4d87d0d54f51",
-            "compatibility": "4291a4a4070f0c7b43c3aaff91b7039d5026fb94bd7d8ca5db84f8fe0ce8b958",
-            "public_effect_zh": "b581783dd3b95fbc3bf88afeb653ca708afdcbfc9476cd9e37799d11eb36edc1"
-          },
-          "source:github:vllm-project/vllm#67489": {
-            "headSha": "a8671b082240d575b66d2a14373a069b0111bf7e",
-            "baseSha": "f3f0a014240e1e0a778728f90469cba8d15ed1bb",
-            "bodySha256": "5666dd60e4b8aa563d862033ca0dec0eef11a44760a7f84fa7212c8e26cec11a",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "5b9b189d8b3e024d1d6108a22a2cdf08233cd1cf"
-          }
-        },
-        "currentAgainst": {
-          "mod:graph-coverage": {
-            "summary_zh": "f16de9b608b8398ad5341be9fca1fa0718c3e20fdcf541795c9d4d87d0d54f51",
-            "compatibility": "4291a4a4070f0c7b43c3aaff91b7039d5026fb94bd7d8ca5db84f8fe0ce8b958",
-            "public_effect_zh": "b581783dd3b95fbc3bf88afeb653ca708afdcbfc9476cd9e37799d11eb36edc1"
-          },
-          "source:github:vllm-project/vllm#67489": {
-            "headSha": "a8671b082240d575b66d2a14373a069b0111bf7e",
-            "baseSha": "f3f0a014240e1e0a778728f90469cba8d15ed1bb",
-            "bodySha256": "5666dd60e4b8aa563d862033ca0dec0eef11a44760a7f84fa7212c8e26cec11a",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "5b9b189d8b3e024d1d6108a22a2cdf08233cd1cf"
-          }
-        },
-        "reviewNeeded": false,
-        "reviewNeededReasons": [],
-        "sourceSnapshotId": "github:vllm-project/vllm#67489@fbe4aff9a1e2758b57b0fd4fe323f5063a7af9bbee2a6a98be85410b24cde87e"
-      },
-      {
-        "id": "rel-guarded-66052",
-        "modId": "mod:vllm-hust:guarded-progress-async",
-        "communityWorkId": "github:vllm-project/vllm#66052",
-        "relationType": "shared_safety_contract",
-        "reviewStatus": "supported",
-        "assessedOn": "2026-11-26",
-        "assessedBy": "本站离线双边来源核查（Codex；未复现实验）",
-        "commonProblem": "非阻塞的主机到设备（H2D）拷贝提交后，设备可能稍后才读取主机源；这段时间既要保持源存活，也要避免它被下一步覆盖。",
-        "modApproach": "冻结 B1 r8 通过 CorrectedWorker 检查异步进度复制的状态所有权与源生命周期。",
-        "communityApproach": "ShardQ 索引和 query ranges 每步使用独立 NumPy 源，经 async_tensor_h2d 暂存；主机分配器把暂存块保留到 DMA 完成。",
-        "associationReason": "MOD 公开摘要明确所有权/源生命周期检查，PR 用具体跨步竞态展示了相关安全契约。复制的数据和宿主不同，不能据此认定 MOD 存在相同故障或已实现每步快照。",
-        "comparisonAxes": [
-          {
-            "dimension": "具体问题",
-            "mod": "异步进度复制期间，源状态所有权和生命周期必须有效。",
-            "community": "索引构建第 N+1 步会覆盖共用锁页缓冲，而第 N 步的设备拷贝尚未读取，造成错误索引或挂起。"
-          },
-          {
-            "dimension": "处理方法",
-            "mod": "CorrectedWorker 作状态所有权与生命周期检查；公开登记没有披露每步独立缓冲或环形缓冲实现。",
-            "community": "upload_shardq_indices 每步新建源并调用 async_tensor_h2d，移除两块持久锁页源；只换新设备目标不能消除此竞态。"
-          },
-          {
-            "dimension": "适用条件",
-            "mod": "冻结 B1 r8 整套引擎；公开登记未给独立 MOD 的模型/缓冲契约。",
-            "community": "DeepSeek-V4.1-Flash、MI355X TP4、FP8 indexer cache、1M prompt/32K chunks、异步调度。CUDA 未复现。"
-          },
-          {
-            "dimension": "已有结果",
-            "mod": "只有 r8 组合验证，未给独立竞态压力测试或性能消融。",
-            "community": "作者主线10次有9次挂起；修复在两次/两节点共16个prompt通过。单测延迟流执行并连续 build，检查第一步元数据不被第二步改写；不是 Ascend 验证。"
-          }
-        ],
-        "researchSignificance": "可借鉴“延迟 DMA 后连续构建两步”的回归方法，先确认保护是否同时覆盖源存活和内容不变，再比较每步暂存、受保护复用与有界环形缓冲的成本。是否能接入冻结宿主仍待核查。",
-        "differences": [
-          "MOD 复制进度状态，PR 复制 DSA 索引与 query ranges。",
-          "存活不等于内容不变，公开 MOD 摘要不足以证明已经覆盖后一契约。",
-          "AMD 复现不能证明 Ascend 或 CUDA 的故障与修复效果。"
-        ],
-        "applicability": {
-          "state": "partially_comparable",
-          "checks": [
-            {
-              "dimension": "安全契约",
-              "mod": "确认有源所有权/生命周期检查；内容不变契约尚未从公开摘要证明",
-              "community": "跨步源内容不变且暂存存活至完成",
-              "result": "unknown"
-            },
-            {
-              "dimension": "执行对象",
-              "mod": "引擎进度状态",
-              "community": "DSA ShardQ 索引元数据",
-              "result": "different"
-            },
-            {
-              "dimension": "性能归因",
-              "mod": "r8 组合",
-              "community": "特定 AMD 竞态复现",
-              "result": "unknown"
-            }
-          ]
-        },
-        "reusableCapability": "可借鉴“延迟 DMA 后连续构建两步”的回归方法，先确认保护是否同时覆盖源存活和内容不变，再比较每步暂存、受保护复用与有界环形缓冲的成本。是否能接入冻结宿主仍待核查。",
-        "forbiddenInference": "不同模型、硬件、宿主与测量协议的数字分别保留；本对照未证明兼容、替代、组合收益或性能迁移。",
-        "conclusionScope": "公开登记与 PR 原文/补丁支持的机制和条件比较；未复现、未移植。",
-        "performanceTransfer": "not_established",
-        "modEvidence": [
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/62/summary_zh",
-            "identityValue": "guarded-progress-async",
-            "valueSha256": "fc0cd17b0a79dae119fd2d29c0368a841f800788332690a6fa5203e9663e81ed",
-            "sourceSnapshotId": "public:data__ecosystem.json@b0753c90fffe008a1e327cbff95e247e533f5a0f451e3cf957f88bea72e8dc48"
-          },
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/62/public_effect_zh",
-            "identityValue": "guarded-progress-async",
-            "valueSha256": "1d39817bae81fa4b4e1b05a783e2e029d39bcec096728c1927a7318a6bb9a060",
-            "sourceSnapshotId": "public:data__ecosystem.json@b0753c90fffe008a1e327cbff95e247e533f5a0f451e3cf957f88bea72e8dc48"
-          }
-        ],
-        "communityEvidence": [
-          {
-            "sourceId": "github:vllm-project/vllm#66052",
-            "locator": {
-              "jsonPointer": "/body"
-            },
-            "sourceVersion": {
-              "headSha": "6fdccc780ef31947b56cbfc7d67c26067322531f",
-              "baseSha": "565932f97425111bf6514a52702e4200dc1098fc",
-              "mergeCommitSha": "12eb1d4eec9288b21f5d6d0ac31ffe84f47d91da",
-              "bodySha256": "1daaf433d8c54af229cf33a4dde04e6ea53e698b5fef0d4e6c0d17850a62a869",
-              "state": "closed",
-              "merged": true,
-              "draft": false,
-              "updatedAt": "2026-11-24T09:27:58Z",
-              "observedOn": "2026-11-26"
-            },
-            "valueSha256": "9f8bbfae35ed2868e27231e1a293da2f5cf0a54195f542504ea72c459a14c1a8",
-            "valueHashRule": "sha256_canonical_json"
-          }
-        ],
-        "dependencies": [
-          {
-            "kind": "mod_fields",
-            "componentId": "guarded-progress-async",
-            "fields": [
-              "summary_zh",
-              "compatibility",
-              "public_effect_zh"
-            ]
-          },
-          {
-            "kind": "community_source",
-            "sourceId": "github:vllm-project/vllm#66052",
-            "fields": [
-              "headSha",
-              "bodySha256"
-            ],
-            "stateFields": [
-              "state",
-              "merged",
-              "draft"
-            ],
-            "statePolicy": "来源状态更新不自动证明兼容、收益或关闭问题。"
-          }
-        ],
-        "codeReferences": [
-          {
-            "side": "community",
-            "label": "upload_shardq_indices / DeepseekV32IndexerMetadataBuilder.build（固定提交文件）",
-            "url": "https://github.com/vllm-project/vllm/blob/6fdccc780ef31947b56cbfc7d67c26067322531f/vllm/v1/attention/backends/mla/indexer.py#L980",
-            "revision": "6fdccc780ef31947b56cbfc7d67c26067322531f",
-            "excerpt": "def upload_shardq_indices(\n    split: ShardQSplit, query_start_loc_cpu: torch.Tensor, device: torch.device\n) -> tuple[torch.Tensor, torch.Tensor]:\n    \"\"\"Gather indices on the device and query ranges renumbered over them.\n\n    Fresh host memory each step: async scheduling builds the next step before\n    this step's copy runs, which a reused pinned buffer would race with.\n    \"\"\"\n    num_decode_tokens = split.num_decode_tokens\n    indices = np.concatenate(\n        (np.arange(num_decode_tokens), split.local_token_ids + num_decode_tokens)\n    ).astype(np.int32)\n    renumbered = torch.searchsorted(\n        torch.from_numpy(indices), query_start_loc_cpu, out_int32=True\n    )\n    return async_tensor_h2d(indices, device), renumbered\n"
-          }
-        ],
-        "curationHash": "4ea3b5b3e2e3ec4f169853692a4dcae686e9e7baa7318b58ab7eb497285f6559",
-        "reviewedAgainst": {
-          "mod:guarded-progress-async": {
-            "summary_zh": "fc0cd17b0a79dae119fd2d29c0368a841f800788332690a6fa5203e9663e81ed",
-            "compatibility": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-            "public_effect_zh": "1d39817bae81fa4b4e1b05a783e2e029d39bcec096728c1927a7318a6bb9a060"
-          },
-          "source:github:vllm-project/vllm#66052": {
-            "headSha": "6fdccc780ef31947b56cbfc7d67c26067322531f",
-            "baseSha": "565932f97425111bf6514a52702e4200dc1098fc",
-            "bodySha256": "1daaf433d8c54af229cf33a4dde04e6ea53e698b5fef0d4e6c0d17850a62a869",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "12eb1d4eec9288b21f5d6d0ac31ffe84f47d91da"
-          }
-        },
-        "currentAgainst": {
-          "mod:guarded-progress-async": {
-            "summary_zh": "fc0cd17b0a79dae119fd2d29c0368a841f800788332690a6fa5203e9663e81ed",
-            "compatibility": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-            "public_effect_zh": "1d39817bae81fa4b4e1b05a783e2e029d39bcec096728c1927a7318a6bb9a060"
-          },
-          "source:github:vllm-project/vllm#66052": {
-            "headSha": "6fdccc780ef31947b56cbfc7d67c26067322531f",
-            "baseSha": "565932f97425111bf6514a52702e4200dc1098fc",
-            "bodySha256": "1daaf433d8c54af229cf33a4dde04e6ea53e698b5fef0d4e6c0d17850a62a869",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "12eb1d4eec9288b21f5d6d0ac31ffe84f47d91da"
-          }
-        },
-        "reviewNeeded": false,
-        "reviewNeededReasons": [],
-        "sourceSnapshotId": "github:vllm-project/vllm#66052@5543dbdcacf082a3242c216094b29970ed91eeda29d25a8ad67d320c8255508f"
-      },
-      {
-        "id": "rel-kvm-54625",
-        "modId": "mod:vllm-hust:kv-materialization-arrival-control",
-        "communityWorkId": "github:vllm-project/vllm#54625",
-        "relationType": "complementary_control",
-        "reviewStatus": "supported",
-        "assessedOn": "2026-11-26",
-        "assessedBy": "本站离线双边来源核查（Codex；未复现实验）",
-        "commonProblem": "严格按到达次序准入时，先进入的冷请求可能分配 KV 块并淘汰后续请求可复用的前缀；MOD 则在请求到达时选择复用或重算。",
-        "modApproach": "在真实 scheduler 中逐请求选择 full-reuse、块对齐 partial-reuse 或 recompute。",
-        "communityApproach": "在有界的先进先出（FCFS） 等待窗口中按驻留 GPU 前缀长度排序，使用无副作用命中查询，保留阻塞和已部分计算请求的位置。",
-        "associationReason": "两者都处理缓存状态如何影响新请求的执行，但 MOD 决定如何取得状态，PR 决定谁先获得执行机会；这也是 #66558 连接器扩展的 GPU 命中基线。",
-        "comparisonAxes": [
-          {
-            "dimension": "具体问题",
-            "mod": "同一请求可能完整复用、部分复用或重新计算，需要选择物化路径。",
-            "community": "冷请求先分配时会破坏稍后请求已有的 GPU 前缀复用。"
-          },
-          {
-            "dimension": "处理方法",
-            "mod": "请求到达时作恢复/重算选择；公开登记没有证明实现此 PR 的排序。",
-            "community": "Scheduler._reorder_waiting_by_cached_prefix 在准入前重排；KVCacheManager.get_num_cached_tokens 不分配、不增引用、不发事件。"
-          },
-          {
-            "dimension": "适用条件",
-            "mod": "Qwen3.5-35B-A3B、Ascend 910B2 TP2 的统一观察；Qwen2.5 M2 为独立研究。",
-            "community": "要求 FCFS 与 APC；窗口默认 0 关闭。固定 head 阈值默认 0.5，PR 文字仍写 0.0，正文与代码不一致。"
-          },
-          {
-            "dimension": "已有结果",
-            "mod": "Qwen3.5 五点几何平均 +7.13%；Qwen2.5 M2 未优于最佳固定策略，两项不能合并。",
-            "community": "作者 Kimi-K3 FP4/8×MI355X 测试：窗口16单项吞吐 +4.47%、p90交互速度 +1.96%；重复次数有限。无 offload 的另一组窗口64出现回退；叠加 cadence 的约44%结果不归此 PR 单项。"
-          }
-        ],
-        "researchSignificance": "以已合入的 GPU 命中排序作为独立基线，再比较 #66558 的外部 CPU 命中信号与 MOD 恢复成本。窗口大小、缓存压力和公平性应一起评估，不能用命中数直接预测等待收益。",
-        "differences": [
-          "排序与恢复选择属于不同控制量。",
-          "GPU 驻留命中与外部 CPU 命中要分开；命中计数不是传输耗时。",
-          "PR 文字阈值 0.0 与固定代码 0.5 不一致，实验必须显式固定阈值。"
-        ],
-        "applicability": {
-          "state": "partially_comparable",
-          "checks": [
-            {
-              "dimension": "控制位置",
-              "mod": "逐请求物化选择",
-              "community": "准入前等待队列重排",
-              "result": "different"
-            },
-            {
-              "dimension": "宿主与硬件",
-              "mod": "Ascend/Qwen3.5 与独立 Qwen2.5 研究",
-              "community": "ROCm/MI355X/Kimi-K3",
-              "result": "incompatible"
-            }
-          ]
-        },
-        "reusableCapability": "以已合入的 GPU 命中排序作为独立基线，再比较 #66558 的外部 CPU 命中信号与 MOD 恢复成本。窗口大小、缓存压力和公平性应一起评估，不能用命中数直接预测等待收益。",
-        "forbiddenInference": "不同模型、硬件、宿主与测量协议的数字分别保留；本对照未证明兼容、替代、组合收益或性能迁移。",
-        "conclusionScope": "公开登记与 PR 原文/补丁支持的机制和条件比较；未复现、未移植。",
-        "performanceTransfer": "not_established",
-        "modEvidence": [
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/39/summary_zh",
-            "identityValue": "kv-materialization-arrival-control",
-            "valueSha256": "2557258efb2ca8e9bf839fb99495e5c171b1e818eca616ebd0aa889107295cff",
-            "sourceSnapshotId": "public:data__ecosystem.json@b0753c90fffe008a1e327cbff95e247e533f5a0f451e3cf957f88bea72e8dc48"
-          },
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/39/compatibility",
-            "identityValue": "kv-materialization-arrival-control",
-            "valueSha256": "d0fbfefff120ad1ff746255f4714a2b4a0f47b9d2589c6434906af088052a4c4",
-            "sourceSnapshotId": "public:data__ecosystem.json@b0753c90fffe008a1e327cbff95e247e533f5a0f451e3cf957f88bea72e8dc48"
-          },
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/39/public_effect_zh",
-            "identityValue": "kv-materialization-arrival-control",
-            "valueSha256": "bd058a02c3cc839eaacb1d02e2ea19550c9a1ebf10b75ba504582f6b610ea881",
-            "sourceSnapshotId": "public:data__ecosystem.json@b0753c90fffe008a1e327cbff95e247e533f5a0f451e3cf957f88bea72e8dc48"
-          }
-        ],
-        "communityEvidence": [
-          {
-            "sourceId": "github:vllm-project/vllm#54625",
-            "locator": {
-              "jsonPointer": "/body"
-            },
-            "sourceVersion": {
-              "headSha": "f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c",
-              "baseSha": "e423d357254a2438dd6c58505c3ade7e3be33197",
-              "mergeCommitSha": "2a777ce26e8315fa503ac5e88b595235d1c2b928",
-              "bodySha256": "f2d6dea298730004869b800e8b633efc07db7e52107fe35c5fa9c1107d98dfe3",
-              "state": "closed",
-              "merged": true,
-              "draft": false,
-              "updatedAt": "2026-11-04T17:53:04Z",
-              "observedOn": "2026-11-26"
-            },
-            "valueSha256": "acf4bc307f9c3ce5aa42799a5a7fea17d254786de9851455fea20ce6b10303ba",
-            "valueHashRule": "sha256_canonical_json"
-          }
-        ],
-        "dependencies": [
-          {
-            "kind": "mod_fields",
-            "componentId": "kv-materialization-arrival-control",
-            "fields": [
-              "summary_zh",
-              "compatibility",
-              "public_effect_zh"
-            ]
-          },
-          {
-            "kind": "community_source",
-            "sourceId": "github:vllm-project/vllm#54625",
-            "fields": [
-              "headSha",
-              "bodySha256"
-            ],
-            "stateFields": [
-              "state",
-              "merged",
-              "draft"
-            ],
-            "statePolicy": "来源状态更新不自动证明兼容、收益或关闭问题。"
-          }
-        ],
-        "codeReferences": [
-          {
-            "side": "community",
-            "label": "Scheduler._reorder_waiting_by_cached_prefix（固定提交文件）",
-            "url": "https://github.com/vllm-project/vllm/blob/f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c/vllm/v1/core/sched/scheduler.py#L2786",
-            "revision": "f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c",
-            "excerpt": " self.waiting.add_request(request)\n\n    def _reorder_waiting_by_cached_prefix(self) -> None:\n        \"\"\"Move waiting requests with a cached prefix to the front of the window.\n\n        Reordering is confined to the slots held by plain waiting requests, so a\n        request in a blocked status or one already partially computed keeps its\n        exact position and nothing is moved past it. That keeps this a\n        reordering among peers rather than a change in priority, and leaves the\n        queue beyond the window untouched.\n        \"\"\"\n        if len(self.waiting) < 2:\n            return\n        if self.kv_cache_manager.usage < self.cache_aware_threshold:\n            return\n\n        head = list(itertools.islice(self.waiting, self.cache_aware_window))\n        slots = [\n            i\n            for i, request in enumerate(head)\n            if request.status == RequestStatus.WAITING\n            and not request.num_computed_tokens\n        ]\n        if len(slots) < 2:\n            return\n\n        # Deepest cached prefix first, arrival order breaking ties.\n        get_num_cached = self.kv_cache_manager.get_num_cached_tokens\n        cached = {i: get_num_cached(head[i]) for i in slots}\n        order = sorted(slots, key=lambda i"
-          },
-          {
-            "side": "community",
-            "label": "KVCacheManager.get_num_cached_tokens（固定提交文件）",
-            "url": "https://github.com/vllm-project/vllm/blob/f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c/vllm/v1/core/kv_cache_manager.py#L253",
-            "revision": "f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c",
-            "excerpt": "equest.prefix_cache_hit_limit != 0\n\n    def get_num_cached_tokens(self, request: Request) -> int:\n        \"\"\"How many of a request's tokens are already in the prefix cache.\n\n        Unlike `get_computed_blocks`, this only probes the cache: it takes no\n        references, allocates no blocks and emits no events, so it is safe to\n        call for a request that may not be scheduled.\n\n        Args:\n            request: The request to probe.\n\n        Returns:\n            The number of cached tokens, or 0 if lookup is disabled.\n\n        \"\"\"\n        if not self.prefix_cache_lookup_enabled(request):\n            return 0\n        # Mirrors `get_computed_blocks`: the last token is always recomputed.\n        _, num_computed_tokens, _ = self.coordinator.find_longest_cache_hit(\n            request.block_hashes, request.num_tokens - 1\n        )\n        return num_computed_tokens\n\n    def record_prefix_cache_stats(self, request: Request, num_hits: int) -> None:\n        # Don't count a request that skipped the cache lookup.\n        if not self.log_stats or not self.prefix_cache_lookup_enabled(request):\n            return\n        assert self.prefix_cache_stats is not None\n        self.prefix_cache_stats.record(\n            num_tokens=req"
-          },
-          {
-            "side": "community",
-            "label": "SchedulerConfig：阈值默认 0.5（原文写 0.0）",
-            "url": "https://github.com/vllm-project/vllm/blob/f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c/vllm/config/scheduler.py",
-            "revision": "f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c",
-            "excerpt": "cache_aware_admission_threshold: float = Field(default=0.5, ge=0.0, le=1.0)\n    \"\"\"KV cache usage below which `cache_aware_admission_window` is not applied.\n\n    Defaults to 0.5, so the window engages only once the cache is at least half\n    used. Below that there is room for both prompts and reordering would change\n    admission order without an eviction to avoid, which is a fairness cost for\n    no benefit. It also means the per-request cache probe is skipped entirely\n    while the cache is roomy. Set t"
-          }
-        ],
-        "curationHash": "95134a54e1b494ff3af6bc375ad6faf8747bd97e1e9a021d4dc69e8c4cb9d194",
-        "reviewedAgainst": {
-          "mod:kv-materialization-arrival-control": {
-            "summary_zh": "2557258efb2ca8e9bf839fb99495e5c171b1e818eca616ebd0aa889107295cff",
-            "compatibility": "d0fbfefff120ad1ff746255f4714a2b4a0f47b9d2589c6434906af088052a4c4",
-            "public_effect_zh": "bd058a02c3cc839eaacb1d02e2ea19550c9a1ebf10b75ba504582f6b610ea881"
-          },
-          "source:github:vllm-project/vllm#54625": {
-            "headSha": "f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c",
-            "baseSha": "e423d357254a2438dd6c58505c3ade7e3be33197",
-            "bodySha256": "f2d6dea298730004869b800e8b633efc07db7e52107fe35c5fa9c1107d98dfe3",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "2a777ce26e8315fa503ac5e88b595235d1c2b928"
-          }
-        },
-        "currentAgainst": {
-          "mod:kv-materialization-arrival-control": {
-            "summary_zh": "2557258efb2ca8e9bf839fb99495e5c171b1e818eca616ebd0aa889107295cff",
-            "compatibility": "d0fbfefff120ad1ff746255f4714a2b4a0f47b9d2589c6434906af088052a4c4",
-            "public_effect_zh": "bd058a02c3cc839eaacb1d02e2ea19550c9a1ebf10b75ba504582f6b610ea881"
-          },
-          "source:github:vllm-project/vllm#54625": {
-            "headSha": "f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c",
-            "baseSha": "e423d357254a2438dd6c58505c3ade7e3be33197",
-            "bodySha256": "f2d6dea298730004869b800e8b633efc07db7e52107fe35c5fa9c1107d98dfe3",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "2a777ce26e8315fa503ac5e88b595235d1c2b928"
-          }
-        },
-        "reviewNeeded": false,
-        "reviewNeededReasons": [],
-        "sourceSnapshotId": "github:vllm-project/vllm#54625@e9a74cc6d5e797ea3057627e4766f55a5661fdc18f9959461a642b3d221fef09"
-      },
-      {
         "id": "rel-kvm-66558",
         "modId": "mod:vllm-hust:kv-materialization-arrival-control",
         "communityWorkId": "github:vllm-project/vllm#66558",
@@ -5260,7 +4202,7 @@
         "reviewStatus": "supported",
         "assessedOn": "2026-11-26",
         "assessedBy": "本方案来源核查（不是实验验证或人工批准记录）",
-        "commonProblem": "缓存受压时，外部 CPU 缓存中的前缀可能在请求排队期间被淘汰；仅按 GPU 命中排序看不到这部分可复用状态。",
+        "commonProblem": "外部 CPU 缓存中的前缀会在排队期间被淘汰，仅按 GPU 命中排序看不到这部分可复用状态。",
         "modApproach": "来源登记了逐请求重算、部分复用与完整复用决策。",
         "communityApproach": "在受限FCFS窗口内把单CPU tier命中计入准入排序，查询不修改缓存状态。",
         "differences": [
@@ -5365,11 +4307,6 @@
         "associationReason": "MOD 已登记 full-reuse、块对齐 partial-reuse 和 recompute 三类恢复决策；PR 明确把 CPU tier 命中纳入等待队列排序。两者都影响缓存能否转化为请求等待收益，但控制的决策不同。",
         "comparisonAxes": [
           {
-            "dimension": "具体问题",
-            "mod": "到达请求需要在复用和重算之间选择，不能把所有缓存命中视为同等恢复成本。",
-            "community": "GPU命中排序看不到外部CPU tier可复用前缀，冷请求可能破坏它们。"
-          },
-          {
             "dimension": "决策发生处",
             "mod": "请求到达后的 KV 物化：选择复用多少、重算多少。",
             "community": "FCFS 等待窗口：优先让预计命中更多前缀的请求进入执行。"
@@ -5383,16 +4320,6 @@
             "dimension": "已知限制",
             "mod": "Qwen3.5 的统一观察与 Qwen2.5 M2 负向研究分开；不能视为同一成本模型。",
             "community": "草稿 PR，限单 CPU tier 和 full-attention；在途块可被计为持有，命中数不是加载完成时间。"
-          },
-          {
-            "dimension": "适用条件",
-            "mod": "Qwen3.5 Ascend TP2统一观察；Qwen2.5 M2另列。",
-            "community": "草稿的单CPU tier/full-attention连接器路径，需peek契约。"
-          },
-          {
-            "dimension": "已有结果",
-            "mod": "Qwen3.5五点几何平均+7.13%；独立Qwen2.5 M2负向结果不能外推。",
-            "community": "PR主要给CPU单测/模拟与计数预算，没有本方案GPU端到端实测；不能沿用前置#54625的吞吐结果。"
           }
         ],
         "researchSignificance": "可研究把“先调度谁”和“调度后加载还是重算”联动，以实际恢复成本校正命中排序。不能由命中更多直接推出端到端更快。",
@@ -5405,7 +4332,7 @@
             "excerpt": "    def _count_cached_prefixes(self, requests: list[Request]) -> list[int]:\n        \"\"\"How many of each request's tokens need no computing: the prefix\n        cache's hit, extended by what the KV connector holds past it.\n\n        A connector count walks the request's prefix chunk by chunk, so only\n        `CACHE_AWARE_CONNECTOR_COUNTS_PER_STEP` requests are counted afresh a"
           }
         ],
-        "curationHash": "4e4c04080ba4fc969a74cb5475af52e98cb7ed9fa141e5ca2b68ef7d4e95f5f7",
+        "curationHash": "ca47d92ae2742941b90fb5a34f22a78c93adad4d71426b52bd3e9414a985bd09",
         "reviewedAgainst": {
           "mod:kv-materialization-arrival-control": {
             "summary_zh": "2557258efb2ca8e9bf839fb99495e5c171b1e818eca616ebd0aa889107295cff",
@@ -5533,11 +4460,6 @@
         "associationReason": "据双方固定版本资料比较具体机制；该项是论文参照。",
         "comparisonAxes": [
           {
-            "dimension": "具体问题",
-            "mod": "逐请求选择恢复或重算。",
-            "community": "跨请求计算与I/O分配影响外部KV恢复时间。"
-          },
-          {
             "dimension": "控制对象",
             "mod": "官方摘要明确逐请求恢复选择，其他更细的规划粒度未由本轮资料确认。",
             "community": "固定v2按token与层块组织恢复，并跨一批请求规划计算和I/O。"
@@ -5546,20 +4468,10 @@
             "dimension": "已知差异",
             "mod": "恢复粒度不同；是否能迁移必须核对宿主能暴露的状态和层边界。",
             "community": "以固定论文版本与章节为限，未在本 MOD 中复现。"
-          },
-          {
-            "dimension": "适用条件",
-            "mod": "官方登记Qwen3.5统一观察与Qwen2.5 M2研究分立。",
-            "community": "固定arXiv:2604.25080v2 §3.1–3.2的方法；需要层块及边界状态接口。"
-          },
-          {
-            "dimension": "已有结果",
-            "mod": "Qwen3.5有独立观察，Qwen2.5 M2未优于最佳固定策略。",
-            "community": "本页采用固定章节作为方法参照；没有在此MOD的宿主、硬件和轨迹中复现论文结果。"
           }
         ],
         "researchSignificance": "作为恢复计划粒度与联合成本估计的研究参照。",
-        "curationHash": "32defcf75b3dceeeb7a9cbd0fdfb9a21f6e37e1ecdf12460823ba061a37255f9",
+        "curationHash": "e3e29e97cd1b3fb2e280a2932277514047342ca9f93e622de1e40cabf8142af1",
         "reviewedAgainst": {
           "mod:kv-materialization-arrival-control": {
             "summary_zh": "2557258efb2ca8e9bf839fb99495e5c171b1e818eca616ebd0aa889107295cff",
@@ -5682,11 +4594,6 @@
         "associationReason": "MOD 按对象和 dtype 合并锁页状态，PR 把每 rank 的 CPU KV 放进统一 host mapping；共同点是主机状态组织和生命周期，状态用途与设备注册接口不同。",
         "comparisonAxes": [
           {
-            "dimension": "具体问题",
-            "mod": "每rank 4GiB预算下，主机状态按对象与dtype合并锁页分配。",
-            "community": "多个CPU KV张量的映射、页对齐、注册和释放要共同管理。"
-          },
-          {
             "dimension": "分配粒度",
             "mod": "按对象与 dtype 合并主机状态，每 rank 预算 4 GiB。",
             "community": "按 rank 建立统一映射，KV 张量为映射上的视图，按页大小向上对齐。"
@@ -5700,11 +4607,6 @@
             "dimension": "适用范围",
             "mod": "引擎内部状态，不能当作已实现 CPU KV 卸载。",
             "community": "SimpleCPUOffload 的 CUDA 路径与主机映射；不能直接替换 Ascend 锁页注册。"
-          },
-          {
-            "dimension": "已有结果",
-            "mod": "公开登记只有B1 r6整套引擎范围，未给MOD独立容量/速度结果。",
-            "community": "作者将早期AMD与当前CUDA验证分开；有字节检查、释放/重启及大页不足失败验证。128GiB等大预算结果不能代替4GiB配置。"
           }
         ],
         "researchSignificance": "可比较小预算下按对象合并与按 rank 映射的初始化成本、碎片和释放行为。大页在 128 GiB 条件下的作者结果不能外推到 MOD 的 4 GiB 配置。",
@@ -5717,7 +4619,7 @@
             "excerpt": "def alloc_host_buffer(nbytes: int, hugepage_size: int | None = None) -> torch.Tensor:\n    \"\"\"Map and populate an int8 CPU tensor of whole backing pages.\n\n    HugeTLB pages never fall back to ordinary pages.\n    \"\"\"\n    page_size = hugepage_size or mmap.PAGESIZE"
           }
         ],
-        "curationHash": "ee3360544e70980cd52459bb13ebfaf5257d755a44835be42bddbceb8abe8f04",
+        "curationHash": "ec8c10933554e8e2c33c4f41611cfb24ab400954cdc170eed823102e4991dced",
         "reviewedAgainst": {
           "mod:hust-joint-packed": {
             "summary_zh": "33e1f43ddead4fa889a32b8e9ebe76d9c5e0fd5f7deca270c4a59c375c133f3b",
@@ -5846,11 +4748,6 @@
         "associationReason": "据双方固定版本资料比较具体机制；该项是论文参照。",
         "comparisonAxes": [
           {
-            "dimension": "具体问题",
-            "mod": "当前INT8插件要降低KV存储且保证恢复/解码功能。",
-            "community": "Key与Value的分布差异影响低位量化维度及近期高精度状态保留。"
-          },
-          {
             "dimension": "控制对象",
             "mod": "当前登记方法是INT8，尚非KIVI实现。",
             "community": "KIVI固定v2区别Key/Value量化维度，并保留近期全精度区域。"
@@ -5859,20 +4756,10 @@
             "dimension": "已知差异",
             "mod": "位宽、表示格式和算子路径不同。",
             "community": "以固定论文版本与章节为限，未在本 MOD 中复现。"
-          },
-          {
-            "dimension": "适用条件",
-            "mod": "Ascend per-channel INT8；官方明确KIVI仍在后续范围。",
-            "community": "固定arXiv:2402.02750v2 §3.2–3.3的Key/Value分维度与残留区方案。"
-          },
-          {
-            "dimension": "已有结果",
-            "mod": "现有组件张量约减半、算子回退；Qwen2.5服务功能与Qwen3.5组件证据分开。",
-            "community": "当前关系仅为固定论文设计参照，没有给出MOD内KIVI实现或复现成绩。"
           }
         ],
         "researchSignificance": "用作量化误差、残留区成本和混合表示的待验证设计参照。",
-        "curationHash": "474ff7f1db9dcd8e8ebb3bfe14ba4d2e3478e4177357034fe8a1322cb8a41c9a",
+        "curationHash": "20a65a249f14709616b5f8bb3bbf401ca4bfee3d4664dcb729ce25923d8f4db8",
         "reviewedAgainst": {
           "mod:quantized-kv-cache-migration": {
             "summary_zh": "a40787a23786f6a275b0c02ec18b9421b8d7ff505ce7d6729e3e69a445b39598",
@@ -6010,11 +4897,6 @@
         "associationReason": "MOD 的动态 INT8 与 PR 的 3/4-bit packed KV 都压缩 KV 表示，公开资料分别保留容量、算子开销和质量条件，足以比较设计取舍。硬件与表示格式不同，不能比较原始加速数字。",
         "comparisonAxes": [
           {
-            "dimension": "具体问题",
-            "mod": "减少KV状态存储时，要同时满足恢复/解码正确性并衡量转换与解码成本。",
-            "community": "在AMD后端把packed低位KV用于真实attention，需要匹配设备内核、表示和服务限制。"
-          },
-          {
             "dimension": "表示与内核",
             "mod": "Ascend 动态 per-channel INT8；当前不是 KIVI 或 Octave packed 实现。",
             "community": "ROCM_OCTAVE packed 3/4-bit，原生 HIP 内核，分架构选择实现。"
@@ -6028,11 +4910,6 @@
             "dimension": "复用条件",
             "mod": "Qwen2.5 服务功能档与 Qwen3.5 R10 组件档需分开。",
             "community": "后端主动拒绝其他设备；移植需重新实现设备内核与宿主接口。"
-          },
-          {
-            "dimension": "已有结果",
-            "mod": "Qwen2.5单卡有服务功能证据；R10 Qwen3.5组件中KV张量约减半但算子慢21%–23%，整模未启用。",
-            "community": "作者按gfx1100/gfx942分别报告kernel/reference、质量、容量和服务测量；测试报告对应28aa54ed9a，不能写成Ascend结果。"
           }
         ],
         "researchSignificance": "可借鉴容量、质量和速度分开报告及拒绝不支持架构的做法。后续问题是容量受限负载何时能抵消解码与转换成本，而非直接搬用 AMD 后端或收益。",
@@ -6045,7 +4922,7 @@
             "excerpt": "KV cache format and reference: ``vllm/v1/attention/ops/rocm_octave.py``.\nKernels: ``csrc/attention/octave_attn.cu`` and the per-architecture tiers in\n``_kernel_tier``; RDNA3 and CDNA3, validated on gfx1100 and gfx942. See\n``docs/design/rocm_octave.md``.\n\nDecode, MTP verification and short continuation chunks (every request with"
           }
         ],
-        "curationHash": "6cb1d9163a8d2436722940769a9fdf720ea676efafdbdb38d123e57f95e023e9",
+        "curationHash": "e42a3dec59bd22d17996317edc67819829deb12f91e7a2ed861b8416679d7c3c",
         "reviewedAgainst": {
           "mod:quantized-kv-cache-migration": {
             "summary_zh": "a40787a23786f6a275b0c02ec18b9421b8d7ff505ce7d6729e3e69a445b39598",
@@ -6194,11 +5071,6 @@
         "associationReason": "MOD 的公开登记包含 KV 事件与负载感知选路；PR 的动机明确是多轮会话的 rank-local 前缀缓存复用。两者解决同一选路问题，所依赖的信息不同。",
         "comparisonAxes": [
           {
-            "dimension": "具体问题",
-            "mod": "请求需要根据前缀、缓存生命周期和负载选择后端，且缓存事件必须真实可用。",
-            "community": "会话多轮分散到不同Prefill后端时损失原端点的前缀复用机会。"
-          },
-          {
             "dimension": "选路依据",
             "mod": "请求前缀指纹、权威 KV 事件和后端负载。",
             "community": "会话身份与模型名，经 SHA256 rendezvous hashing 映射到 Prefill 端点。"
@@ -6212,16 +5084,6 @@
             "dimension": "不能保证的事",
             "mod": "历史特定工况收益不自动属于新 R10 版本。",
             "community": "会话相同不保证缓存仍在；淘汰、重启、前缀变化后都可能失配。"
-          },
-          {
-            "dimension": "适用条件",
-            "mod": "独立Router，tokenizer/block/hash/宿主/PYTHONHASHSEED与worker对齐；R10缺实际事件。",
-            "community": "可选proxy会话亲和；按session与model构造稳定身份，退役端点排除。"
-          },
-          {
-            "dimension": "已有结果",
-            "mod": "历史双TP1配对P95 TTFT 223.80→174.80ms、吞吐近似持平；独立35B诊断另列，不能归给R10。",
-            "community": "已核对会话稳定映射和移除行为的说明/补丁；原文未声明受控命中率或吞吐收益。"
           }
         ],
         "researchSignificance": "会话亲和可作为事件不可用时的基线或回退方案。值得比较缓存命中收益与热点端点排队代价，尚不能据此认定应替换现有 Router。",
@@ -6234,7 +5096,7 @@
             "excerpt": "def conversation_affinity_key(req_data: dict) -> str | None:\n    \"\"\"Identify a conversation without hashing its growing message history.\"\"\"\n    user = req_data.get(\"user\")\n    if isinstance(user, str) and user:\n        identity = [req_data.get(\"model\"), \"session\", user]\n    else:"
           }
         ],
-        "curationHash": "d5584e2401e636969b2c75f7f42e9df64d1cb9170aa4da3d20f8891e97361730",
+        "curationHash": "8ff575954470406a8fcdd658d4cdca348d489c625f9288c01ea5c879a0643a3f",
         "reviewedAgainst": {
           "mod:prefix-router-migration": {
             "summary_zh": "62c89c679f756666c67dd302ae4da10dbac93546fca5260aa22fd146f3fb5fb1",
@@ -6506,11 +5368,6 @@
         "associationReason": "MOD 预热规定形状并封锁正式阶段的未预热编译；PR 将手写预热迁入可登记编译键的 JIT 框架。两者分别覆盖准备过程与服务阶段约束。",
         "comparisonAxes": [
           {
-            "dimension": "具体问题",
-            "mod": "服务就绪前准备规定形状，正式请求遇未预热编译需拦截。",
-            "community": "手写算子预热清单与实际编译键易分离，runner构造窗口覆盖影响登记。"
-          },
-          {
             "dimension": "准备方式",
             "mod": "按冻结形状清单完成预热，再宣告服务就绪。",
             "community": "编译键与算子共置，在 runner 构造窗口登记，由 JitWarmupRegistry 在 ACL Graph 捕获前编译。"
@@ -6524,11 +5381,6 @@
             "dimension": "效果边界",
             "mod": "当前只有 B1 r8 组合验证，单项成本未知。",
             "community": "作者报告 42-key 编译串行 59.8s、8线程 9.4s；不是本 MOD 或其他形状分布的成绩。"
-          },
-          {
-            "dimension": "适用条件",
-            "mod": "冻结B1 r8整套引擎；公开登记未披露全部形状/API。",
-            "community": "固定PR的Triton注册接口和Ascend runner窗口；需在ACL Graph捕获前完成编译。"
           }
         ],
         "researchSignificance": "可研究将实际登记的编译键用于生成预热清单，并保留正式阶段封锁，比较启动时间、覆盖率和图内存。需要确认两套宿主接口可对接。",
@@ -6548,7 +5400,7 @@
             "excerpt": "Kernels register themselves declaratively (``AscendTritonJitKernel``\nwrappers) into the upstream ``JitWarmupRegistry`` during model runner\nconstruction; this module expands those registrations and compiles every\nkernel/key pair once, before ACL graph capture.\n\"\"\"\n"
           }
         ],
-        "curationHash": "0852fafc809024fd303a61e19349ba128766e5d70b39cd30d813045e18fa022b",
+        "curationHash": "feccdca8f2be8e4fafa2b0e4a87fe2f5b65ab77fdd41ddf71896444495b596bb",
         "reviewedAgainst": {
           "mod:sealed-serving-warmup": {
             "summary_zh": "c00379a4241c0e8fc9f6f3fb6b659d46280f7e79de94482057cc57e33a08e98f",
@@ -6585,114 +5437,6 @@
       }
     ],
     "questions": [
-      {
-        "id": "q-async-staging-contract",
-        "mods": [
-          "mod:vllm-hust:guarded-progress-async"
-        ],
-        "relations": [
-          "rel-guarded-66052"
-        ],
-        "title": "在保证跨步源内容不变后，复用缓冲与每步独立暂存各适合多大的异步流水深度？",
-        "purpose": "research",
-        "kind": "research_candidate",
-        "basis": "MOD 公布所有权/生命周期保护；#66052 证明其指定 ShardQ 场景中仅保持存活不足以防下一步覆盖。两者处理对象不同，先建立等价拷贝契约。",
-        "hypothesis": "在固定宿主且保证拷贝完成前源内容不变时，有界环形缓冲可能减少每步暂存开销；流水深度接近缓冲槽数时可能增加等待，未必优于每步独立暂存。",
-        "baseline": [
-          "现有受保护路径（核实语义后）",
-          "#66052式每步独立源和完成前暂存",
-          "按完成事件保护的有界环形缓冲"
-        ],
-        "controls": [
-          "固定拷贝字节数、宿主和状态内容",
-          "改变流水深度、槽数与DMA延迟",
-          "三方案都必须通过延迟流+连续两步构建的内容不变检查"
-        ],
-        "metrics": [
-          "跨步状态一致性与挂起次数",
-          "主机分配/复制CPU耗时",
-          "锁页内存峰值与等待事件耗时",
-          "端到端TTFT/吞吐"
-        ],
-        "failure": "若出现旧步读到新内容、挂起或回退失效即否定正确性；正确条件下成本未低于独立暂存则否定所测负载的复用收益。",
-        "prerequisite": "核对 r8 CorrectedWorker 可见接口和完成事件；公开摘要不足以确定已有缓冲策略，未取得接口前不实施性能实验。",
-        "status": "proposed",
-        "experimentStatus": "not_run",
-        "priority": "待验证（不主张新颖性或预估收益）",
-        "owner": null,
-        "firstRecordedOn": "2026-11-26",
-        "lastReviewedOn": "2026-11-26",
-        "resolution": null,
-        "sourceRefs": [
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/62/summary_zh",
-            "identityValue": "guarded-progress-async",
-            "valueSha256": "fc0cd17b0a79dae119fd2d29c0368a841f800788332690a6fa5203e9663e81ed"
-          },
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/62/public_effect_zh",
-            "identityValue": "guarded-progress-async",
-            "valueSha256": "1d39817bae81fa4b4e1b05a783e2e029d39bcec096728c1927a7318a6bb9a060"
-          },
-          {
-            "sourceId": "github:vllm-project/vllm#66052",
-            "locator": {
-              "jsonPointer": "/body"
-            },
-            "sourceVersion": {
-              "headSha": "6fdccc780ef31947b56cbfc7d67c26067322531f",
-              "baseSha": "565932f97425111bf6514a52702e4200dc1098fc",
-              "mergeCommitSha": "12eb1d4eec9288b21f5d6d0ac31ffe84f47d91da",
-              "bodySha256": "1daaf433d8c54af229cf33a4dde04e6ea53e698b5fef0d4e6c0d17850a62a869",
-              "state": "closed",
-              "merged": true,
-              "draft": false,
-              "updatedAt": "2026-11-24T09:27:58Z",
-              "observedOn": "2026-11-26"
-            },
-            "valueSha256": "9f8bbfae35ed2868e27231e1a293da2f5cf0a54195f542504ea72c459a14c1a8",
-            "valueHashRule": "sha256_canonical_json"
-          }
-        ],
-        "researchContext": {
-          "modProgress": "r8已有所有权与源生命周期检查、仅组合验证。",
-          "communityProgress": "#66052用每步独立主机源修复特定ShardQ竞态，并有延迟流回归。",
-          "difference": "进度状态与索引不同；存活、内容不变和完成时点须分别核对。",
-          "significance": "研究满足同一正确性契约后缓冲策略的成本边界。"
-        },
-        "verificationTasks": [
-          "核对 r8 CorrectedWorker 可见接口和完成事件；公开摘要不足以确定已有缓冲策略，未取得接口前不实施性能实验。"
-        ],
-        "modIds": [
-          "mod:vllm-hust:guarded-progress-async"
-        ],
-        "relationIds": [
-          "rel-guarded-66052"
-        ],
-        "reviewNeeded": false,
-        "minimumValidation": {
-          "prerequisites": "核对 r8 CorrectedWorker 可见接口和完成事件；公开摘要不足以确定已有缓冲策略，未取得接口前不实施性能实验。",
-          "baselines": [
-            "现有受保护路径（核实语义后）",
-            "#66052式每步独立源和完成前暂存",
-            "按完成事件保护的有界环形缓冲"
-          ],
-          "controls": [
-            "固定拷贝字节数、宿主和状态内容",
-            "改变流水深度、槽数与DMA延迟",
-            "三方案都必须通过延迟流+连续两步构建的内容不变检查"
-          ],
-          "metrics": [
-            "跨步状态一致性与挂起次数",
-            "主机分配/复制CPU耗时",
-            "锁页内存峰值与等待事件耗时",
-            "端到端TTFT/吞吐"
-          ],
-          "failureCriterion": "若出现旧步读到新内容、挂起或回退失效即否定正确性；正确条件下成本未低于独立暂存则否定所测负载的复用收益。"
-        }
-      },
       {
         "id": "q-core-effective-window",
         "mods": [
@@ -6807,7 +5551,7 @@
           "TTFT/TPOT、吞吐、KV 内存及哈希/检索开销"
         ],
         "failure": "出现错误缓存命中、拒绝后缀泄漏或输出不等价即停止收益测试；正确但组合不优于最佳单方案时，不支持互补收益。",
-        "prerequisite": "先核对当前固定宿主能否移植 lookahead hash 和检查点对齐；现有 APC 关闭配置保持原样，不把组合实验写成已实现能力。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+        "prerequisite": "先核对当前固定宿主能否移植 lookahead hash 和检查点对齐。；现有 APC 关闭配置保持原样，不把组合实验写成已实现能力。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
         "status": "proposed",
         "experimentStatus": "not_run",
         "priority": "待验证（无价值/新颖性百分比分）",
@@ -6874,7 +5618,7 @@
           "rel-diffspec-61589"
         ],
         "minimumValidation": {
-          "prerequisites": "先核对当前固定宿主能否移植 lookahead hash 和检查点对齐；现有 APC 关闭配置保持原样，不把组合实验写成已实现能力。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+          "prerequisites": "先核对当前固定宿主能否移植 lookahead hash 和检查点对齐。；现有 APC 关闭配置保持原样，不把组合实验写成已实现能力。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
           "baselines": [
             "原生 Eagle3 / APC 关闭",
             "DiffSpec / APC 关闭",
@@ -6895,147 +5639,28 @@
         }
       },
       {
-        "id": "q-gdn-count-representation",
-        "mods": [
-          "mod:vllm-hust:gdn-state-codec"
-        ],
-        "relations": [
-          "rel-gdn-69401"
-        ],
-        "title": "先减少无用检查点后，状态压缩是否仍能带来可测的存储收益？",
-        "purpose": "research",
-        "kind": "research_candidate",
-        "basis": "MOD改变状态表示；#69401改变实际写入数量，且作者端到端变化低于噪声。现有材料没有给出组合收益。",
-        "hypothesis": "在检查点数量已削减且精确恢复通过的负载中，压缩可能进一步降低保留状态内存；状态较少时编解码成本可能超过节省，且不一定改善端到端吞吐。",
-        "baseline": [
-          "原始表示+原始检查点计划",
-          "原始表示+仅保留所用检查点",
-          "压缩表示+原始计划",
-          "压缩表示+仅保留所用检查点"
-        ],
-        "controls": [
-          "先固定一个可同时表达两种机制的宿主和模型，不能跨Ascend/CUDA拼接数字",
-          "改变prefill长度、检查点间隔、实际保留数和并发",
-          "保持恢复位置、精确输出与回退策略一致，单列CP路径限制"
-        ],
-        "metrics": [
-          "实际写入/保留状态数及字节数",
-          "编解码和prefill内核时间",
-          "完整step和端到端TTFT/吞吐及区间",
-          "输出/恢复状态一致性和并发回退"
-        ],
-        "failure": "精确输出或并发回退未通过则停止；通过后若只减状态数已覆盖全部可测收益，或编解码开销抵消内存收益，则否定所测配置的组合收益。",
-        "prerequisite": "现有GDN 0.2.0精确输出、并发回退未验收；先完成正确性，核对恢复状态布局与FlashInfer slots接口，不直接移植CUDA实现。",
-        "status": "proposed",
-        "experimentStatus": "not_run",
-        "priority": "待验证（不主张新颖性或预估收益）",
-        "owner": null,
-        "firstRecordedOn": "2026-11-26",
-        "lastReviewedOn": "2026-11-26",
-        "resolution": null,
-        "sourceRefs": [
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/44/summary_zh",
-            "identityValue": "gdn-state-codec",
-            "valueSha256": "e80d9622daf85ddf44d1ce2a1e7b5cf0c3fd8d9bf0b44ace5bc276c8d5f16bca"
-          },
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/44/compatibility",
-            "identityValue": "gdn-state-codec",
-            "valueSha256": "ca1070227fbc03e291f2d9007b0f6b2797082c1d7c432c0e5cf6fb8945d66bfd"
-          },
-          {
-            "sourceId": "public:data__ecosystem.json",
-            "jsonPointer": "/components/44/public_effect_zh",
-            "identityValue": "gdn-state-codec",
-            "valueSha256": "7bdb77cf736a080feb847ff15e882fcb6e1dd180e2efd327faa5acfac98c62af"
-          },
-          {
-            "sourceId": "github:vllm-project/vllm#69401",
-            "locator": {
-              "jsonPointer": "/body"
-            },
-            "sourceVersion": {
-              "headSha": "7ba4f32c582a271e1fdb8806f9296fcc60dd1e2b",
-              "baseSha": "ea625affc8d2bd62d2a80d47e5164a1074971ad0",
-              "mergeCommitSha": "14e9c30d86249eb1c0d3aa57d9779dd68207aede",
-              "bodySha256": "66b8c47796a16058713fffdd33a7bc999a45a31a476634a4bfac066ec8fa1be6",
-              "state": "closed",
-              "merged": true,
-              "draft": false,
-              "updatedAt": "2026-11-24T06:42:50Z",
-              "observedOn": "2026-11-26"
-            },
-            "valueSha256": "58505d266795b011f681152dea67a3566f01b89c2fda1ae07e73e5f9fcf48308",
-            "valueHashRule": "sha256_canonical_json"
-          }
-        ],
-        "researchContext": {
-          "modProgress": "GDN 0.2.0默认关闭，当前已测单元不具收益且精确输出/并发未验收。",
-          "communityProgress": "#69401仅写所用检查点，作者报告内核降时但端到端噪声无法分辨收益。",
-          "difference": "一个减每状态字节数，一个减状态数量；后端、阶段和硬件不同。",
-          "significance": "先分离数量优化与表示优化，再判断压缩还有多少实际收益空间。"
-        },
-        "verificationTasks": [
-          "现有GDN 0.2.0精确输出、并发回退未验收；先完成正确性，核对恢复状态布局与FlashInfer slots接口，不直接移植CUDA实现。"
-        ],
-        "modIds": [
-          "mod:vllm-hust:gdn-state-codec"
-        ],
-        "relationIds": [
-          "rel-gdn-69401"
-        ],
-        "reviewNeeded": false,
-        "minimumValidation": {
-          "prerequisites": "现有GDN 0.2.0精确输出、并发回退未验收；先完成正确性，核对恢复状态布局与FlashInfer slots接口，不直接移植CUDA实现。",
-          "baselines": [
-            "原始表示+原始检查点计划",
-            "原始表示+仅保留所用检查点",
-            "压缩表示+原始计划",
-            "压缩表示+仅保留所用检查点"
-          ],
-          "controls": [
-            "先固定一个可同时表达两种机制的宿主和模型，不能跨Ascend/CUDA拼接数字",
-            "改变prefill长度、检查点间隔、实际保留数和并发",
-            "保持恢复位置、精确输出与回退策略一致，单列CP路径限制"
-          ],
-          "metrics": [
-            "实际写入/保留状态数及字节数",
-            "编解码和prefill内核时间",
-            "完整step和端到端TTFT/吞吐及区间",
-            "输出/恢复状态一致性和并发回退"
-          ],
-          "failureCriterion": "精确输出或并发回退未通过则停止；通过后若只减状态数已覆盖全部可测收益，或编解码开销抵消内存收益，则否定所测配置的组合收益。"
-        }
-      },
-      {
         "id": "q-kvm-restore-cost",
         "mods": [
           "mod:vllm-hust:kv-materialization-arrival-control"
         ],
         "relations": [
-          "rel-kvm-54625",
           "rel-kvm-66558",
           "rel-kvm-cacheflow"
         ],
         "title": "把恢复成本计入排序，能否比只按命中 token 排序减少等待？",
         "kind": "research_candidate",
-        "basis": "#54625 提供已合入的 GPU 驻留命中排序基线，#66558 扩展 CPU tier 命中；MOD 提供独立的恢复/重算选择。CacheFlow v2 为计算/I/O规划补充参照。三者没有给出此联合策略结果。",
+        "basis": "#66558 的无副作用 peek 接口与刷新预算给出了命中排序基线；MOD 的恢复决策提供另一控制量。CacheFlow v2 只作跨请求计算/I/O规划的补充参照。",
         "hypothesis": "在外部缓存受压且实际恢复成本差异较大的负载中，联合选择恢复方式和准入顺序可能降低 P95 等待；传输较快或查询成本较高时未必优于只按命中排序。",
         "baseline": [
           "原生 FCFS",
-          "仅 #54625 GPU 驻留命中排序",
-          "仅 #66558 连接器命中扩展",
-          "仅 MOD 恢复决策",
+          "只使用 #66558 命中排序",
+          "只使用 MOD 恢复决策",
           "命中排序与恢复成本联合决策"
         ],
         "controls": [
           "固定模型、宿主版本、KV 容量和请求轨迹",
           "分别改变 CPU→设备带宽、上下文长度、缓存压力与命中率",
-          "保持命中查询无副作用并记录每步刷新预算",
-          "显式固定窗口和阈值：#54625正文阈值0.0与固定代码默认0.5不一致。"
+          "保持命中查询无副作用并记录每步刷新预算"
         ],
         "metrics": [
           "P50/P95/P99 排队及 TTFT",
@@ -7044,7 +5669,7 @@
           "吞吐、超时与长等待请求比例"
         ],
         "failure": "在预先划定的高恢复成本单元仍不优于命中排序，或查询/估计开销抵消收益、长等待加剧，则否定该负载下的联合收益假设。",
-        "prerequisite": "先核对 MOD 宿主能否提供等价 peek 与恢复成本观测；区分在途持有与可立即加载，不能用命中计数代替完成时间。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+        "prerequisite": "先核对 MOD 宿主能否提供等价 peek 与恢复成本观测。；区分在途持有与可立即加载，不能用命中计数代替完成时间。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
         "status": "proposed",
         "experimentStatus": "not_run",
         "priority": "待验证（无价值/新颖性百分比分）",
@@ -7070,25 +5695,6 @@
             "jsonPointer": "/components/39/public_effect_zh",
             "identityValue": "kv-materialization-arrival-control",
             "valueSha256": "bd058a02c3cc839eaacb1d02e2ea19550c9a1ebf10b75ba504582f6b610ea881"
-          },
-          {
-            "sourceId": "github:vllm-project/vllm#54625",
-            "locator": {
-              "jsonPointer": "/body"
-            },
-            "sourceVersion": {
-              "headSha": "f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c",
-              "baseSha": "e423d357254a2438dd6c58505c3ade7e3be33197",
-              "mergeCommitSha": "2a777ce26e8315fa503ac5e88b595235d1c2b928",
-              "bodySha256": "f2d6dea298730004869b800e8b633efc07db7e52107fe35c5fa9c1107d98dfe3",
-              "state": "closed",
-              "merged": true,
-              "draft": false,
-              "updatedAt": "2026-11-04T17:53:04Z",
-              "observedOn": "2026-11-26"
-            },
-            "valueSha256": "acf4bc307f9c3ce5aa42799a5a7fea17d254786de9851455fea20ce6b10303ba",
-            "valueHashRule": "sha256_canonical_json"
           },
           {
             "sourceId": "github:vllm-project/vllm#66558",
@@ -7126,7 +5732,7 @@
         "reviewNeededReasons": [],
         "researchContext": {
           "modProgress": "KV 物化 MOD 已登记 full-reuse、partial-reuse 和 recompute 决策，Qwen3.5 统一观察与 Qwen2.5 M2 负向研究分开。",
-          "communityProgress": "#54625 已合入，按驻留GPU前缀重排；#66558 仍为草稿，加入单CPU tier命中及刷新预算。#54625报告不同窗口与offload设置出现不同结果，不能用组合调度选项的结果替代单项。",
+          "communityProgress": "vLLM #66558 让 FCFS 窗口看到单 CPU tier 的命中，每步最多刷新两个连接器计数；仍是草稿，未给该方案的 GPU 端到端实测。",
           "difference": "MOD 决定恢复方式，PR 决定请求先后；命中 token 数没有表达传输带宽、在途状态和重算时间。",
           "significance": "研究是否应把加载或重算的预计完成时间加入准入排序，而不是把更多缓存命中直接视为更低等待。"
         },
@@ -7139,24 +5745,21 @@
           "mod:vllm-hust:kv-materialization-arrival-control"
         ],
         "relationIds": [
-          "rel-kvm-54625",
           "rel-kvm-66558",
           "rel-kvm-cacheflow"
         ],
         "minimumValidation": {
-          "prerequisites": "先核对 MOD 宿主能否提供等价 peek 与恢复成本观测；区分在途持有与可立即加载，不能用命中计数代替完成时间。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+          "prerequisites": "先核对 MOD 宿主能否提供等价 peek 与恢复成本观测。；区分在途持有与可立即加载，不能用命中计数代替完成时间。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
           "baselines": [
             "原生 FCFS",
-            "仅 #54625 GPU 驻留命中排序",
-            "仅 #66558 连接器命中扩展",
-            "仅 MOD 恢复决策",
+            "只使用 #66558 命中排序",
+            "只使用 MOD 恢复决策",
             "命中排序与恢复成本联合决策"
           ],
           "controls": [
             "固定模型、宿主版本、KV 容量和请求轨迹",
             "分别改变 CPU→设备带宽、上下文长度、缓存压力与命中率",
-            "保持命中查询无副作用并记录每步刷新预算",
-            "显式固定窗口和阈值：#54625正文阈值0.0与固定代码默认0.5不一致。"
+            "保持命中查询无副作用并记录每步刷新预算"
           ],
           "metrics": [
             "P50/P95/P99 排队及 TTFT",
@@ -7195,7 +5798,7 @@
           "状态正确性、释放后残留、端到端尾延迟"
         ],
         "failure": "注册不安全、状态错误或释放残留立即否定；映射在预设小预算单元无初始化/碎片综合优势时，不支持替换当前分配。",
-        "prerequisite": "先确认可独立切换分配策略，并保持其他引擎路径一致；核对 Ascend 锁页/注册接口，不能直接调用 PR 的 CUDA 路径。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+        "prerequisite": "先确认可独立切换分配策略，并保持其他引擎路径一致。；核对 Ascend 锁页/注册接口，不能直接调用 PR 的 CUDA 路径。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
         "status": "proposed",
         "experimentStatus": "not_run",
         "priority": "待验证（无价值/新颖性百分比分）",
@@ -7250,7 +5853,7 @@
           "rel-packed-60130"
         ],
         "minimumValidation": {
-          "prerequisites": "先确认可独立切换分配策略，并保持其他引擎路径一致；核对 Ascend 锁页/注册接口，不能直接调用 PR 的 CUDA 路径。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+          "prerequisites": "先确认可独立切换分配策略，并保持其他引擎路径一致。；核对 Ascend 锁页/注册接口，不能直接调用 PR 的 CUDA 路径。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
           "baselines": [
             "当前按对象/dtype 合并",
             "等价设备接口下按 rank 统一普通页映射",
@@ -7298,7 +5901,7 @@
           "量化/反量化耗时、输出等价及质量得分"
         ],
         "failure": "在目标容量受限单元中仍无整体收益，或质量不达预设门槛、转换开销抵消容量收益，则不支持该单元的部署收益。",
-        "prerequisite": "先补全目标宿主 INT8 入口、激活和回退核查；不能把 Qwen2.5 功能档、R10 组件档与 AMD 测量合并为一组结果。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+        "prerequisite": "先补全目标宿主 INT8 入口、激活和回退核查。；不能把 Qwen2.5 功能档、R10 组件档与 AMD 测量合并为一组结果。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
         "status": "proposed",
         "experimentStatus": "not_run",
         "priority": "待验证（无价值/新颖性百分比分）",
@@ -7378,7 +5981,7 @@
           "rel-quant-kivi"
         ],
         "minimumValidation": {
-          "prerequisites": "先补全目标宿主 INT8 入口、激活和回退核查；不能把 Qwen2.5 功能档、R10 组件档与 AMD 测量合并为一组结果。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+          "prerequisites": "先补全目标宿主 INT8 入口、激活和回退核查。；不能把 Qwen2.5 功能档、R10 组件档与 AMD 测量合并为一组结果。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
           "baselines": [
             "同宿主原生精度 KV",
             "当前动态 INT8 插件",
@@ -7426,7 +6029,7 @@
           "负载偏斜、吞吐、错误及回退次数"
         ],
         "failure": "回退未降低热点或事件缺失单元的尾延迟，或产生会话串用、长期粘连与不可接受的命中损失，则不支持该回退策略。",
-        "prerequisite": "先补齐冻结 R10 所需实际 KV 事件或明确使用无事件基线；核对 X-Session-Id、user、首轮消息与模型名的身份优先级。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+        "prerequisite": "先补齐冻结 R10 所需实际 KV 事件或明确使用无事件基线。；核对 X-Session-Id、user、首轮消息与模型名的身份优先级。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
         "status": "proposed",
         "experimentStatus": "not_run",
         "priority": "待验证（无价值/新颖性百分比分）",
@@ -7493,7 +6096,7 @@
           "rel-router-19708"
         ],
         "minimumValidation": {
-          "prerequisites": "先补齐冻结 R10 所需实际 KV 事件或明确使用无事件基线；核对 X-Session-Id、user、首轮消息与模型名的身份优先级。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+          "prerequisites": "先补齐冻结 R10 所需实际 KV 事件或明确使用无事件基线。；核对 X-Session-Id、user、首轮消息与模型名的身份优先级。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
           "baselines": [
             "随机或现有负载路由",
             "按 #19708 语义实现的会话亲和",
@@ -7541,7 +6144,7 @@
           "稳态 P95 延迟、拒绝/重启次数及质量"
         ],
         "failure": "相同覆盖下没有降低准备成本，或合法目标请求被额外拒绝、正式阶段出现未预期编译，则不支持该组合策略。",
-        "prerequisite": "先确认两个固定宿主的登记接口与封锁接口能衔接；把分支生效、客户端版本和形状日志作为验收条件，不作为主研究问题。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+        "prerequisite": "先确认两个固定宿主的登记接口与封锁接口能衔接。；把分支生效、客户端版本和形状日志作为验收条件，不作为主研究问题。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
         "status": "proposed",
         "experimentStatus": "not_run",
         "priority": "待验证（无价值/新颖性百分比分）",
@@ -7603,7 +6206,7 @@
           "rel-warmup-19976"
         ],
         "minimumValidation": {
-          "prerequisites": "先确认两个固定宿主的登记接口与封锁接口能衔接；把分支生效、客户端版本和形状日志作为验收条件，不作为主研究问题。所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
+          "prerequisites": "先确认两个固定宿主的登记接口与封锁接口能衔接。；把分支生效、客户端版本和形状日志作为验收条件，不作为主研究问题。 所有方案尚未运行，先完成对应固定宿主的兼容性和正确性验收。",
           "baselines": [
             "现有冻结形状预热 + 正式阶段封锁",
             "按实际登记键预热 + 同样封锁",
@@ -7629,17 +6232,9 @@
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:ascend-attention-boundary",
@@ -7670,115 +6265,45 @@
         ],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:ascend-quant-toolkit",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:betterscale",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:bidkv",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/12/summary_zh",
-                "identityValue": "bidkv",
-                "valueSha256": "ee6902d9eeb0fce7abd54d6cffa82c7900ade7e7a5a762292f4a969c5032a35b"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。3 条召回线索中，0 条已读原文与必要代码，3 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 3,
-          "reviewedCount": 0,
-          "pendingCount": 3,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。3 条召回线索中，0 条已读原文与必要代码，3 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:capacity-tuning",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:core-attention-boundary",
@@ -7809,17 +6334,9 @@
         ],
         "officialProfile": "source_ready",
         "comparisonStatus": "candidate_only",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 1 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 1 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:diffspec",
@@ -7850,83 +6367,27 @@
         ],
         "officialProfile": "source_ready",
         "comparisonStatus": "has_supported_comparison",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。32 条召回线索中，1 条已读原文与必要代码，31 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "primaryRelationId": "rel-diffspec-61589",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 32,
-          "reviewedCount": 1,
-          "pendingCount": 31,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。32 条召回线索中，1 条已读原文与必要代码，31 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:dla",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。6 条召回线索中，0 条已读原文与必要代码，6 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 6,
-          "reviewedCount": 0,
-          "pendingCount": 6,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。6 条召回线索中，0 条已读原文与必要代码，6 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:gdn-state-codec",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/44/summary_zh",
-                "identityValue": "gdn-state-codec",
-                "valueSha256": "e80d9622daf85ddf44d1ce2a1e7b5cf0c3fd8d9bf0b44ace5bc276c8d5f16bca"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
-        "comparisonStatus": "has_supported_comparison",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。8 条召回线索中，0 条已读原文与必要代码，8 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 1 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "primaryRelationId": "rel-gdn-69401",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 8,
-          "reviewedCount": 0,
-          "pendingCount": 8,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。8 条召回线索中，0 条已读原文与必要代码，8 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 1 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "comparisonStatus": "not_yet_assessed",
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:graph-coverage",
@@ -7956,324 +6417,91 @@
           }
         ],
         "officialProfile": "source_ready",
-        "comparisonStatus": "assessed_without_supported_comparison",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。10 条召回线索中，1 条已读原文与必要代码，9 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 10,
-          "reviewedCount": 1,
-          "pendingCount": 9,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。10 条召回线索中，1 条已读原文与必要代码，9 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "comparisonStatus": "not_yet_assessed",
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:guarded-progress-async",
         "topicContexts": [],
         "officialProfile": "source_ready",
-        "comparisonStatus": "has_supported_comparison",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 1 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "primaryRelationId": "rel-guarded-66052",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 1 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "comparisonStatus": "not_yet_assessed",
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:hust-joint-packed",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/60/summary_zh",
-                "identityValue": "hust-joint-packed",
-                "valueSha256": "33e1f43ddead4fa889a32b8e9ebe76d9c5e0fd5f7deca270c4a59c375c133f3b"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "has_supported_comparison",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。1 条召回线索中，1 条已读原文与必要代码，0 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "primaryRelationId": "rel-packed-60130",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 1,
-          "reviewedCount": 1,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。1 条召回线索中，1 条已读原文与必要代码，0 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:hust-m01-correction",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/59/summary_zh",
-                "identityValue": "hust-m01-correction",
-                "valueSha256": "57b9ce34f504a943b36f39ce2a504937f18a610473930918fd84fc773d2078ed"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:intern-s2",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:kv-materialization-arrival-control",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/39/summary_zh",
-                "identityValue": "kv-materialization-arrival-control",
-                "valueSha256": "2557258efb2ca8e9bf839fb99495e5c171b1e818eca616ebd0aa889107295cff"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "has_supported_comparison",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。8 条召回线索中，2 条已读原文与必要代码，6 条仍待核查。 本 MOD 已整理 2 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "primaryRelationId": "rel-kvm-54625",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 8,
-          "reviewedCount": 2,
-          "pendingCount": 6,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。8 条召回线索中，2 条已读原文与必要代码，6 条仍待核查。 本 MOD 已整理 2 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:kv-transfer-observability-migration",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/30/summary_zh",
-                "identityValue": "kv-transfer-observability-migration",
-                "valueSha256": "af55c8d3be0eb842fbd107875613416f2275716424536caa58eb7301ca1b8d5f"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。1 条召回线索中，0 条已读原文与必要代码，1 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 1,
-          "reviewedCount": 0,
-          "pendingCount": 1,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。1 条召回线索中，0 条已读原文与必要代码，1 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:kvcompress-ascend",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/17/summary_zh",
-                "identityValue": "kvcompress-ascend",
-                "valueSha256": "39ec827008c9637d7e226ce0318c01c09fb4915e8aabceb0ed7ee52b6e95b400"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。2 条召回线索中，0 条已读原文与必要代码，2 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 2,
-          "reviewedCount": 0,
-          "pendingCount": 2,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。2 条召回线索中，0 条已读原文与必要代码，2 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:latchmoe",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。2 条召回线索中，0 条已读原文与必要代码，2 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 2,
-          "reviewedCount": 0,
-          "pendingCount": 2,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。2 条召回线索中，0 条已读原文与必要代码，2 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:llm-serving-cost-pricing-model",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:memory-tracker",
@@ -8304,275 +6532,81 @@
         ],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:muxpd",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:pegaflow-vllm-connectors",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/10/summary_zh",
-                "identityValue": "pegaflow-vllm-connectors",
-                "valueSha256": "c7b7753f829a2a07a310cdff37393a906c71f12dbe14783df3be5c0df5536ba8"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。3 条召回线索中，0 条已读原文与必要代码，3 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 3,
-          "reviewedCount": 0,
-          "pendingCount": 3,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。3 条召回线索中，0 条已读原文与必要代码，3 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:pipeline-microbatch-migration",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。1 条召回线索中，0 条已读原文与必要代码，1 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 1,
-          "reviewedCount": 0,
-          "pendingCount": 1,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。1 条召回线索中，0 条已读原文与必要代码，1 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:prefill-admission",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。4 条召回线索中，0 条已读原文与必要代码，4 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 4,
-          "reviewedCount": 0,
-          "pendingCount": 4,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。4 条召回线索中，0 条已读原文与必要代码，4 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:prefix-router-migration",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/18/summary_zh",
-                "identityValue": "prefix-router-migration",
-                "valueSha256": "62c89c679f756666c67dd302ae4da10dbac93546fca5260aa22fd146f3fb5fb1"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "has_supported_comparison",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。13 条召回线索中，1 条已读原文与必要代码，12 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "primaryRelationId": "rel-router-19708",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 13,
-          "reviewedCount": 1,
-          "pendingCount": 12,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。13 条召回线索中，1 条已读原文与必要代码，12 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:pyramidkv-ascend-migration",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/21/summary_zh",
-                "identityValue": "pyramidkv-ascend-migration",
-                "valueSha256": "0d40c4bbeb82973182e52b93671cd1bfc515361894e6d87dec58f600a7c6ccf6"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:quantized-kv-cache-migration",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/26/summary_zh",
-                "identityValue": "quantized-kv-cache-migration",
-                "valueSha256": "a40787a23786f6a275b0c02ec18b9421b8d7ff505ce7d6729e3e69a445b39598"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "has_supported_comparison",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。14 条召回线索中，1 条已读原文与必要代码，13 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "primaryRelationId": "rel-quant-octave",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 14,
-          "reviewedCount": 1,
-          "pendingCount": 13,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。14 条召回线索中，1 条已读原文与必要代码，13 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:request-lifecycle-profiler",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:sealed-serving-warmup",
@@ -8603,197 +6637,72 @@
         ],
         "officialProfile": "source_ready",
         "comparisonStatus": "has_supported_comparison",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。52 条召回线索中，1 条已读原文与必要代码，51 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "primaryRelationId": "rel-warmup-19976",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 52,
-          "reviewedCount": 1,
-          "pendingCount": 51,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。52 条召回线索中，1 条已读原文与必要代码，51 条仍待核查。 本 MOD 已整理 1 条 PR 关系；其中 0 条来自独立选材，未被本版规则召回。候选判断仍保留未确认的接口或适用条件。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:short-prefill-tail",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:simllm-migration",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/27/summary_zh",
-                "identityValue": "simllm-migration",
-                "valueSha256": "9058b863f3ec93345a85221162f84a5b2deda58952c02a5a2ce419025d30bd50"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。20 条召回线索中，0 条已读原文与必要代码，20 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 20,
-          "reviewedCount": 0,
-          "pendingCount": 20,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。20 条召回线索中，0 条已读原文与必要代码，20 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:slicegpt-migration",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:state-page-copy",
-        "topicContexts": [
-          {
-            "topicId": "kv-cache",
-            "relation": "context_only",
-            "basis": "官方能力域/summary/compatibility与现有专题范围对照；用于导航，不证明方法相同",
-            "sourceRefs": [
-              {
-                "sourceId": "public:data__ecosystem.json",
-                "jsonPointer": "/components/66/summary_zh",
-                "identityValue": "state-page-copy",
-                "valueSha256": "c481c4049b40543354fde5ebecd82df2e87defa34a296c0353bb914d76b08473"
-              }
-            ],
-            "topicVersion": "website-commit:f7271219eb8a1941b0110855197e854eb4944122",
-            "topicSourceRefs": [
-              {
-                "sourceId": "website:src/pages/kv-research.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "/revision",
-                "valueSha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-                "fileSha256": "2dc7a1198a0238db810ec3a80f60a7e4edba43a8c8148eb15d3742f77e942fc0"
-              },
-              {
-                "sourceId": "website:src/pages/kv-community.json",
-                "commit": "f7271219eb8a1941b0110855197e854eb4944122",
-                "jsonPointer": "",
-                "fileSha256": "95b486fd837892c3e5f040638bd5fd0e35bea5fec7783812ddffa2607297f615"
-              }
-            ]
-          }
-        ],
+        "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:traceloom",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 0,
-          "reviewedCount": 0,
-          "pendingCount": 0,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。0 条召回线索中，0 条已读原文与必要代码，0 条仍待核查。 规则未召回不表示社区没有相关工作。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:unified-communication-migration",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。2 条召回线索中，0 条已读原文与必要代码，2 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 2,
-          "reviewedCount": 0,
-          "pendingCount": 2,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。2 条召回线索中，0 条已读原文与必要代码，2 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:vllm-hust-extension-manager",
         "topicContexts": [],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。24 条召回线索中，0 条已读原文与必要代码，24 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 24,
-          "reviewedCount": 0,
-          "pendingCount": 24,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。24 条召回线索中，0 条已读原文与必要代码，24 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       },
       {
         "modId": "mod:vllm-hust:vllm-hust-opset",
@@ -8824,17 +6733,9 @@
         ],
         "officialProfile": "source_ready",
         "comparisonStatus": "not_yet_assessed",
-        "missingEvidenceMessage": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。3 条召回线索中，0 条已读原文与必要代码，3 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。",
-        "searchScope": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
-        "assessedOn": "2026-11-26",
-        "screening": {
-          "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-          "status": "screened",
-          "candidateCount": 3,
-          "reviewedCount": 0,
-          "pendingCount": 3,
-          "note": "已对本轮 997 个独立 PR 的站内字段完成规则初筛。3 条召回线索中，0 条已读原文与必要代码，3 条仍待核查。 初筛、来源阅读、关系判断与实验验证分别记录。"
-        }
+        "missingEvidenceMessage": "本轮尚未完成该 MOD 的社区方法对照；不表示社区没有相关工作。",
+        "searchScope": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
+        "assessedOn": "2026-11-26"
       }
     ],
     "reviews": [
@@ -8887,106 +6788,6 @@
           }
         },
         "rationale": "可核查的方法或边界对照；迁移及收益未验证"
-      },
-      {
-        "id": "initial:rel-gdn-69401",
-        "entityId": "rel-gdn-69401",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线双边来源核查（Codex；未复现实验）",
-        "action": "initial",
-        "previousReviewId": null,
-        "reviewedAgainst": {
-          "mod:gdn-state-codec": {
-            "summary_zh": "e80d9622daf85ddf44d1ce2a1e7b5cf0c3fd8d9bf0b44ace5bc276c8d5f16bca",
-            "compatibility": "ca1070227fbc03e291f2d9007b0f6b2797082c1d7c432c0e5cf6fb8945d66bfd",
-            "public_effect_zh": "7bdb77cf736a080feb847ff15e882fcb6e1dd180e2efd327faa5acfac98c62af"
-          },
-          "source:github:vllm-project/vllm#69401": {
-            "headSha": "7ba4f32c582a271e1fdb8806f9296fcc60dd1e2b",
-            "baseSha": "ea625affc8d2bd62d2a80d47e5164a1074971ad0",
-            "bodySha256": "66b8c47796a16058713fffdd33a7bc999a45a31a476634a4bfac066ec8fa1be6",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "14e9c30d86249eb1c0d3aa57d9779dd68207aede"
-          }
-        },
-        "rationale": "公开登记与 PR 原文/补丁支持的机制和条件比较；未复现、未移植。"
-      },
-      {
-        "id": "initial:rel-graph-67489",
-        "entityId": "rel-graph-67489",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线双边来源核查（Codex；未复现实验）",
-        "action": "initial",
-        "previousReviewId": null,
-        "reviewedAgainst": {
-          "mod:graph-coverage": {
-            "summary_zh": "f16de9b608b8398ad5341be9fca1fa0718c3e20fdcf541795c9d4d87d0d54f51",
-            "compatibility": "4291a4a4070f0c7b43c3aaff91b7039d5026fb94bd7d8ca5db84f8fe0ce8b958",
-            "public_effect_zh": "b581783dd3b95fbc3bf88afeb653ca708afdcbfc9476cd9e37799d11eb36edc1"
-          },
-          "source:github:vllm-project/vllm#67489": {
-            "headSha": "a8671b082240d575b66d2a14373a069b0111bf7e",
-            "baseSha": "f3f0a014240e1e0a778728f90469cba8d15ed1bb",
-            "bodySha256": "5666dd60e4b8aa563d862033ca0dec0eef11a44760a7f84fa7212c8e26cec11a",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "5b9b189d8b3e024d1d6108a22a2cdf08233cd1cf"
-          }
-        },
-        "rationale": "公开登记与 PR 原文/补丁支持的机制和条件比较；未复现、未移植。"
-      },
-      {
-        "id": "initial:rel-guarded-66052",
-        "entityId": "rel-guarded-66052",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线双边来源核查（Codex；未复现实验）",
-        "action": "initial",
-        "previousReviewId": null,
-        "reviewedAgainst": {
-          "mod:guarded-progress-async": {
-            "summary_zh": "fc0cd17b0a79dae119fd2d29c0368a841f800788332690a6fa5203e9663e81ed",
-            "compatibility": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-            "public_effect_zh": "1d39817bae81fa4b4e1b05a783e2e029d39bcec096728c1927a7318a6bb9a060"
-          },
-          "source:github:vllm-project/vllm#66052": {
-            "headSha": "6fdccc780ef31947b56cbfc7d67c26067322531f",
-            "baseSha": "565932f97425111bf6514a52702e4200dc1098fc",
-            "bodySha256": "1daaf433d8c54af229cf33a4dde04e6ea53e698b5fef0d4e6c0d17850a62a869",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "12eb1d4eec9288b21f5d6d0ac31ffe84f47d91da"
-          }
-        },
-        "rationale": "公开登记与 PR 原文/补丁支持的机制和条件比较；未复现、未移植。"
-      },
-      {
-        "id": "initial:rel-kvm-54625",
-        "entityId": "rel-kvm-54625",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线双边来源核查（Codex；未复现实验）",
-        "action": "initial",
-        "previousReviewId": null,
-        "reviewedAgainst": {
-          "mod:kv-materialization-arrival-control": {
-            "summary_zh": "2557258efb2ca8e9bf839fb99495e5c171b1e818eca616ebd0aa889107295cff",
-            "compatibility": "d0fbfefff120ad1ff746255f4714a2b4a0f47b9d2589c6434906af088052a4c4",
-            "public_effect_zh": "bd058a02c3cc839eaacb1d02e2ea19550c9a1ebf10b75ba504582f6b610ea881"
-          },
-          "source:github:vllm-project/vllm#54625": {
-            "headSha": "f1b9e5b8900258a3fbc59b39f7cbe0470bb7f27c",
-            "baseSha": "e423d357254a2438dd6c58505c3ade7e3be33197",
-            "bodySha256": "f2d6dea298730004869b800e8b633efc07db7e52107fe35c5fa9c1107d98dfe3",
-            "state": "closed",
-            "merged": true,
-            "draft": false,
-            "mergeCommitSha": "2a777ce26e8315fa503ac5e88b595235d1c2b928"
-          }
-        },
-        "rationale": "公开登记与 PR 原文/补丁支持的机制和条件比较；未复现、未移植。"
       },
       {
         "id": "initial:rel-kvm-66558",
@@ -9272,99 +7073,29 @@
         "previousReviewId": "initial:rel-warmup-19976",
         "fingerprint": "86740bf5b4102b13eaa71176f89019736b09ec1f6087e8011342504be0dcc0bb",
         "rationale": "逐项核对固定来源，补充具体比较维度与 PR 代码定位；候选不计有据对照，研究假设与验证待办分开。"
-      },
-      {
-        "id": "review-community-scope-20261126-rel-kvm-66558",
-        "entityId": "rel-kvm-66558",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线来源核查（Codex）",
-        "action": "revise",
-        "previousReviewId": "review-community-content-20261126-rel-kvm-66558",
-        "fingerprint": "29a1cfe41985c86129f3d3cce8798a7a8a1a000c0b6db54d33064becc397e6b9",
-        "rationale": "按 PR 动机补足缓存受压条件，避免将排队期间淘汰表述为所有负载下必然发生。"
-      },
-      {
-        "id": "review-expanded-corpus-20261126-rel-diffspec-61589",
-        "entityId": "rel-diffspec-61589",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线来源核查（Codex）",
-        "action": "revise",
-        "previousReviewId": "review-community-content-20261126-rel-diffspec-61589",
-        "fingerprint": "b1151bedb61766a93cd40515563a497cb99f608596140c55b148b8b25a526e53",
-        "rationale": "按双方来源补足具体问题、适用条件和已有结果，保留作者测试版本及跨协议限制。"
-      },
-      {
-        "id": "review-expanded-corpus-20261126-rel-kvm-66558",
-        "entityId": "rel-kvm-66558",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线来源核查（Codex）",
-        "action": "revise",
-        "previousReviewId": "review-community-scope-20261126-rel-kvm-66558",
-        "fingerprint": "29a1cfe41985c86129f3d3cce8798a7a8a1a000c0b6db54d33064becc397e6b9",
-        "rationale": "按双方来源补足具体问题、适用条件和已有结果，保留作者测试版本及跨协议限制。"
-      },
-      {
-        "id": "review-expanded-corpus-20261126-rel-kvm-cacheflow",
-        "entityId": "rel-kvm-cacheflow",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线来源核查（Codex）",
-        "action": "revise",
-        "previousReviewId": "review-community-content-20261126-rel-kvm-cacheflow",
-        "fingerprint": "928cb2d7f0458358e1708fd4101f6287d566f787e4823207c1b8aa409e32e04e",
-        "rationale": "按双方来源补足具体问题、适用条件和已有结果，保留作者测试版本及跨协议限制。"
-      },
-      {
-        "id": "review-expanded-corpus-20261126-rel-packed-60130",
-        "entityId": "rel-packed-60130",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线来源核查（Codex）",
-        "action": "revise",
-        "previousReviewId": "review-community-content-20261126-rel-packed-60130",
-        "fingerprint": "79620fe45fd1953e757eb6eb4945deda3929e65899a44008dc62e9f75c70e1d2",
-        "rationale": "按双方来源补足具体问题、适用条件和已有结果，保留作者测试版本及跨协议限制。"
-      },
-      {
-        "id": "review-expanded-corpus-20261126-rel-quant-kivi",
-        "entityId": "rel-quant-kivi",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线来源核查（Codex）",
-        "action": "revise",
-        "previousReviewId": "review-community-content-20261126-rel-quant-kivi",
-        "fingerprint": "bc770da4181656aff1fee31e30505bdb09bbaddde47da3a3480f0431be9d45a0",
-        "rationale": "按双方来源补足具体问题、适用条件和已有结果，保留作者测试版本及跨协议限制。"
-      },
-      {
-        "id": "review-expanded-corpus-20261126-rel-quant-octave",
-        "entityId": "rel-quant-octave",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线来源核查（Codex）",
-        "action": "revise",
-        "previousReviewId": "review-community-content-20261126-rel-quant-octave",
-        "fingerprint": "b6aa46c3efcb0e7a44f4195db0d656842b5b8c1a84cf2426654068bc5b5e9d1d",
-        "rationale": "按双方来源补足具体问题、适用条件和已有结果，保留作者测试版本及跨协议限制。"
-      },
-      {
-        "id": "review-expanded-corpus-20261126-rel-router-19708",
-        "entityId": "rel-router-19708",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线来源核查（Codex）",
-        "action": "revise",
-        "previousReviewId": "review-community-content-20261126-rel-router-19708",
-        "fingerprint": "6a5f830a7aa3b7d2142ff99390502bca126e501cbbdbb07b7806a79e737b74cc",
-        "rationale": "按双方来源补足具体问题、适用条件和已有结果，保留作者测试版本及跨协议限制。"
-      },
-      {
-        "id": "review-expanded-corpus-20261126-rel-warmup-19976",
-        "entityId": "rel-warmup-19976",
-        "recordedAt": "2026-11-26",
-        "actor": "本站离线来源核查（Codex）",
-        "action": "revise",
-        "previousReviewId": "review-community-content-20261126-rel-warmup-19976",
-        "fingerprint": "86740bf5b4102b13eaa71176f89019736b09ec1f6087e8011342504be0dcc0bb",
-        "rationale": "按双方来源补足具体问题、适用条件和已有结果，保留作者测试版本及跨协议限制。"
       }
     ],
     "changes": [
+      {
+        "kind": "relation_reviewed",
+        "title": "对照判断已记录复核",
+        "modIds": [
+          "mod:vllm-hust:core-attention-boundary"
+        ],
+        "detail": "两边都使用 query-start 元数据，但现有材料没有建立相同优化目标或可直接组合的结论。",
+        "before": {
+          "reviewStatus": "candidate",
+          "reviewNeeded": false
+        },
+        "after": {
+          "reviewStatus": "candidate",
+          "reviewNeeded": false
+        },
+        "toSnapshotRef": "self",
+        "id": "change-1ce65ad353f4391567c1",
+        "recordedOn": "2026-11-26",
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
+      },
       {
         "kind": "relation_reviewed",
         "title": "对照判断已记录复核",
@@ -9383,59 +7114,7 @@
         "toSnapshotRef": "self",
         "id": "change-0897997dc929e4768ce9",
         "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
-      },
-      {
-        "kind": "relation_recorded",
-        "title": "新增本站对照核查记录",
-        "modIds": [
-          "mod:vllm-hust:gdn-state-codec"
-        ],
-        "sourceId": "github:vllm-project/vllm#69401",
-        "detail": "github:vllm-project/vllm#69401：有依据对照。先把“少写检查点”作为保持原表示的基线，分离状态数量与表示压缩的效果。组合只有在接口、恢复语义、精确输出及并发回退通过后才值得测试；现有资料没有组合收益。 该记录表示本站核查内容，不代表社区技术在本日发生变化。",
-        "toSnapshotRef": "self",
-        "id": "change-86b4016c7c9638d6a439",
-        "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
-      },
-      {
-        "kind": "relation_recorded",
-        "title": "新增本站对照核查记录",
-        "modIds": [
-          "mod:vllm-hust:graph-coverage"
-        ],
-        "sourceId": "github:vllm-project/vllm#67489",
-        "detail": "github:vllm-project/vllm#67489：不构成所述关联。本轮不建立方法对照：只共享图范围这一背景，不足以支持接入或组合。若后续另研究 CUDA MLA，需重新核对后端契约。 该记录表示本站核查内容，不代表社区技术在本日发生变化。",
-        "toSnapshotRef": "self",
-        "id": "change-aa4c8fd564ec5aa05172",
-        "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
-      },
-      {
-        "kind": "relation_recorded",
-        "title": "新增本站对照核查记录",
-        "modIds": [
-          "mod:vllm-hust:guarded-progress-async"
-        ],
-        "sourceId": "github:vllm-project/vllm#66052",
-        "detail": "github:vllm-project/vllm#66052：有依据对照。可借鉴“延迟 DMA 后连续构建两步”的回归方法，先确认保护是否同时覆盖源存活和内容不变，再比较每步暂存、受保护复用与有界环形缓冲的成本。是否能接入冻结宿主仍待核查。 该记录表示本站核查内容，不代表社区技术在本日发生变化。",
-        "toSnapshotRef": "self",
-        "id": "change-3d44c2067a95539cf71a",
-        "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
-      },
-      {
-        "kind": "relation_recorded",
-        "title": "新增本站对照核查记录",
-        "modIds": [
-          "mod:vllm-hust:kv-materialization-arrival-control"
-        ],
-        "sourceId": "github:vllm-project/vllm#54625",
-        "detail": "github:vllm-project/vllm#54625：有依据对照。以已合入的 GPU 命中排序作为独立基线，再比较 #66558 的外部 CPU 命中信号与 MOD 恢复成本。窗口大小、缓存压力和公平性应一起评估，不能用命中数直接预测等待收益。 该记录表示本站核查内容，不代表社区技术在本日发生变化。",
-        "toSnapshotRef": "self",
-        "id": "change-948e9f3d7b87d025821e",
-        "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
       },
       {
         "kind": "relation_reviewed",
@@ -9443,7 +7122,7 @@
         "modIds": [
           "mod:vllm-hust:kv-materialization-arrival-control"
         ],
-        "detail": "缓存受压时，外部 CPU 缓存中的前缀可能在请求排队期间被淘汰；仅按 GPU 命中排序看不到这部分可复用状态。",
+        "detail": "外部 CPU 缓存中的前缀会在排队期间被淘汰，仅按 GPU 命中排序看不到这部分可复用状态。",
         "before": {
           "reviewStatus": "supported",
           "reviewNeeded": false
@@ -9453,9 +7132,9 @@
           "reviewNeeded": false
         },
         "toSnapshotRef": "self",
-        "id": "change-8f1985dc541e536565b7",
+        "id": "change-cca3586b1b7589aced32",
         "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
       },
       {
         "kind": "relation_reviewed",
@@ -9475,7 +7154,7 @@
         "toSnapshotRef": "self",
         "id": "change-d2da851ab9cf9a666eba",
         "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
       },
       {
         "kind": "relation_reviewed",
@@ -9495,7 +7174,7 @@
         "toSnapshotRef": "self",
         "id": "change-1d99716379e71194d8f7",
         "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
       },
       {
         "kind": "relation_reviewed",
@@ -9515,7 +7194,7 @@
         "toSnapshotRef": "self",
         "id": "change-a48110f077c533861b99",
         "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
       },
       {
         "kind": "relation_reviewed",
@@ -9535,7 +7214,7 @@
         "toSnapshotRef": "self",
         "id": "change-5f9e287a2b46204832a2",
         "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
       },
       {
         "kind": "relation_reviewed",
@@ -9555,7 +7234,27 @@
         "toSnapshotRef": "self",
         "id": "change-6e316483edf61131a557",
         "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
+      },
+      {
+        "kind": "relation_reviewed",
+        "title": "对照判断已记录复核",
+        "modIds": [
+          "mod:vllm-hust:prefix-router-migration"
+        ],
+        "detail": "复用收益与请求等待之间需要同时观察。",
+        "before": {
+          "reviewStatus": "candidate",
+          "reviewNeeded": false
+        },
+        "after": {
+          "reviewStatus": "candidate",
+          "reviewNeeded": false
+        },
+        "toSnapshotRef": "self",
+        "id": "change-ee453248b19eb695fa53",
+        "recordedOn": "2026-11-26",
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
       },
       {
         "kind": "relation_reviewed",
@@ -9575,31 +7274,55 @@
         "toSnapshotRef": "self",
         "id": "change-eefc2ea93649acf561f9",
         "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
       },
       {
-        "kind": "question_recorded",
-        "title": "记录后续研究假设",
+        "kind": "question_changed",
+        "title": "附属验证待办修订",
         "modIds": [
-          "mod:vllm-hust:guarded-progress-async"
+          "mod:vllm-hust:core-attention-boundary"
         ],
-        "detail": "在保证跨步源内容不变后，复用缓冲与每步独立暂存各适合多大的异步流水深度？ 实验尚未运行；不作为已完成的研究结果。",
+        "detail": "Core 注意力边界：核对正式测试窗口的分支生效证据",
+        "before": {
+          "title": "能否把分支生效证据关联到每个正式测试窗口？",
+          "status": "proposed",
+          "hypothesis": null,
+          "reviewNeeded": false
+        },
+        "after": {
+          "title": "Core 注意力边界：核对正式测试窗口的分支生效证据",
+          "status": "proposed",
+          "hypothesis": null,
+          "reviewNeeded": false
+        },
         "toSnapshotRef": "self",
-        "id": "change-1a6e15fa1639b5c75c9d",
+        "id": "change-bdee3a1e8fac475a12c0",
         "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
       },
       {
-        "kind": "question_recorded",
-        "title": "记录后续研究假设",
+        "kind": "question_changed",
+        "title": "后续研究问题修订",
         "modIds": [
-          "mod:vllm-hust:gdn-state-codec"
+          "mod:vllm-hust:diffspec"
         ],
-        "detail": "先减少无用检查点后，状态压缩是否仍能带来可测的存储收益？ 实验尚未运行；不作为已完成的研究结果。",
+        "detail": "DiffSpec 检索与 lookahead 前缀缓存能否互补，还是会重复付出状态管理成本？",
+        "before": {
+          "title": "DiffSpec受限配置与草稿KV前缀复用之间缺哪些兼容性证据？",
+          "status": "proposed",
+          "hypothesis": null,
+          "reviewNeeded": false
+        },
+        "after": {
+          "title": "DiffSpec 检索与 lookahead 前缀缓存能否互补，还是会重复付出状态管理成本？",
+          "status": "proposed",
+          "hypothesis": "重复前缀较多时，移植 lookahead 身份的 APC 可能进一步减少预填充；重复前缀少或状态维护成本高时，未必优于单独 DiffSpec。",
+          "reviewNeeded": false
+        },
         "toSnapshotRef": "self",
-        "id": "change-c8f60844b9ea63f2d79e",
+        "id": "change-316e7e2050707cbca6ed",
         "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
       },
       {
         "kind": "question_changed",
@@ -9609,9 +7332,9 @@
         ],
         "detail": "把恢复成本计入排序，能否比只按命中 token 排序减少等待？",
         "before": {
-          "title": "把恢复成本计入排序，能否比只按命中 token 排序减少等待？",
+          "title": "恢复成本与准入排序怎样共同影响等待？",
           "status": "proposed",
-          "hypothesis": "在外部缓存受压且实际恢复成本差异较大的负载中，联合选择恢复方式和准入顺序可能降低 P95 等待；传输较快或查询成本较高时未必优于只按命中排序。",
+          "hypothesis": "在固定宿主和实际I/O条件下，恢复时间估计可能比只按命中token排序更能控制等待。",
           "reviewNeeded": false
         },
         "after": {
@@ -9621,12 +7344,108 @@
           "reviewNeeded": false
         },
         "toSnapshotRef": "self",
-        "id": "change-88d0c347852fdfa8ce2e",
+        "id": "change-e4f32c45d7869365243d",
         "recordedOn": "2026-11-26",
-        "previousSnapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe"
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
+      },
+      {
+        "kind": "question_changed",
+        "title": "后续研究问题修订",
+        "modIds": [
+          "mod:vllm-hust:hust-joint-packed"
+        ],
+        "detail": "4 GiB 主机状态预算下，按对象合并与按 rank 统一映射各有什么代价？",
+        "before": {
+          "title": "合并锁页状态分配的独立作用能否从组合验证中分离？",
+          "status": "proposed",
+          "hypothesis": null,
+          "reviewNeeded": false
+        },
+        "after": {
+          "title": "4 GiB 主机状态预算下，按对象合并与按 rank 统一映射各有什么代价？",
+          "status": "proposed",
+          "hypothesis": "若 Ascend 可实现等价的映射与注册生命周期，按 rank 合并可能减少分配/注册工作，但小预算、对象频繁变化或大页粒度可能带来碎片与重建成本。",
+          "reviewNeeded": false
+        },
+        "toSnapshotRef": "self",
+        "id": "change-fe65560113ba0e24eb07",
+        "recordedOn": "2026-11-26",
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
+      },
+      {
+        "kind": "question_changed",
+        "title": "后续研究问题修订",
+        "modIds": [
+          "mod:vllm-hust:quantized-kv-cache-migration"
+        ],
+        "detail": "KV 压缩节省的容量，在哪些长度和并发下能抵消解码与精度代价？",
+        "before": {
+          "title": "新宿主能否先完成INT8激活和质量验证，再讨论容量收益？",
+          "status": "proposed",
+          "hypothesis": "待兼容性验收通过后，才可评估整体容量、算子转换成本与质量共同边界。",
+          "reviewNeeded": false
+        },
+        "after": {
+          "title": "KV 压缩节省的容量，在哪些长度和并发下能抵消解码与精度代价？",
+          "status": "proposed",
+          "hypothesis": "接入并通过正确性验证后，INT8 可能只在 KV 容量限制并发或上下文长度时取得整体收益；短上下文、低并发时，额外算子开销可能占主导。",
+          "reviewNeeded": false
+        },
+        "toSnapshotRef": "self",
+        "id": "change-f93f3037f0a27a64468f",
+        "recordedOn": "2026-11-26",
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
+      },
+      {
+        "kind": "question_changed",
+        "title": "后续研究问题修订",
+        "modIds": [
+          "mod:vllm-hust:prefix-router-migration"
+        ],
+        "detail": "会话亲和与 KV 事件路由，在热点和事件缺失时各自适用于哪些负载？",
+        "before": {
+          "title": "事件不完整时，会话亲和能否作为可解释的路由基线？",
+          "status": "proposed",
+          "hypothesis": "可靠身份和端点退役处理可能保留局部复用机会，实际等待收益仍待测。",
+          "reviewNeeded": false
+        },
+        "after": {
+          "title": "会话亲和与 KV 事件路由，在热点和事件缺失时各自适用于哪些负载？",
+          "status": "proposed",
+          "hypothesis": "事件不可靠时，会话亲和可能保留部分复用机会；热点集中时，结合负载的回退可能比持续亲和降低尾延迟，但会损失部分缓存命中。",
+          "reviewNeeded": false
+        },
+        "toSnapshotRef": "self",
+        "id": "change-a36f67879c301dd0a3f4",
+        "recordedOn": "2026-11-26",
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
+      },
+      {
+        "kind": "question_changed",
+        "title": "后续研究问题修订",
+        "modIds": [
+          "mod:vllm-hust:sealed-serving-warmup"
+        ],
+        "detail": "用实际登记的编译键生成预热清单，能否兼顾启动成本与正式请求覆盖？",
+        "before": {
+          "title": "冻结预热清单能否覆盖实际请求形状且安全处理遗漏？",
+          "status": "proposed",
+          "hypothesis": null,
+          "reviewNeeded": false
+        },
+        "after": {
+          "title": "用实际登记的编译键生成预热清单，能否兼顾启动成本与正式请求覆盖？",
+          "status": "proposed",
+          "hypothesis": "在覆盖相同目标负载的条件下，实际登记键与并行编译可能降低准备成本，同时保留编译封锁；若登记漏掉实际形状，则可能增加拒绝或重启。",
+          "reviewNeeded": false
+        },
+        "toSnapshotRef": "self",
+        "id": "change-7b91e51ed9dfed519808",
+        "recordedOn": "2026-11-26",
+        "previousSnapshotId": "c35264f2719b4b6c87431a1a054d92c7e2bae9f068e64c9b9e966130c4480b64"
       }
     ],
-    "scopeNotice": "MOD 按官网公开登记与正式分类纳入；PR 初筛范围为 catalog 当前日报及实际路由专题的去重并集。正式对照仅覆盖已经核对双方问题、机制和条件的条目；未核查、候选、否定和实验未运行分别保留，不据此宣称社区无相关工作。",
+    "scopeNotice": "本轮 38 个已实现 MOD 中，6 个具有有据社区对照：8 条方法/边界关系（其中 6 条为具体 PR、2 条为论文参照）。另有 2 条候选线索，均不计有据对照。6 个后续研究问题与 1 个附属验证待办均未运行实验；未覆盖项保留未评估状态。",
     "stages": {
       "startup": "模型准备",
       "scheduling": "请求调度",
@@ -9640,47 +7459,7 @@
       "observability": "可观测与评测",
       "service_support": "服务支撑",
       "unclassified": "待明确环节"
-    },
-    "corpusSummary": {
-      "corpusId": "0c3a656420446b102d098ccef1d4bfce3104bb9fb365aaeb716005e3d9ba8852",
-      "generatedAt": "2026-11-26T05:41:11.141Z",
-      "periodStart": "2026-10-22",
-      "periodEnd": "2026-11-24",
-      "counts": {
-        "dailyReports": 34,
-        "dailyEntryOccurrences": 904,
-        "dailyMainOccurrences": 904,
-        "dailyMainUniquePRs": 882,
-        "dailyExplicitPrLinkOccurrences": 905,
-        "dailyExplicitPrLinkUniquePRs": 883,
-        "dailyReferenceOccurrences": 1,
-        "dailyReferenceUniquePRs": 1,
-        "dailyReferenceOnlyUniquePRs": 1,
-        "dailyAllUniquePRs": 883,
-        "dailyPaperEntryOccurrences": 38,
-        "ambiguousDailyEntries": 0,
-        "topicObservations": 1151,
-        "topicUniquePRs": 330,
-        "topicNewPRs": 114,
-        "totalUniquePRs": 997,
-        "totalObservations": 2056,
-        "flowOccurrences": 904,
-        "flowCurrentOccurrences": 904,
-        "flowUniquePRs": 882,
-        "flowDuplicateOccurrences": 0,
-        "flowStaleOccurrences": 0,
-        "modsScreened": 38,
-        "modsWithCandidates": 20,
-        "candidatePairs": 209,
-        "uniqueCandidatePRs": 127,
-        "sourceReviewedCandidatePairs": 8,
-        "pendingCandidatePairs": 201,
-        "sourceReviewedPRPairsOutsideRecall": 3,
-        "reviewedPRPairs": 11
-      },
-      "inputCount": 98,
-      "note": "当前日报有 882 个独立主 PR，正文另引用 1 个前置 PR；实际使用的专题补充 114 个，去重后共 997 个 PR、2056 条来源观察。主条目、正文引用和专题角色分别保留。当前已整理 11 个 PR 原文与必要代码、3 篇固定版本论文；全量材料初筛不等于逐条原文核查，部分线索仍待审阅。 38 个 MOD 均完成此版本初筛，共 209 条 MOD—PR 线索；其中 8 条已进入原文及必要代码核查，201 条仍待核查。"
     }
   },
-  "payloadSha256": "990980583841839bbad8d84d1626f03fe4468c9029574063702624023d30f67a"
+  "payloadSha256": "ae1d811f3c056fde232401dc0627da2ba0fb9c2094472564132139e7c0af3a82"
 }

@@ -4,9 +4,9 @@
   "asOf": "2026-11-26",
   "scope": {
     "expectedModCount": 38,
-    "snapshotId": "eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe",
-    "sourceFile": "public/group-research/versions/eb1466b4b8faeb66445f6ea51a4520564d898e44cf16225f13ef85d0d02dfcfe/bundle.json",
-    "sourceSha256": "8fedc9a0f47d39a7f969b24dd8552a9bdc36b70e2d03df2c558dda2c3c157d16"
+    "snapshotId": "374b793dfbec3e338029a6f393721aa98b05727bac1d61f7c7ea8f78f479dd7d",
+    "sourceFile": "public/group-research/versions/374b793dfbec3e338029a6f393721aa98b05727bac1d61f7c7ea8f78f479dd7d/bundle.json",
+    "sourceSha256": "5e77ba78b37dc91cdeba08b61052df0506cb83b5883183bf4f55e9e15890673d"
   },
   "notice": "problem、mechanism、applicability 和接口名称保留冻结公开事实。groups 是召回候选材料的中英文检索表达（含相邻方法），不声明 MOD 已实现其中每一种方法，也不补写原有故障。环节仅作辅助；自动命中只表示待核查线索，零命中不表示社区无人研究。",
   "weakTerms": [

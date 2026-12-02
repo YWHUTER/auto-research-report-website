@@ -45,16 +45,15 @@
       "path": "public/word-reports/topics.json",
       "adapter": "topic_index",
       "excludeTopicIds": [
-        "kv-cache",
         "aclgraph"
       ],
       "include": [
-        "topics[id!=kv-cache && id!=aclgraph].entries; ACL Graph is served by three analysis chunks and topics.json retains only its frozen archive",
+        "topics[id!=aclgraph].entries; ACL Graph is served by three analysis chunks and topics.json retains only its frozen archive",
         "report.references[kind=pr]",
         "report.pendingEvidence",
         "report.evidenceDetails and cited report sections/taxonomy/gaps/bottleneckMigration/conclusions"
       ],
-      "boundary": "KV Cache is withdrawn; its frozen topics.json entry is not a published topic or current corpus source. ACL Graph uses three AclGraphAnalysis chunks and topics.json retains only its frozen archive. Speculative-decoding initial report remains reachable. Paper/documentation references never become PR identities."
+      "boundary": "ACL Graph uses three AclGraphAnalysis chunks and topics.json retains only its frozen archive. Speculative-decoding initial report remains reachable. Paper/documentation references never become PR identities."
     },
     {
       "id": "aclgraph-analysis-1-2",
@@ -89,11 +88,8 @@
   ],
   "exclusions": [
     "Non-current daily versions, fixtures, synthetic/legacy public/data samples, and arbitrary repository JSON are not scanned.",
-    "KV Cache topic and its materials are withdrawn; its frozen topics.json entry is outside runtime and corpus scope.",
     "public/word-reports/topics.json topics[id=aclgraph] is a frozen archive superseded by the three AclGraphAnalysis chunks.",
     "src/pages/aclgraph-dynamic-report.json is an offline archive snapshot outside runtime and corpus scope.",
-    "kv-research entries with decision=excluded/pending, and all paper entries.",
-    "kv-community.search.candidates and search receipts are not collected material.",
     "ACL legacyArchive artifact paths and unimported topic drafts are not followed.",
     "GitHub issues, blobs, trees, commits, release links and papers cannot be normalized to PR identities."
   ]

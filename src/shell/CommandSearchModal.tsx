@@ -5,7 +5,6 @@ import { useModSearchIndex } from "../features/group-mods/search";
 import { searchMods } from "../features/group-mods/selectors";
 import type { FlowIndex } from "../pages/chapter-intros";
 import type { TopicIndex } from "../pages/TopicPages";
-import { isWithdrawnTopic } from "../pages/withdrawn-topics";
 import { uniquePRs } from "../pages/ReportTrends";
 import { useJson, type Catalog } from "../pages/report-preview-data";
 import { ACLGRAPH_PROBLEMS, getAclGraphAnalysisStats, type AclGraphProblem } from "../pages/aclgraph-analysis";
@@ -74,7 +73,6 @@ export function computeCommandSearchResults({ query, category, topics, days, cat
       },
     ];
     for (const t of searchTopics) {
-      if (isWithdrawnTopic(t.id)) continue;
       if (t.id === "aclgraph") {
         const stats = getAclGraphAnalysisStats(aclProblems);
         const problemEntries = aclProblems.map(problem => ({

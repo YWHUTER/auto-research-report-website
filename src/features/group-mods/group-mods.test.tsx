@@ -383,24 +383,21 @@ describe("eight-stage scope and immutable legacy compatibility",()=>{
 });
 
 
-it("removes withdrawn topic links from MOD navigation and citations while retaining original sources",()=>{
+it("renders configured topic navigation and report citations",()=>{
  const data=fixture();
  const coverage=data.payload.coverage.find(c=>c.modId===mainId)!;
- coverage.topicContexts=[
-  {topicId:"kv-cache",relation:"context",basis:"retained historical context"},
-  {topicId:"aclgraph",relation:"context",basis:"current topic"},
- ];
+ coverage.topicContexts=[{topicId:"aclgraph",relation:"context",basis:"current topic"}];
  for(const source of data.payload.sourceSnapshots){
   source.reportReferences=[
-   {role:"topic_reference",title:"Historical KV report",href:"/topics/kv-cache?view=report"},
+   {role:"topic",title:"Topic report",href:"/topics/aclgraph?view=analysis"},
    {role:"daily_reference",title:"Original daily",href:"/reports/2026-11-18?section=V1"},
   ];
  }
  const html=render("/group-mods/fixture?view=compare",data);
- expect(links(html).some(a=>a.href.startsWith("/topics/kv-cache"))).toBe(false);
  expect(links(html).some(a=>a.href==="/topics/aclgraph")).toBe(true);
+ expect(links(html).some(a=>a.href==="/topics/aclgraph?view=analysis")).toBe(true);
  expect(links(html).some(a=>a.href.startsWith("/reports/2026-11-18"))).toBe(true);
  expect(links(html).some(a=>a.href==="https://github.com/example/runtime/pull/101")).toBe(true);
- coverage.topicContexts=coverage.topicContexts.filter(c=>c.topicId==="kv-cache");
+ coverage.topicContexts=[];
  expect(render("/group-mods/fixture?view=compare",data)).not.toContain("继续阅读相关专题");
 });

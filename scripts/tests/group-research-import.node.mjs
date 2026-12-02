@@ -218,3 +218,23 @@ test("rejected or withdrawn source findings remain separate from candidate cover
   assert.match(coverage.missingEvidenceMessage,/不作为待跟进候选/);
  }
 });
+
+
+test("published MOD topic contexts and citations resolve to published topics",async()=>{
+ const topics=new Set(JSON.parse(await readFile(path.join(root,"public/word-reports/topics.json"),"utf8")).topics.map(topic=>topic.id));
+ const checkReferences=(coverage,sources)=>{
+  for(const row of coverage) for(const context of row.topicContexts||[])
+   assert.ok(topics.has(context.topicId),context.topicId);
+  for(const source of sources) for(const ref of source.reportReferences||[]){
+   const id=ref.href.match(/^\/topics\/([^/?#]+)/)?.[1];
+   if(id) assert.ok(topics.has(id),ref.href);
+  }
+ };
+ const curation=JSON.parse(await readFile(path.join(root,"data/group-research/curation.json"),"utf8"));
+ checkReferences(curation.projectCoverage,curation.sources);
+ for(const row of registry.modSearchIndex) for(const id of row.topicIds) assert.ok(topics.has(id),id);
+ for(const row of registry.snapshots.filter(snapshot=>!snapshot.withdrawn)){
+  const {payload}=JSON.parse(await readFile(path.join(root,"public/group-research",row.bundlePath),"utf8"));
+  checkReferences(payload.coverage,payload.sourceSnapshots);
+ }
+});
