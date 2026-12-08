@@ -21,7 +21,7 @@ export type Job = ResearchJob & Partial<ResearchQuality> & {
   studyId: string; number: number; createdAt: string; updatedAt?: string; completedAt?: string;
   retryOf?: string; retryable?: boolean; reportExpiresAt?: string; reportExpired?: boolean;
   reviewOutcome?: string; synthesisOutcome?: string;
-  reportId?: string; userReadableUntil?: string; reportArchived?: boolean; deleteState?: DeleteState; quality?: CatalogQuality; coverage?: CatalogCoverage;
+  reportId?: string; reportVersion?: string; userReadableUntil?: string; reportArchived?: boolean; deleteState?: DeleteState; quality?: CatalogQuality; coverage?: CatalogCoverage;
   report?: { html: string; pdf?: string; json?: string };
 };
 export type Page<T> = { items: T[]; offset: number; total: number; limit: number };
@@ -171,7 +171,7 @@ export function parseJob(value: unknown, studyId: string): Job {
   const job: Job = { id, studyId, status: data.status, number: data.number, createdAt: data.createdAt,
     updatedAt: str(data.updatedAt) || undefined, completedAt: str(data.finishedAt || data.generatedAt || data.completedAt) || undefined,
     query: data.query, title: researchTitle(data.title, data.query), ...parseResearchQuality(catalogQuality ?? data), days: data.days, reportExpiresAt: str(data.userReadableUntil || data.reportExpiresAt) || undefined,
-    reportId: data.reportId == null ? undefined : identifier(data.reportId), userReadableUntil: optionalDate(data.userReadableUntil),
+    reportId: data.reportId == null ? undefined : identifier(data.reportId), reportVersion: str(data.reportVersion) || undefined, userReadableUntil: optionalDate(data.userReadableUntil),
     reportArchived: data.reportArchived === true, deleteState: parseDeleteState(data.deleteState), quality: catalogQuality, coverage: parseCatalogCoverage(data.coverage),
     reviewOutcome: str(data.reviewStatus) || undefined, synthesisOutcome: str(data.synthesisStatus) || undefined,
     reportExpired: data.reportExpired === true, retryable: typeof data.retryable === "boolean" ? data.retryable : undefined, retryOf: str(data.retryOf) || undefined };

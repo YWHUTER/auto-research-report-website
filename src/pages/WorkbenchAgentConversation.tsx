@@ -1,5 +1,6 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, BookOpen, Menu, PanelRightClose, PanelRightOpen, Sparkles } from "lucide-react";
+import { memo, useEffect, useState, type ReactNode } from "react";
+import { BookOpen, Menu, PanelRightClose, PanelRightOpen, Sparkles } from "lucide-react";
+import { useWorkbenchConversationScroll } from "./useWorkbenchConversationScroll";
 import WorkbenchAgentDialog from "./WorkbenchAgentDialog";
 import WorkbenchTurnEvidence from "./WorkbenchTurnEvidence";
 import type { TurnEvidence } from "./workbench-agent-contracts";
@@ -12,7 +13,7 @@ import { AgentFailureCard, ResearchConfirmCard, ResearchProgressCard, RetrievalT
 export interface WorkbenchAgentConversationProps {
   state: AgentWorkspaceState; memberRole?: MemberRole; disabled?: boolean; busy?: boolean; legacyContext?: string;
   hidden?: boolean; onOpenReport: (id: string, sectionId?: string) => void; onToggleReader: () => void;
-  readerOpen?: boolean; onExample: (text: string) => void;
+  readerOpen?: boolean; examples: ReactNode;
   knowledgeCount: number; onAvailableSources: () => void; onRenameTitle: (title: string) => Promise<void>;
   onToggleDrawer: () => void; onRefresh: () => void; onResend?: () => void;
   onLoadEarlierTurns?: () => void; onRefreshTurn?: (turnId: string) => void;
@@ -68,12 +69,7 @@ const HistoricalMessages = memo(function HistoricalMessages({ messages, turns, p
 export default function WorkbenchAgentConversation(props: WorkbenchAgentConversationProps) {
   const { state } = props, turn = state.activeTurn, streaming = isTurnStreaming(turn);
   const [rename, setRename] = useState<string | null>(null);
-  const historyRef = useRef<HTMLDivElement>(null);
-  const confirmationIds = state.researchCards.filter(card => card.status === "pending_confirmation").map(card => card.callId).join(",");
-  useLayoutEffect(() => {
-    const cards = historyRef.current?.querySelectorAll<HTMLElement>('[aria-label="深度研究确认"]');
-    cards?.[cards.length - 1]?.scrollIntoView?.({ block: "nearest" });
-  }, [state.localDraftResearchCard, confirmationIds]);
+  const { historyRef, onHistoryScroll } = useWorkbenchConversationScroll(state, props.hidden);
   useEffect(() => setRename(null), [state.activeSessionId]);
   const project = state.projects.find(item => item.id === state.activeProjectId), standalone = state.sessionDetail ? state.sessionDetail.studyId === null : state.activeProjectId === null;
   const merged = !!turn && state.sessionDetail?.messages.some(message => message.role === "assistant" && message.turnId === turn.turnId);
@@ -89,14 +85,13 @@ export default function WorkbenchAgentConversation(props: WorkbenchAgentConversa
       <button className="wb-agent-icon-button" aria-label={props.readerOpen ? "收起报告栏" : "打开报告栏"} title={props.readerOpen ? "收起报告栏" : "打开报告栏"} aria-controls="wb-agent-reader" aria-expanded={props.readerOpen} onClick={props.onToggleReader}>{props.readerOpen ? <PanelRightClose size={18} aria-hidden="true" /> : <PanelRightOpen size={18} aria-hidden="true" />}</button>
     </div></header>
     {rename !== null && <WorkbenchAgentDialog title="重命名对话" onClose={() => setRename(null)}><form onSubmit={event => { event.preventDefault(); if (rename.trim()) void props.onRenameTitle(rename.trim()).then(() => setRename(null)); }}><label>对话名称<input value={rename} maxLength={120} onChange={event => setRename(event.target.value)} /></label><div className="wb-agent-dialog-actions"><button type="button" onClick={() => setRename(null)}>取消</button><button className="wb-agent-primary" disabled={!rename.trim()}>保存名称</button></div></form></WorkbenchAgentDialog>}
-    <div ref={historyRef} className="wb-message-history" hidden={props.hidden} tabIndex={0} aria-label="对话记录">
+    <div ref={historyRef} className="wb-message-history" onScroll={onHistoryScroll} hidden={props.hidden} tabIndex={0} aria-label="对话记录">
       {state.sessionLoading && <p role="status">正在读取对话…</p>}
       {state.sessionFailure ? <WorkbenchContentState failure={state.sessionFailure} onRetry={props.onRefresh} retryLabel="重新读取对话" /> : state.sessionError && <p role="alert">{/[\u3400-\u9fff]/.test(state.sessionError) ? state.sessionError : "加载失败，请稍后重试"}<button onClick={props.onRefresh}>重新读取对话</button></p>}
       {state.sessionDetail?.turnsNextCursor && <button disabled={props.disabled || props.busy || props.recoveryBusy || state.turnsPageLoading} onClick={props.onLoadEarlierTurns}>{state.turnsPageLoading ? "正在加载更早请求状态…" : "加载更早请求状态"}</button>}
       {state.turnsPageError && <p role="alert">{state.turnsPageError}</p>}
       {!state.sessionLoading && !state.sessionDetail?.messages.length && !turn && !state.researchCards.length && !state.localDraftResearchCard && <div className="wb-agent-welcome"><span className="wb-agent-welcome-icon"><Sparkles size={25} aria-hidden="true" /></span><h2 className="wb-agent-title">从一个研究问题开始</h2><p>普通提问几秒出答案；需要长篇报告时用「深度研究」。</p>
-        <div className="wb-agent-examples">{["总结本项目最新报告的关键结论", "@深度研究 探索一个新的研究方向", "对比两份报告的主要发现", "从我的笔记中寻找研究线索"].map(text => <button type="button" key={text} disabled={props.disabled || props.memberRole === "viewer"} onClick={() => props.onExample(text)}><span>{text}</span><ArrowUpRight size={15} aria-hidden="true" /></button>)}</div>
-        <span className="wb-agent-meta">点击示例填入输入框，由你决定何时发送</span>
+        {props.examples}
       </div>}
       <HistoricalMessages messages={state.sessionDetail?.messages} turns={turns} props={props} onOpenReport={props.onOpenReport} />
       {turn && <div className="wb-agent-live-turn" aria-label="当前执行">

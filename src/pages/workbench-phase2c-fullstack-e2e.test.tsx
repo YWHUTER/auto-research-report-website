@@ -170,6 +170,30 @@ describe("Phase 2C live create_app HTTP/SSE full stack", () => {
     await stream.streamTurn(created.turnId, { lastEventId: first, onEvent: event => replay.push(event) }).done;
     expect(replay[0].seq).toBeGreaterThan(events[0].seq); expect(jar.requests(/\/events$/).at(-1)?.lastEventId).toBe(first); expect(globalThis.EventSource).not.toHaveBeenCalled();
   }, 15000);
+  it.each(["summary", "compare"] as const)("sends the %s welcome example with the chosen live report versions", async example => {
+    const { agent } = clients();
+    const session = await agent.createSession({ studyId: v4.studyId, title: "Report example" });
+    mountWorkbench(`/research?project=${v4.studyId}&session=${session.sessionId}`);
+    await readyAgent(LIVE_UI_TIMEOUT);
+    const prompt = example === "summary" ? "总结本项目最新报告的关键结论" : "对比两份报告的主要发现";
+    fireEvent.click(await screen.findByRole("button", { name: prompt }, { timeout: LIVE_UI_TIMEOUT }));
+    if (example === "compare") {
+      const dialog = screen.getByRole("dialog", { name: "选择对比报告" });
+      expect(within(dialog).getByText("项目 · Live Phase 2C project")).toBeTruthy();
+      fireEvent.click(within(dialog).getByRole("button", { name: "填入草稿" }));
+    }
+    const selected = example === "compare" ? [...v4.reports].reverse() : [v4.reports[1]];
+    expect(jar.requests(/\/turns$/, "POST")).toHaveLength(0);
+    expect(composer().value).toBe(prompt); await click("发送");
+    const created = () => jar.requests(/\/turns$/, "POST")[0];
+    await waitFor(() => expect(created()?.status).toBe(201), { timeout: LIVE_UI_TIMEOUT });
+    expect(JSON.parse(created().body!)).toMatchObject({
+      tool: example === "summary" ? "decompose_report" : "compare_reports", arguments: {},
+      references: selected.map(reportId => ({ reportId, reportVersion: v4.reportVersions[reportId], studyId: v4.studyId })),
+    });
+    await screen.findByText("离线集成回答：嵌套证据已核对。", {}, { timeout: 15000 });
+    expect((await agent.getSession(session.sessionId)).turns?.[0]?.state).toBe("completed");
+  }, 30000);
   it.each(["decompose_report", "compare_reports"] as const)("executes the real read-only %s skill over live SSE without Track 1 charges", async skill => {
     const { agent, stream } = clients(); const before = await agent.getUsage();
     const { events } = await turn(agent, stream, v4.sessionId, { message: "拆解并比较研究证据", tool: skill,
