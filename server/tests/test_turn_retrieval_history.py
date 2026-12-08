@@ -244,3 +244,41 @@ def test_one_expired_tool_receipt_does_not_hide_another_legal_receipt(env):
         assert response.json()["status"] == "ready"
         assert response.json()["unavailableCount"] == 1
         assert "STILL READABLE" in response.text and "HIDDEN EXCERPT" not in response.text
+
+
+def test_final_check_rejects_detached_original_lineage(env, monkeypatch):
+    env.kb.upsert_kb_source(OWNER, "parent", source_type="public_daily")
+    env.kb.upsert_kb_source(OWNER, "daily-1", source_type="public_daily", source_refs=("parent",))
+    row = saved_turn(env, [evidence("ORIGINAL PARENT EXCERPT")], refs=["daily-1", "parent"])
+    app, runtime = app_for(env)
+    with env.kb.connection(OWNER) as db:
+        call_id = db.execute(
+            "SELECT call_id FROM agent_tool_calls WHERE turn_id=? AND tool_name='kb_decision_search'",
+            (row["turn_id"],),
+        ).fetchone()[0]
+    runtime.journal.update_metadata(
+        OWNER,
+        row["turn_id"],
+        toolProvenance={
+            call_id: {"version": 1, "sources": ["daily-1"], "retained": [], "excerpts": ["daily-1"]}
+        },
+    )
+    original, changed = runtime.journal.verify_sources, []
+
+    def detach(*args, **kwargs):
+        result = original(*args, **kwargs)
+        if set(args[1]) == {"daily-1"} and not changed:
+            changed.append(True)
+            with env.kb.transaction(OWNER) as db:
+                db.execute(
+                    "DELETE FROM agent_source_refs WHERE target_type='source' AND target_id='daily-1' AND source_id='parent'"
+                )
+                db.execute("UPDATE kb_sources SET state='blocked' WHERE source_key='parent'")
+        return result
+
+    monkeypatch.setattr(runtime.journal, "verify_sources", detach)
+    with OfflineClient(app, base_url=ORIGIN, headers=headers(env)) as client:
+        response = read(client, row)
+        assert changed
+        assert response.json()["status"] == "unavailable"
+        assert "ORIGINAL PARENT EXCERPT" not in response.text

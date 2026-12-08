@@ -100,20 +100,22 @@ def turn_sources(service, owner, turn_id):
                         )
                     )
                     hits.append(hit)
-                accepted.append((hits, roots, retained))
+                accepted.append((hits, roots, retained, refs))
             except (AgentRuntimeError, ValueError, TypeError, KeyError):
                 # Do not return even titles/snippets when the old lineage is no longer readable.
                 unavailable += 1
         # Recheck only accepted groups, preserving other legal tool results if
         # a different receipt has expired or is revoked at the final boundary.
         hits = []
-        for group, roots, retained in accepted:
+        for group, roots, retained, recorded_refs in accepted:
             try:
-                service.journal.verify_sources(
+                current_refs, _ = service.journal.verify_sources(
                     owner, roots, retained_source_ids=retained, session_id=session_id, db=db
                 )
+                if set(current_refs) != set(recorded_refs):
+                    raise ValueError("tool lineage changed during read")
                 hits.extend(group)
-            except AgentRuntimeError:
+            except (AgentRuntimeError, ValueError):
                 unavailable += 1
         result = service.skills.bounded_items(
             "hits",
