@@ -121,6 +121,18 @@ afterEach(() => {
 });
 
 describe("issue 184 note locations", () => {
+  it("revalidates a section removed while editing and retains the authored draft for repair", async () => {
+    const notesApi = notesClient();
+    const panel = (report: ReturnType<typeof model>) => <WorkbenchNotesPanel notesApi={notesApi} reportId="r1" reportArchived={false} reportDeleted={false} notes={[]} structuredReport={report} />;
+    const view = render(panel(model())); await settle(); await click("新建笔记");
+    fireEvent.change(screen.getByLabelText("笔记位置"), { target: { value: "/abstract" } });
+    fireEvent.change(screen.getByLabelText("自写笔记正文"), { target: { value: "结构更新后仍保留的草稿" } });
+    view.rerender(panel(model({ ...fixture, abstract: "" }))); await settle(); await click("保存笔记");
+    expect(notesApi.upsertItem).not.toHaveBeenCalled();
+    expect((screen.getByLabelText("自写笔记正文") as HTMLTextAreaElement).value).toBe("结构更新后仍保留的草稿");
+    fireEvent.change(screen.getByLabelText("笔记位置"), { target: { value: "/" } }); await click("保存笔记");
+    expect(notesApi.upsertItem.mock.calls[0][0]).toMatchObject({ noteMarkdown: "结构更新后仍保留的草稿", target: { sectionId: "/", anchor: "/" } });
+  });
   it("creates a report-level note without an abstract and allows a real section instead", async () => {
     const report = model({ ...fixture, abstract: "" }); const notesApi = notesClient();
     render(<WorkbenchNotesPanel notesApi={notesApi} reportId="r1" reportVersion="v1" reportArchived={false} reportDeleted={false} notes={[]} structuredReport={report} />);
