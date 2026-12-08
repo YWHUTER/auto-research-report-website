@@ -131,3 +131,36 @@ def test_active_turn_blocks_move_and_missing_csrf_is_rejected(env):
     no_csrf.pop("X-CSRF-Token")
     with OfflineClient(app, base_url=ORIGIN, headers=no_csrf) as client:
         assert move(client, session_id, env.studies[OWNER]).status_code == 403
+
+
+@pytest.mark.parametrize("lifecycle,status", [("archived_at", 409), ("deleted_at", 404)])
+def test_unavailable_sessions_are_not_moved(env, lifecycle, status):
+    session_id = env.kb.create_session(OWNER)
+    with env.kb.transaction(OWNER) as db:
+        db.execute(
+            f"UPDATE agent_sessions SET {lifecycle}=? WHERE session_id=?", (env.clock(), session_id)
+        )
+    app, _ = app_for(env)
+    with OfflineClient(app, base_url=ORIGIN, headers=headers(env)) as client:
+        assert move(client, session_id, env.studies[OWNER]).status_code == status
+
+
+def test_failed_index_update_rolls_back_project_assignment(env, monkeypatch):
+    session_id = env.kb.create_session(OWNER)
+    app, _ = app_for(env)
+
+    def failed_bump(_db):
+        raise RuntimeError("index update failed")
+
+    monkeypatch.setattr(env.kb, "_bump", failed_bump)
+    with OfflineClient(app, base_url=ORIGIN, headers=headers(env)) as client:
+        result = move(client, session_id, env.studies[OWNER])
+        assert result.status_code == 500
+        assert result.json()["detail"]["code"] == "internal_error"
+    with env.kb.connection(OWNER) as db:
+        assert (
+            db.execute(
+                "SELECT study_id FROM agent_sessions WHERE session_id=?", (session_id,)
+            ).fetchone()[0]
+            is None
+        )
