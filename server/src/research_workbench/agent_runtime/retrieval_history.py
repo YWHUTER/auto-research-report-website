@@ -26,11 +26,32 @@ FIELDS = (
 )
 
 
+def _provenance(service, db, turn_id, call_id, refs):
+    recorded = service.journal.metadata(db, turn_id).get("toolProvenance", {}).get(call_id)
+    if recorded is None:
+        # Legacy receipts cannot prove summary retention. Keep the excerpt gate.
+        return refs, ()
+    if not isinstance(recorded, dict) or recorded.get("version") != 1:
+        raise ValueError("invalid tool provenance")
+    values = [recorded.get(key) for key in ("sources", "retained", "excerpts")]
+    if any(
+        not isinstance(value, list) or any(not isinstance(key, str) or not key for key in value)
+        for value in values
+    ):
+        raise ValueError("invalid source classification")
+    roots, retained, excerpts = map(set, values)
+    if retained & excerpts or retained | excerpts != roots:
+        raise ValueError("incomplete source classification")
+    if service.journal.source_closure(db, roots) != set(refs):
+        raise ValueError("tool lineage changed")
+    return roots, retained
+
+
 def turn_sources(service, owner, turn_id):
     turn = service.turn_payload(owner, turn_id)
     session_id = turn["sessionId"]
     session = service._recovery_session(owner, session_id)
-    hits, unavailable = [], 0
+    accepted, unavailable = [], 0
     if session["archived_at"] is not None:
         return dict(
             turnId=turn_id, sessionId=session_id, status="unavailable", hits=[], unavailableCount=1
@@ -47,7 +68,11 @@ def turn_sources(service, owner, turn_id):
                 if "hits" not in output and "results" not in output:
                     unavailable += 1
                     continue
-                service.journal.verify_sources(owner, refs, session_id=session_id, db=db)
+                roots, retained = _provenance(service, db, turn_id, row["call_id"], refs)
+                service.journal.verify_sources(
+                    owner, roots, retained_source_ids=retained, session_id=session_id, db=db
+                )
+                hits = []
                 for index, stored in enumerate(output.get("hits", output.get("results", []))[:50]):
                     if not isinstance(stored, dict):
                         continue
@@ -75,8 +100,20 @@ def turn_sources(service, owner, turn_id):
                         )
                     )
                     hits.append(hit)
+                accepted.append((hits, roots, retained))
             except (AgentRuntimeError, ValueError, TypeError, KeyError):
                 # Do not return even titles/snippets when the old lineage is no longer readable.
+                unavailable += 1
+        # Recheck only accepted groups, preserving other legal tool results if
+        # a different receipt has expired or is revoked at the final boundary.
+        hits = []
+        for group, roots, retained in accepted:
+            try:
+                service.journal.verify_sources(
+                    owner, roots, retained_source_ids=retained, session_id=session_id, db=db
+                )
+                hits.extend(group)
+            except AgentRuntimeError:
                 unavailable += 1
         result = service.skills.bounded_items(
             "hits",
@@ -92,15 +129,5 @@ def turn_sources(service, owner, turn_id):
             unavailableCount=unavailable,
             callsTruncated=len(rows) > 20,
         )
-        # Recheck all returned lineage at the final read boundary too.
-        try:
-            for row in rows[:20]:
-                output = json.loads(row["output_json"])
-                if output.get("hits") or output.get("results"):
-                    service.journal.verify_sources(
-                        owner, json.loads(row["source_refs_json"]), session_id=session_id, db=db
-                    )
-        except (AgentRuntimeError, ValueError, TypeError):
-            result.update(hits=[], status="unavailable", unavailableCount=max(1, unavailable))
     service._recovery_session(owner, session_id)
     return result

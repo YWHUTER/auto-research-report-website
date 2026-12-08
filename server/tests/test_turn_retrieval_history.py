@@ -123,3 +123,124 @@ def test_evidence_response_is_bounded_and_deleted_sessions_are_denied(env):
                 (env.clock(), row["session_id"]),
             )
         assert read(client, row).status_code == 404
+
+
+async def completed_retrieval(env, *, summary):
+    from test_agent_runtime_and_sse import add_report, consume, context_for, fingerprint, frames
+
+    source = add_report(env)
+    if summary:
+        env.kb.upsert_kb_node(
+            OWNER,
+            "retained-evidence",
+            source,
+            source_version=1,
+            retention_class="user_summary",
+            body="compliantretainedsummary",
+        )
+        with env.kb.transaction(OWNER) as db:
+            db.execute(
+                "UPDATE kb_sources SET state='summary_only',readable_until=? WHERE source_key=?",
+                (env.clock(), source),
+            )
+    app, runtime = app_for(env)
+    context, row = context_for(env, runtime)
+    runtime.journal.update_metadata(
+        OWNER,
+        row["turn_id"],
+        request={
+            "message": "compliantretainedsummary" if summary else "evidence",
+            "tool": "kb_decision_search",
+            "arguments": {"query": "compliantretainedsummary" if summary else "evidence"},
+        },
+    )
+    handle = await runtime.streams.connect(
+        context.state, auth_session_hash=fingerprint(env.tokens[OWNER])
+    )
+    wire = await consume(handle)
+    await context.state.task
+    assert frames(wire)[-1]["payload"]["status"] == "completed", wire
+    with env.kb.connection(OWNER) as db:
+        receipt = db.execute(
+            "SELECT * FROM agent_tool_calls WHERE turn_id=? AND tool_name='kb_decision_search'",
+            (row["turn_id"],),
+        ).fetchone()
+        assert json.loads(receipt["output_json"])["hits"]
+        classification = runtime.journal.metadata(db, row["turn_id"])["toolProvenance"][
+            receipt["call_id"]
+        ]
+        assert (source in classification["retained"]) is summary
+        assert (source in classification["excerpts"]) is not summary
+    await runtime.aclose()
+    return row, source
+
+
+@pytest.mark.parametrize("revocation", ["settings", "deleted"])
+def test_production_summary_receipt_recovers_then_honors_revocation(env, revocation):
+    import asyncio
+
+    row, source = asyncio.run(completed_retrieval(env, summary=True))
+    env.clock.now += 601
+    # A new service has no live execution/SSE state to recover from.
+    app, _ = app_for(env)
+    with OfflineClient(app, base_url=ORIGIN, headers=headers(env)) as client:
+        recovered = read(client, row).json()
+        assert recovered["status"] == "ready"
+        assert "compliantretainedsummary" in json.dumps(recovered)
+        if revocation == "settings":
+            env.control.upsert_project_settings(OWNER, env.studies[OWNER], use_reports=False)
+        else:
+            from research_workbench.agent_storage.cold_retention import purge_deleted_report
+
+            purge_deleted_report(env.kb, OWNER, source, now=env.clock())
+        hidden = read(client, row)
+        assert hidden.json()["status"] == "unavailable"
+        assert hidden.json()["hits"] == []
+        assert "compliantretainedsummary" not in hidden.text
+
+
+def test_production_excerpt_receipt_cannot_be_read_after_expiration(env):
+    import asyncio
+
+    row, source = asyncio.run(completed_retrieval(env, summary=False))
+    with env.kb.transaction(OWNER) as db:
+        db.execute(
+            "UPDATE kb_sources SET readable_until=? WHERE source_key=?", (env.clock(), source)
+        )
+    app, _ = app_for(env)
+    with OfflineClient(app, base_url=ORIGIN, headers=headers(env)) as client:
+        hidden = read(client, row).json()
+        assert hidden["status"] == "unavailable" and hidden["hits"] == []
+
+
+def test_legacy_receipt_cannot_claim_summary_retention(env):
+    import asyncio
+
+    row, _ = asyncio.run(completed_retrieval(env, summary=True))
+    app, runtime = app_for(env)
+    runtime.journal.update_metadata(OWNER, row["turn_id"], toolProvenance={})
+    with OfflineClient(app, base_url=ORIGIN, headers=headers(env)) as client:
+        assert read(client, row).json()["status"] == "unavailable"
+
+
+def test_one_expired_tool_receipt_does_not_hide_another_legal_receipt(env):
+    env.kb.upsert_kb_source(OWNER, "daily-1", source_type="public_daily")
+    env.kb.upsert_kb_source(OWNER, "expired", source_type="report", readable_until=env.clock())
+    row = saved_turn(env, [evidence("STILL READABLE")], refs=["daily-1"])
+    with env.kb.transaction(OWNER) as db:
+        db.execute(
+            "INSERT INTO agent_tool_calls(call_id,turn_id,tool_name,output_json,source_refs_json,created_at) VALUES(?,?,'kb_decision_search',?,?,?)",
+            (
+                str(uuid4()),
+                row["turn_id"],
+                json.dumps({"hits": [{**evidence("HIDDEN EXCERPT"), "sourceId": "expired"}]}),
+                json.dumps(["expired"]),
+                env.clock(),
+            ),
+        )
+    app, _ = app_for(env)
+    with OfflineClient(app, base_url=ORIGIN, headers=headers(env)) as client:
+        response = read(client, row)
+        assert response.json()["status"] == "ready"
+        assert response.json()["unavailableCount"] == 1
+        assert "STILL READABLE" in response.text and "HIDDEN EXCERPT" not in response.text

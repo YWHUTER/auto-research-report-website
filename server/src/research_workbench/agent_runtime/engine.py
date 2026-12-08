@@ -487,6 +487,22 @@ class SkillRuntime:
                     "UPDATE agent_tool_calls SET output_json=?,source_refs_json=? WHERE call_id=?",
                     (json_line(output.data), json_line(sorted(refs)), context.call_id),
                 )
+                # Persist the original roots and their retention class atomically
+                # with the tool receipt. SSE replay metadata alone can expire.
+                provenance = self.service.journal.metadata(db, state.turn_id).get(
+                    "toolProvenance", {}
+                )
+                roots = set(output.source_refs)
+                retained = roots & set(output.retained_source_ids)
+                provenance[context.call_id] = dict(
+                    version=1,
+                    sources=sorted(roots),
+                    retained=sorted(retained),
+                    excerpts=sorted(roots - retained),
+                )
+                self.service.journal.update_metadata(
+                    owner, state.turn_id, toolProvenance=provenance
+                )
         self.service.track_sources(state, refs, output.retained_source_ids)
         project_required = draft and output.data.get("status") == "project_required"
         if project_required:
