@@ -303,6 +303,59 @@ class SessionService:
                 service.kb_store._bump(db)
                 return self.summary(owner, session_id)
 
+    def move(self, owner, session_id, study_id, epoch, session_hash):
+        study_id = uuid_id(study_id)
+        service = self.runtime
+        # Use the same control -> private writer order as turn reservation and deletion.
+        # Holding both writers prevents a turn or project deletion racing the move.
+        with service.control_store.transaction() as control:
+            service.ledger.authorize(
+                owner, epoch, write=True, auth_session_hash=session_hash, db=control
+            )
+            if not control.execute(
+                "SELECT 1 FROM wb_research_studies WHERE id=? AND owner_user_id=?",
+                (study_id, owner),
+            ).fetchone():
+                raise fail("not_found")
+            with service.kb_store.transaction(owner) as db:
+                session = service.live_session(owner, session_id)
+                if session["archived_at"] is not None:
+                    raise fail("state_conflict")
+                if session["study_id"] == study_id:
+                    return self.summary(owner, session_id)
+                if (
+                    control.execute(
+                        "SELECT 1 FROM wb_agent_usage_ledger WHERE owner_user_id=? AND session_id=? AND state IN ('reserved','running')",
+                        (owner, session_id),
+                    ).fetchone()
+                    or db.execute(
+                        "SELECT 1 FROM agent_turns WHERE session_id=? AND state IN ('prepared','running')",
+                        (session_id,),
+                    ).fetchone()
+                ):
+                    raise fail("state_conflict")
+                now = service.clock()
+                db.execute(
+                    "UPDATE agent_sessions SET study_id=?,last_active_at=?,notepad_json='{}' WHERE session_id=?",
+                    (study_id, now, session_id),
+                )
+                # Move only the session's history index. Reports, notes, memories and
+                # source edges keep their original provenance and retention policy.
+                source_key = "session:" + session_id
+                db.execute(
+                    "UPDATE kb_sources SET study_id=?,updated_at=? WHERE source_key=?",
+                    (study_id, now, source_key),
+                )
+                db.execute(
+                    "UPDATE kb_nodes SET study_id=?,updated_at=? WHERE source_id=?",
+                    (study_id, now, source_key),
+                )
+                service.ledger.authorize(
+                    owner, epoch, write=True, auth_session_hash=session_hash, db=control
+                )
+                service.kb_store._bump(db)
+                return self.summary(owner, session_id)
+
     async def delete(self, owner, session_id, epoch, session_hash):
         service, tasks = self.runtime, []
         with service.control_store.transaction() as control:
