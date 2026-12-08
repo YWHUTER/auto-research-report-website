@@ -291,7 +291,7 @@ function AgentReportReader({ api, available, job, deleted, agent, actions }: {
     // Rotate the child write scope at expiry/deletion, aborting pending editors.
   }, [agent.notesApi, fail, effectiveArchived, effectiveDeleted]);
 
-  const needsJson = jsonAuthorized && (currentTab === "outline" || (currentTab === "original" && viewMode === "structured"));
+  const needsJson = currentTab === "notes" || (jsonAuthorized && (currentTab === "outline" || (currentTab === "original" && viewMode === "structured")));
   useEffect(() => {
     if (!needsJson || !available || !job.report?.json || effectiveArchived || effectiveDeleted || authStopped || structuredReport || structuredError) return;
     const controller = new AbortController(); jsonRequest.current = controller;

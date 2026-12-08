@@ -5,7 +5,7 @@ import {
   type ReportNoteTarget,
 } from "./workbench-agent-contracts";
 import type { StructuredReportDocument } from "./workbench-report-model";
-import { decodeReportSelectionAnchor, normalizeReportTargetForWrite, noteMatchesSectionScope, resolveHighlightInBlock, type CapturedReportSelection } from "./WorkbenchReportSelection";
+import { decodeReportSelectionAnchor, normalizeReportTargetForWrite, noteMatchesSectionScope, reportLocationForWrite, resolveHighlightInBlock, type CapturedReportSelection } from "./WorkbenchReportSelection";
 import WorkbenchNoteEditor, { type NoteEditorDraft } from "./WorkbenchNoteEditor";
 import { Notice, dateText } from "./workbench-ui";
 import "./workbench-reader.css";
@@ -21,10 +21,13 @@ function hasReportTarget(note: PrivateNoteItem): note is UpsertNote & { target: 
 export function evaluateNoteStatus(note: PrivateNoteItem, report: StructuredReportDocument | null | undefined,
   reportArchived: boolean): { status: "matched" | "note_only" | "archived_redacted" | "orphaned"; reason?: string; blockPointer?: string } {
   if (reportArchived) return { status: "archived_redacted" };
-  if (note.operation !== "upsert" || !note.highlightText.trim()) return { status: "note_only" };
-  if (!report) return { status: "matched", reason: "pending_structural_check" };
+  if (note.operation !== "upsert") return { status: "note_only" };
+  if (!report) return { status: note.highlightText.trim() ? "matched" : "note_only", reason: "pending_structural_check" };
   if (!hasReportTarget(note)) return { status: "orphaned", reason: "unsupported_target" };
   if (note.target.reportId !== report.reportId) return { status: "orphaned", reason: "report_mismatch" };
+  if (note.target.sectionId !== "/" && !report.toc.some(entry => entry.sectionId === note.target.sectionId)
+    && !report.blocksByPointer[note.target.sectionId]) return { status: "orphaned", reason: "section_missing" };
+  if (!note.highlightText.trim()) return { status: "note_only" };
   const decoded = decodeReportSelectionAnchor(note.target.anchor);
   const blockPointer = decoded?.blockPointer ?? note.target.sectionId;
   const resolution = resolveHighlightInBlock({
@@ -120,6 +123,8 @@ function ReportNotesPanel(props: WorkbenchNotesPanelProps) {
   archived.current = reportArchived || archivedByApi;
   const effectiveArchived = reportArchived || archivedByApi;
   const canWrite = memberRole !== "viewer" && !reportDeleted && !sourceDeleted && !authStopped;
+  const targetOptions = [{ sectionId: "/", title: "整份报告（不关联章节）" },
+    ...(structuredReport?.toc.filter(entry => reportLocationForWrite(entry.sectionId) === entry.sectionId) ?? [])];
 
   function current(controller: AbortController): boolean {
     return scope.current === controller && !controller.signal.aborted && !authBlocked.current && !deleted.current;
@@ -289,7 +294,7 @@ function ReportNotesPanel(props: WorkbenchNotesPanelProps) {
 
   function beginCreate() {
     if (!canWrite || !notesApi || busyRef.current || authBlocked.current) return;
-    const sectionId = filterSectionId ?? "/abstract";
+    const sectionId = targetOptions.some(option => option.sectionId === filterSectionId) ? filterSectionId! : "/";
     setEditor({ key: identity("editor"), externalNoteId: identity("note"), original: null,
       target: { reportId, sectionId, anchor: sectionId || reportId, reportVersion, title: reportTitle },
       highlightText: "", noteMarkdown: "", color: "none", tags: [], targetLabel: sectionId || reportTitle || reportId });
@@ -316,6 +321,12 @@ function ReportNotesPanel(props: WorkbenchNotesPanelProps) {
     const highlightText = archived.current ? "" : draft.highlightText;
     if ((!highlightText.trim() && !draft.noteMarkdown.trim()) || (archived.current && !draft.noteMarkdown.trim())) {
       setError("请填写非空的自写笔记正文。"); return;
+    }
+    if (!archived.current && editor.target.sectionId !== "/") {
+      if (!structuredReport) { setError("请等待报告章节加载完成后保存，或将位置改为整份报告。"); return; }
+      if (!structuredReport.toc.some(entry => entry.sectionId === editor.target.sectionId) && !structuredReport.blocksByPointer[editor.target.sectionId]) {
+        setError("原章节已不存在，请重新选择笔记位置。"); return;
+      }
     }
     const target = normalizeReportTargetForWrite(editor.target, structuredReport, archived.current);
     const fingerprint = JSON.stringify({ externalNoteId: editor.externalNoteId, version: editor.original?.version ?? 0,
@@ -413,6 +424,13 @@ function ReportNotesPanel(props: WorkbenchNotesPanelProps) {
     {editor && canWrite && <WorkbenchNoteEditor key={editor.key} mode={editor.original ? "edit" : "create"}
       initialHighlightText={effectiveArchived ? "" : editor.highlightText} initialNoteMarkdown={editor.noteMarkdown}
       initialColor={editor.color} initialTags={editor.tags} targetLabel={editor.targetLabel} archived={effectiveArchived}
+      targetSectionId={editor.target.sectionId} targetOptions={effectiveArchived ? undefined : targetOptions}
+      onTargetChange={sectionId => {
+        if (!targetOptions.some(option => option.sectionId === sectionId)) return;
+        setEditor(previous => previous ? { ...previous, target: { ...previous.target, sectionId, anchor: sectionId, reportVersion },
+          highlightText: "", targetLabel: targetOptions.find(option => option.sectionId === sectionId)!.title } : null);
+        upsertRetry.current = null; setError(null);
+      }}
       canWrite={canWrite} busy={busy || loading} error={error} conflictMessage={conflict}
       onReloadLatest={() => { void refreshLatest(); }} onSubmit={saveNote}
       onCancel={() => { setEditor(null); upsertRetry.current = null; setError(null); setConflict(null); }} />}
@@ -421,6 +439,7 @@ function ReportNotesPanel(props: WorkbenchNotesPanelProps) {
       const orphaned = status.status === "orphaned";
       return <article key={note.externalNoteId} className={`wb-note-card${orphaned ? " wb-note-orphaned" : ""}${activeNoteId === note.noteId || activeNoteId === note.externalNoteId ? " wb-hl-active" : ""}`}
         aria-label="私有笔记" data-note-id={note.noteId}>
+        {hasReportTarget(note) && note.target.sectionId === "/" && <p>报告级笔记 · 不关联具体章节</p>}
         {!effectiveArchived && <>
           {orphaned && <p className="wb-note-status" title={status.reason}>定位失效 (orphaned)</p>}
           {orphaned && <p>原文位置已变化或版本不匹配，保留笔记内容但不猜测高亮位置。</p>}
@@ -430,7 +449,9 @@ function ReportNotesPanel(props: WorkbenchNotesPanelProps) {
         {note.tags.length > 0 && <ul className="wb-note-tags" aria-label="标签">{note.tags.map((tag, index) => <li key={`${index}:${tag}`}>{tag}</li>)}</ul>}
         <small>创建：{dateText(note.createdAt)} · 更新：{dateText(note.updatedAt)}</small>
         <div className="wb-note-actions">
-          {!effectiveArchived && !orphaned && onJumpToNote && <button type="button" onClick={() => onJumpToNote(note)}>跳转原文</button>}
+          {!effectiveArchived && !orphaned && hasReportTarget(note) && note.target.sectionId !== "/" && onJumpToNote
+            && <button type="button" disabled={!structuredReport} onClick={() => onJumpToNote(note)}>跳转原文</button>}
+          {orphaned && canWrite && <button type="button" disabled={!notesApi || busy || loading} onClick={() => beginEdit(note)}>重新关联位置</button>}
           {canWrite && <button type="button" disabled={!notesApi || busy || loading} onClick={() => beginEdit(note)}>编辑</button>}
           <button type="button" disabled={!notesApi || busy || loading} onClick={() => setDeleteConfirm(note.externalNoteId)}>删除</button>
         </div>

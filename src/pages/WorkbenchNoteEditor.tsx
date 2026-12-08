@@ -13,6 +13,9 @@ export interface WorkbenchNoteEditorProps {
   initialColor: NoteColor;
   initialTags: readonly string[];
   targetLabel: string;
+  targetSectionId?: string;
+  targetOptions?: readonly { sectionId: string; title: string }[];
+  onTargetChange?: (sectionId: string) => void;
   archived: boolean;
   canWrite: boolean;
   busy?: boolean;
@@ -102,7 +105,13 @@ export default function WorkbenchNoteEditor(props: WorkbenchNoteEditorProps) {
   return <form className="wb-note-editor" aria-label={mode === "create" ? "新建私有笔记" : "编辑私有笔记"}
     aria-busy={saving} onSubmit={event => { void submit(event); }}>
     <strong>{mode === "create" ? "新建笔记" : "编辑笔记"} · 仅本人可见</strong>
-    <p>笔记位置：{targetLabel}</p>
+    {props.targetOptions && props.onTargetChange ? <label htmlFor={`${id}-target`}>笔记位置
+      <select id={`${id}-target`} aria-label="笔记位置" value={props.targetSectionId} disabled={!canWrite || saving}
+        onChange={event => props.onTargetChange?.(event.target.value)}>
+        {!props.targetOptions.some(option => option.sectionId === props.targetSectionId) && <option value={props.targetSectionId}>原位置已失效，请重新选择</option>}
+        {props.targetOptions.map(option => <option key={option.sectionId} value={option.sectionId}>{option.title}</option>)}
+      </select><small>更改位置会解除原文摘录关联，保留自写正文、标签和颜色。</small>
+    </label> : <p>笔记位置：{targetLabel}</p>}
     {archived && <Notice>原文已满 30 天归档，不再展示或写入原文摘录；仍可保存你的自写笔记正文。</Notice>}
     {!canWrite && <Notice>当前为只读状态，无法新建或编辑笔记。</Notice>}
     {conflictMessage && <Notice error>
