@@ -438,6 +438,7 @@ function ReportNotesPanel(props: WorkbenchNotesPanelProps) {
       initialHighlightText={effectiveArchived ? "" : editor.highlightText} initialNoteMarkdown={editor.noteMarkdown}
       initialColor={editor.color} initialTags={editor.tags} targetLabel={editor.targetLabel} archived={effectiveArchived}
       targetSectionId={editor.target.sectionId} targetOptions={effectiveArchived ? undefined : targetOptions}
+      targetPending={!structuredReport && (props.structureState === "loading" || props.structureState === "failed")}
       onTargetChange={sectionId => {
         if (!targetOptions.some(option => option.sectionId === sectionId)) return;
         setEditor(previous => previous ? { ...previous, target: { ...previous.target, sectionId, anchor: sectionId, reportVersion },

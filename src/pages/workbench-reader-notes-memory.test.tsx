@@ -134,6 +134,7 @@ describe("issue 184 note locations", () => {
     expect((screen.getByRole("button", { name: "跳转原文" }) as HTMLButtonElement).disabled).toBe(true);
     await click("编辑");
     const body = screen.getByLabelText("自写笔记正文") as HTMLTextAreaElement, form = body.closest("form");
+    expect(screen.getByRole("option", { name: "原章节待加载（保留当前位置）" })).toBeTruthy();
     fireEvent.change(body, { target: { value: "重试前的草稿" } });
     fireEvent.change(screen.getByLabelText("标签"), { target: { value: "before, kept" } });
     await click("紫色"); await click("保存笔记");
@@ -141,6 +142,7 @@ describe("issue 184 note locations", () => {
     await click("重试加载结构化报告");
     expect(requests("json")).toHaveLength(2);
     expect(screen.getByText(/正在加载报告章节/)).toBeTruthy();
+    expect(screen.getByRole("option", { name: "原章节待加载（保留当前位置）" })).toBeTruthy();
     expect(screen.getByLabelText("自写笔记正文")).toBe(body);
     expect(body.closest("form")).toBe(form); expect(body.disabled).toBe(false);
     expect(body.value).toBe("重试前的草稿");

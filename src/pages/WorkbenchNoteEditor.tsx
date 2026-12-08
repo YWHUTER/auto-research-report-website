@@ -14,6 +14,7 @@ export interface WorkbenchNoteEditorProps {
   initialTags: readonly string[];
   targetLabel: string;
   targetSectionId?: string;
+  targetPending?: boolean;
   targetOptions?: readonly { sectionId: string; title: string }[];
   onTargetChange?: (sectionId: string) => void;
   archived: boolean;
@@ -110,7 +111,7 @@ export default function WorkbenchNoteEditor(props: WorkbenchNoteEditorProps) {
     {props.targetOptions && props.onTargetChange ? <label htmlFor={`${id}-target`}>笔记位置
       <select id={`${id}-target`} aria-label="笔记位置" value={props.targetSectionId} disabled={!canWrite || saving}
         onChange={event => props.onTargetChange?.(event.target.value)}>
-        {!props.targetOptions.some(option => option.sectionId === props.targetSectionId) && <option value={props.targetSectionId}>原位置已失效，请重新选择</option>}
+        {!props.targetOptions.some(option => option.sectionId === props.targetSectionId) && <option value={props.targetSectionId}>{props.targetPending ? "原章节待加载（保留当前位置）" : "原位置已失效，请重新选择"}</option>}
         {props.targetOptions.map(option => <option key={option.sectionId} value={option.sectionId}>{option.title}</option>)}
       </select><small>更改位置会解除原文摘录关联，保留自写正文、标签和颜色。</small>
     </label> : <p>笔记位置：{targetLabel}</p>}
