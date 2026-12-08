@@ -436,6 +436,17 @@ def build_agent_runtime_router(
         service.revalidate_turn_payload(owner, result)
         return JSONResponse(result)
 
+    @router.get("/turns/{turn_id}/sources")
+    async def retrieval_sources(turn_id: str, request: Request, member=Depends(member_dependency)):
+        from .retrieval_history import turn_sources
+
+        owner, _, _ = authenticate(request, member)
+        if request.query_params:
+            raise fail("invalid_request")
+        service.turn_payload(owner, turn_id)
+        authenticate(request, member)
+        return JSONResponse(turn_sources(service, owner, turn_id))
+
     @router.get("/turns/{turn_id}/events")
     @router.post("/turns/{turn_id}/events")
     async def events(turn_id: str, request: Request, member=Depends(member_dependency)):
