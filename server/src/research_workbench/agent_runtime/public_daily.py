@@ -58,7 +58,6 @@ class PublishedDailySearch:
             pr = re.search(r"(?:\bPR\s*#?\s*|#)(\d+)\b", query, re.I)
             words = set(re.findall(r"[a-z][a-z0-9_-]*", query.casefold())) - {
                 "pr",
-                "vllm",
                 "the",
                 "and",
                 "from",
@@ -71,12 +70,37 @@ class PublishedDailySearch:
             for word, alias in {"prefill": "预填", "decode": "解码", "kv": "键值"}.items():
                 if word in words:
                     words.add(alias)
-            # Chinese keyword queries also work without a tokenizer dependency.
-            words.update(
-                part
-                for part in re.findall(r"[\u3400-\u9fff]{2,}", query)
-                if len(part) <= 8 and part not in {"公开日报", "来源链接", "标题", "日期"}
+            # Strip question scaffolding before CJK bigram matching; retaining
+            # generic words such as 资料 would make unrelated questions match.
+            scaffold = (
+                "请帮我",
+                "公开日报",
+                "来源链接",
+                "相关资料",
+                "相关内容",
+                "有没有",
+                "查询",
+                "检索",
+                "搜索",
+                "查找",
+                "找一下",
+                "告诉我",
+                "相关",
+                "关于",
+                "标题",
+                "日期",
+                "资料",
+                "内容",
+                "请",
+                "从",
+                "中",
+                "的",
+                "在",
+                "里",
             )
+            content = re.sub("|".join(sorted(scaffold, key=len, reverse=True)), " ", query)
+            chinese = re.findall(r"[\u3400-\u9fff]{2,}", content)
+            date_only = bool(dates) and not words and not chinese and not pr
             hits, consumed = [], 0
             selected = [day for day in reversed(days) if not dates or day in dates]
             for day in selected[:366]:
@@ -103,7 +127,20 @@ class PublishedDailySearch:
                         if pr and not re.search(r"#" + re.escape(pr[1]) + r"\b", work):
                             continue
                         score = sum(word in haystack for word in words)
-                        if not pr and not score:
+                        score += sum(
+                            part in haystack
+                            or (
+                                len(part) > 2
+                                and sum(
+                                    part[index : index + 2] in haystack
+                                    for index in range(len(part) - 1)
+                                )
+                                / (len(part) - 1)
+                                >= 0.6
+                            )
+                            for part in chinese
+                        )
+                        if not pr and not score and not date_only:
                             continue
                         number = str(entry.get("number", ""))
                         urls = [

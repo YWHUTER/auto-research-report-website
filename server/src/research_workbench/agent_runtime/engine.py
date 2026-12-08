@@ -145,6 +145,7 @@ class SkillOutput:
     citations: tuple[dict, ...] = ()
     source_archived: bool = False
     retained_source_ids: tuple[str, ...] = ()
+    hit_sources: dict = field(default_factory=dict)
 
     @property
     def excerpt_source_ids(self):
@@ -910,42 +911,58 @@ class SkillRuntime:
         ):
             return await self._private_decision_search(context, query)
         public = await self.public_daily_search(context, query)
-        exclusive = (
-            not any(settings[key] for key in ("use_reports", "use_notes", "use_global_memory"))
-            or "日报" in query
+        exclusive = not any(
+            settings[key] for key in ("use_reports", "use_notes", "use_global_memory")
+        ) or (
+            "日报" in query
+            and not any(
+                word in query for word in ("项目", "归档", "摘要", "笔记", "记忆", "混合", "同时")
+            )
         )
         if exclusive:
             return public
         private = await self._private_decision_search(context, query)
-        if not public.data.get("hits"):
-            facts = [
-                hit
-                for hit in private.data.get("hits", [])
-                if hit.get("sourceType") not in {"session", "history"}
-            ]
-            return SkillOutput(
-                {**private.data, "hits": facts, "coverage": public.data.get("coverage")},
-                private.source_refs if facts else (),
-                private.citations if facts else (),
-                private.source_archived,
-                private.retained_source_ids,
-            )
         facts = [
             hit
             for hit in private.data.get("hits", [])
             if hit.get("sourceType") not in {"session", "history", "public_daily"}
-        ][:5]
+        ]
+        candidates = public.data["hits"][:5] + facts[:5] if public.data.get("hits") else facts
         data = self.bounded_items(
             "hits",
-            public.data["hits"][:5] + facts,
+            candidates,
             mode="published_and_private",
             coverage=public.data.get("coverage"),
         )
+        return self._selected_search_output(
+            SkillOutput(
+                data,
+                citations=public.citations + private.citations,
+                hit_sources={**public.hit_sources, **private.hit_sources},
+            ),
+            data,
+        )
+
+    @staticmethod
+    def _selected_search_output(output, data):
+        refs, excerpts, selected = set(), set(), {}
+        for hit in data["hits"]:
+            # Generated from authorized nodes, never from client input.
+            own, retained = output.hit_sources[hit["resourceId"]]
+            refs.update(own)
+            excerpts.update(set(own) - set(retained))
+            selected[hit["resourceId"]] = (own, retained)
+        urls = {hit.get("url") for hit in data["hits"]} - {None}
+        citations = tuple(
+            c for c in output.citations if c.get("resourceId") in selected or c.get("url") in urls
+        )
         return SkillOutput(
             data,
-            tuple(sorted(set(public.source_refs) | (set(private.source_refs) if facts else set()))),
-            public.citations + (private.citations if facts else ()),
-            private.source_archived if facts else False,
+            tuple(sorted(refs)),
+            citations,
+            any(hit.get("sourceArchived") for hit in data["hits"]),
+            tuple(sorted(refs - excerpts)),
+            selected,
         )
 
     async def _private_decision_search(self, context, query):
@@ -1096,6 +1113,7 @@ class SkillRuntime:
             tuple(dict(resourceId=hit["resourceId"]) for hit in data["hits"]),
             data["sourceArchived"],
             tuple(sorted(retained)),
+            {hit["resourceId"]: lineage[hit["resourceId"]] for hit in data["hits"]},
         )
 
     async def _search_tree(self, context, query, tree, policy, index):
@@ -1159,6 +1177,13 @@ class SkillRuntime:
             tuple(dict(resourceId=node.node_id) for node in hit_nodes),
             archived,
             tuple(sorted(hit_refs - hit_excerpts)),
+            {
+                node.node_id: (
+                    tuple(node.source_ids),
+                    tuple(node.source_ids) if node.retention_class != "source_excerpt" else (),
+                )
+                for node in hit_nodes
+            },
         )
 
     @staticmethod
@@ -1605,7 +1630,13 @@ class SkillRuntime:
                 data = self.bounded_items(
                     "hits", hits, mode="published_catalog", coverage=rows.get("coverage")
                 )
-                return SkillOutput(data, tuple(sorted(refs)), tuple(citations))
+                output = SkillOutput(
+                    data,
+                    tuple(sorted(refs)),
+                    tuple(citations),
+                    hit_sources={hit["resourceId"]: ((hit["sourceId"],), ()) for hit in hits},
+                )
+                return self._selected_search_output(output, data)
             for row in rows[:20]:
                 refs, archived = self.service.journal.verify_sources(
                     context.owner_user_id, row.get("source_ids", ()), session_id=context.session_id

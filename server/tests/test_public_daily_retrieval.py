@@ -118,3 +118,107 @@ def test_no_match_does_not_echo_history_or_claim_index_success(env, published):
         await runtime.aclose()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["请从公开日报检索预填相关资料", "请帮我在公开日报里找一下预填相关内容", "vLLM", "2026-12-05"],
+)
+def test_natural_chinese_project_and_date_queries(published, query):
+    result = published.search(query)
+    assert result["coverage"]["status"] == "ready"
+    assert result["results"]
+    if query == "2026-12-05":
+        assert all(hit["day"] == query for hit in result["results"])
+    elif query == "vLLM":
+        assert all("vllm" in hit["url"].lower() for hit in result["results"])
+    else:
+        assert all("预填" in hit["text"] + hit["title"] for hit in result["results"])
+
+
+def test_unmatched_natural_question_does_not_match_question_scaffolding(published):
+    result = published.search("请从公开日报检索量子企鹅星际香蕉相关资料")
+    assert result["coverage"]["status"] == "ready"
+    assert result["results"] == []
+
+
+@pytest.mark.parametrize("summary", [True, False])
+def test_mixed_published_and_private_preserves_retention_without_laundering(
+    env, published, summary
+):
+    from test_agent_runtime_and_sse import add_report
+    from research_workbench.agent_runtime.sse import AgentRuntimeError
+
+    async def scenario():
+        source = add_report(env)
+        env.kb.upsert_kb_node(
+            OWNER,
+            "prefill-node",
+            source,
+            source_version=1,
+            retention_class="user_summary" if summary else "source_excerpt",
+            body="Prefill retained prefill",
+        )
+        runtime = service(env, public_daily_provider=published)
+        context, _ = context_for(env, runtime)
+        env.control.upsert_project_settings(
+            OWNER, env.studies[OWNER], use_public_daily=True, use_reports=True
+        )
+        if summary:
+            with env.kb.transaction(OWNER) as db:
+                db.execute(
+                    "UPDATE kb_sources SET state='summary_only',readable_until=? WHERE source_key=?",
+                    (env.clock(), source),
+                )
+        if not summary:
+            # Expire an excerpt after retrieval, at the real persistence boundary.
+            original = runtime.skills._private_decision_search
+
+            async def expire(*args):
+                output = await original(*args)
+                with env.kb.transaction(OWNER) as db:
+                    db.execute(
+                        "UPDATE kb_sources SET readable_until=? WHERE source_key=?",
+                        (env.clock(), source),
+                    )
+                return output
+
+            runtime.skills._private_decision_search = expire
+            with pytest.raises(AgentRuntimeError, match="stream_resume_unavailable"):
+                await runtime.skills.call(context.state, "kb_decision_search", {"query": "Prefill"})
+        else:
+            output = await runtime.skills.call(
+                context.state, "kb_decision_search", {"query": "Prefill"}
+            )
+            assert any(hit["sourceType"] == "public_daily" for hit in output.data["hits"])
+            assert any(hit["sourceId"] == source for hit in output.data["hits"])
+            assert source in output.retained_source_ids
+            assert all(not ref.startswith("public-daily:") for ref in output.retained_source_ids)
+        await runtime.aclose()
+
+    asyncio.run(scenario())
+
+
+def test_final_hit_selection_clips_lineage_citations_and_mixed_classification():
+    from research_workbench.agent_runtime.engine import SkillRuntime
+
+    hits = [
+        {"resourceId": "summary", "sourceId": "report", "sourceArchived": True},
+        {"resourceId": "raw", "sourceId": "report"},
+    ]
+    source = SkillOutput(
+        {"hits": hits},
+        ("report", "dropped"),
+        ({"resourceId": "summary"}, {"resourceId": "raw"}, {"resourceId": "dropped"}),
+        True,
+        ("report", "dropped"),
+        {
+            "summary": (("report",), ("report",)),
+            "raw": (("report",), ()),
+            "dropped": (("dropped",), ("dropped",)),
+        },
+    )
+    selected = SkillRuntime._selected_search_output(source, {"hits": hits})
+    assert selected.source_refs == ("report",)
+    assert selected.retained_source_ids == ()
+    assert selected.citations == ({"resourceId": "summary"}, {"resourceId": "raw"})
