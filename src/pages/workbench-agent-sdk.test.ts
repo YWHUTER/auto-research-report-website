@@ -1035,6 +1035,14 @@ describe("WorkbenchAgentApi session, turn, usage, settings, and research endpoin
     const api = new WorkbenchAgentApi(authFixture().auth, { fetchImpl: fetcher });
     await expect(api.getSession(session.sessionId)).rejects.toMatchObject({ code: "invalid_response", status: 200 });
   });
+  it("reads saved retrieval evidence and rejects a receipt for a different turn", async () => {
+    const evidence = { turnId: TURN, sessionId: session.sessionId, status: "ready", hits: [] };
+    const fetcher = fetchMock().mockResolvedValueOnce(json(evidence)).mockResolvedValueOnce(json({ ...evidence, turnId: "other-turn" }));
+    const api = new WorkbenchAgentApi(authFixture().auth, { fetchImpl: fetcher });
+    await expect(api.getTurnSources(TURN)).resolves.toEqual(evidence);
+    expectRequest(fetcher, `/api/agent/turns/${TURN}/sources`);
+    await expect(api.getTurnSources(TURN)).rejects.toMatchObject({ code: "invalid_response" });
+  });
   it("rejects a response belonging to another session", async () => {
     const fetcher = fetchMock().mockResolvedValue(json({ ...session, sessionId: "session-other", messages: [] }));
     const api = new WorkbenchAgentApi(authFixture().auth, { fetchImpl: fetcher });

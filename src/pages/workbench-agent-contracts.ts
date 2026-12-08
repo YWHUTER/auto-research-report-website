@@ -121,6 +121,11 @@ export interface RetrievalTraceHit {
   resourceId: string; text: string; sourceId: string; sourceArchived: boolean; score: number | null;
   scoreKind?: "retrieval_relevance"; modelId: string | null; sourcePath: string; title: string; level: number;
   reportId?: string; sectionId?: string; jsonPointer?: string;
+  sourceType?: string; day?: string; url?: string; reportUrl?: string;
+}
+export interface TurnEvidence {
+  turnId: string; sessionId: string; status: "ready" | "unavailable" | "not_recorded";
+  hits: RetrievalTraceHit[]; unavailableCount?: number; truncated?: boolean; callsTruncated?: boolean;
 }
 export interface AgentCitation {
   citationId?: string; messageId?: string; resourceId?: string; url?: string; title?: string;

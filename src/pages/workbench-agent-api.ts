@@ -5,7 +5,7 @@ import {
   type AgentClientAuthProvider, type AgentSession, type AgentSessionDetail, type AgentSessionListPage,
   type AgentMessage, type AgentTurn, type AgentUsageSummary, type CreateAgentTurnInput, type MemoryMode,
   type ProjectKnowledgeSettings, type ResearchCard, type ResearchDays, type AgentWriteOptions,
-  type StructuredReferenceChip, type AgentSkillName,
+  type StructuredReferenceChip, type AgentSkillName, type TurnEvidence,
 } from "./workbench-agent-contracts";
 
 export interface AgentClientOptions {
@@ -302,6 +302,16 @@ export class WorkbenchAgentApi extends AgentHttpClient {
   }
   getTurn(turnId: string, signal?: AbortSignal): Promise<AgentTurn> {
     return this.request(`/api/agent/turns/${agentPathId(turnId)}`, { signal, parse: value => normalizeAgentTurn(value, undefined, turnId) });
+  }
+  getTurnSources(turnId: string, signal?: AbortSignal): Promise<TurnEvidence> {
+    return this.request(`/api/agent/turns/${agentPathId(turnId)}/sources`, { signal, parse: value => {
+      if (!agentObject(value) || value.turnId !== turnId || typeof value.sessionId !== "string" || !Array.isArray(value.hits)
+        || !["ready", "unavailable", "not_recorded"].includes(String(value.status))) throw new Error("Invalid turn evidence");
+      if (value.hits.length > 50 || (value.status !== "ready" && value.hits.length > 0) || value.hits.some(hit =>
+        !agentObject(hit) || ["resourceId", "text", "sourceId", "sourcePath", "title"].some(key => typeof hit[key] !== "string")
+        || typeof hit.sourceArchived !== "boolean" || !Number.isInteger(hit.level))) throw new Error("Invalid evidence hit");
+      return value as unknown as TurnEvidence;
+    } });
   }
   cancelTurn(turnId: string, signal?: AbortSignal): Promise<AgentTurn> {
     return this.request(`/api/agent/turns/${agentPathId(turnId)}/cancel`, { method: "POST", signal, parse: value => normalizeAgentTurn(value, undefined, turnId) });

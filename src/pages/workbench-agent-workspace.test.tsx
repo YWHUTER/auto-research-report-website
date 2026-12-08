@@ -88,6 +88,7 @@ class SSEChannel {
       buffer.seq = seq;
       if (event === "message.delta" && typeof p.text === "string") { buffer.body += p.text; buffer.messageId = String(p.messageId); }
       if (event === "citation.attached") buffer.citations.push(p);
+      if (event === "tool.result") retrievalRecords[this.turnId] = p.result as Record<string, unknown>;
       if (event === "error" && typeof p.code === "string") turn.errorCode = p.code;
       if (event === "turn.completed") {
         turn.state = p.status as AgentTurn["state"]; turn.settlementState = p.settlementState as AgentTurn["settlementState"]; turn.completedAt = stamp;
@@ -109,6 +110,7 @@ let api: WorkbenchApi, serverSession: Session | undefined, sessions: AgentSessio
 let projects: Study[], jobs: Job[], cards: ResearchCard[], memories: AgentMemoryItem[], settings: Record<string, ProjectKnowledgeSettings>;
 let channels: SSEChannel[], turns: Record<string, AgentTurn>, nextTurn: number, nextSession: number;
 let serverBuffers: Record<string, { seq: number; body: string; messageId: string; citations: Record<string, unknown>[] }>;
+let retrievalRecords: Record<string, Record<string, unknown>>;
 let fetcher: ReturnType<typeof vi.fn<typeof fetch>>;
 let intercept: ((path: string, init: RequestInit) => Response | Promise<Response> | undefined) | undefined;
 let sessionState: WorkbenchSessionState | null, reportSlot: WorkbenchAgentReportSlotProps | undefined;
@@ -133,6 +135,7 @@ beforeEach(async () => {
   Object.defineProperty(URL, "createObjectURL", { configurable: true, value: vi.fn(() => "blob:agent-fixture") });
   Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
   vi.stubGlobal("EventSource", vi.fn(() => { throw new Error("EventSource is forbidden"); }));
+  retrievalRecords = {};
   serverSession = login(); sessions = [thread("s1", "p1", "A 第一对话"), thread("s2", "p1", "A 第二对话"), thread("s3", "p2", "B 对话"), thread("solo", null, "独立对话")];
   details = Object.fromEntries(sessions.map(item => [item.sessionId, { ...item, messages: [] }]));
   projects = [project("p1"), project("p2")]; jobs = [report(), report("j2", "p1", 2)]; cards = []; memories = [];
@@ -157,6 +160,8 @@ beforeEach(async () => {
       const result = { sessionId: match[1], memoryMode: body.memoryMode, consentVersion: body.consentVersion ?? null };
       details[match[1]] = { ...details[match[1]], ...result }; return json(result);
     }
+    match = /^\/api\/agent\/turns\/([^/]+)\/sources$/.exec(url.pathname);
+    if (match) return json({ turnId: match[1], sessionId: turns[match[1]]?.sessionId ?? "s1", status: retrievalRecords[match[1]] ? "ready" : "not_recorded", hits: retrievalRecords[match[1]]?.hits ?? [] });
     if (url.pathname === "/api/notes/v1/items/n1" && method === "DELETE") return json({ requestId: "delete-n1", externalNoteId: "n1", sourceApp: "workbench", version: 2, status: "deleted", noteId: "n1", indexState: "deleted" });
     match = /^\/api\/agent\/sessions\/([^/]+)$/.exec(url.pathname);
     if (match) {
@@ -998,6 +1003,24 @@ describe("explicit Track 1 confirmation and truthful research progress", () => {
 });
 
 describe("real fetch SSE streaming, cancellation, reconnection and terminal safety", () => {
+  it("keeps per-answer evidence after completion, another turn, session switching and remount", async () => {
+    const view = show(); const channel = await send("第一问");
+    await emit(channel, "tool.called", { callId: "evidence-call", tool: "kb_decision_search", status: "started" });
+    await emit(channel, "tool.result", { callId: "evidence-call", status: "completed", sourceArchived: false,
+      result: { hits: [{ resourceId: "original-node", sourceId: "original-source", sourceArchived: false, score: 0.8, modelId: null, sourcePath: "原始日报路径", title: "本轮原始标题", text: "FIRST_TURN_SAVED_EVIDENCE", level: 3 }] } });
+    await emit(channel, "message.delta", { messageId: "answer-one", text: "第一轮回答" });
+    await emit(channel, "turn.completed", { status: "completed", settlementState: "settled" }); await flush();
+    const evidenceForFirst = () => within(screen.getByText("第一轮回答").closest(".wb-agent-message")!.parentElement!);
+    fireEvent.click(evidenceForFirst().getByText("查看本次依据")); await screen.findByText("FIRST_TURN_SAVED_EVIDENCE");
+    const second = await send("第二问"); await emit(second, "message.delta", { messageId: "answer-two", text: "第二轮回答" });
+    await emit(second, "turn.completed", { status: "completed", settlementState: "settled" }); await flush();
+    expect(evidenceForFirst().getByText("FIRST_TURN_SAVED_EVIDENCE")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "A 第二对话" })); await flush(); expect(screen.queryByText("FIRST_TURN_SAVED_EVIDENCE")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "A 第一对话" })); await screen.findByText("第一轮回答");
+    fireEvent.click(evidenceForFirst().getByText("查看本次依据")); await screen.findByText("FIRST_TURN_SAVED_EVIDENCE");
+    view.unmount(); show(); await ready(); fireEvent.click(evidenceForFirst().getByText("查看本次依据")); await screen.findByText("FIRST_TURN_SAVED_EVIDENCE");
+    expect(turnPosts()).toHaveLength(2); expect(calls("/api/agent/turns/t1/sources", "GET").length).toBeGreaterThanOrEqual(3);
+  });
   it("streams every structured event incrementally and commits one terminal assistant message", async () => {
     memories = [memory("m1", "conclusion")]; show(); const channel = await send();
     const init = calls("/api/agent/turns/t1/events")[0][1]!;
