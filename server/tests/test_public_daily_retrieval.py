@@ -147,6 +147,7 @@ def test_mixed_published_and_private_preserves_retention_without_laundering(
     env, published, summary
 ):
     from test_agent_runtime_and_sse import add_report
+
     from research_workbench.agent_runtime.sse import AgentRuntimeError
 
     async def scenario():
