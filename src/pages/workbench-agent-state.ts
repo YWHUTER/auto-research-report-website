@@ -84,7 +84,7 @@ export interface AgentWorkspaceState {
   localDraftComposer?: AgentWorkspaceState["composer"];
   researchComposerSources: Record<string, { sessionId: string; snapshot: AgentWorkspaceState["composer"] }>;
   reader: { open: boolean; fullscreen: boolean; mobilePane: "chat" | "reader"; jobId?: string; tab: ReportPanelTab;
-    sectionId?: string; job?: Job; error?: string | ContentFailure; loading: boolean; projectJobs: Job[]; knownSections: StructuredReferenceChip[] };
+    sectionId?: string; job?: Job; error?: string | ContentFailure; loading: boolean; projectJobsStatus?: "loading" | "ready" | "error"; projectJobs: Job[]; knownSections: StructuredReferenceChip[] };
   memoryDrawerOpen: boolean; drawerOpen: boolean; authClearedNotice?: string;
 }
 export function createInitialAgentWorkspaceState(): AgentWorkspaceState {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Link, MemoryRouter } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import ResearchAssistant from "./ResearchAssistant";
 import SiteLayout from "./SiteLayout";
 
@@ -11,6 +11,7 @@ vi.mock("./WorkbenchAccount", () => ({ default: () => null, WorkbenchSessionNoti
 let signal: AbortSignal;
 let emit: (text: string) => void;
 let finish: (result: { truncated: boolean }) => void;
+beforeAll(async () => { await import("./ResearchAssistantMarkdown"); });
 beforeEach(() => {
   vi.stubGlobal("ResizeObserver", undefined);
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
@@ -33,7 +34,7 @@ function send(question: string) {
 
 describe("research assistant minimize and restore", () => {
   it("opens the deferred panel and provides a clearly named minimize button with focus return", async () => {
-    render(<ResearchAssistant />);
+    render(<ResearchAssistant />, { wrapper: MemoryRouter });
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: /隐藏浮动/ })).toBeNull();
     await openPanel();
@@ -49,7 +50,7 @@ describe("research assistant minimize and restore", () => {
   });
 
   it.each(["button", "Escape", "avatar"])("minimizing with %s preserves turns and lets an active stream finish in place", async (method) => {
-    render(<ResearchAssistant />);
+    render(<ResearchAssistant />, { wrapper: MemoryRouter });
     await openPanel();
     send("如何优化缓存？");
     act(() => emit("第一段回答。"));
@@ -74,7 +75,7 @@ describe("research assistant minimize and restore", () => {
   });
 
   it("restores an active conversation and still offers an explicit stop action", async () => {
-    render(<ResearchAssistant />);
+    render(<ResearchAssistant />, { wrapper: MemoryRouter });
     await openPanel();
     send("持续生成");
     fireEvent.click(screen.getByRole("button", { name: "最小化提问窗口" }));
@@ -88,7 +89,7 @@ describe("research assistant minimize and restore", () => {
 
   it("hidden mode keeps conversation state and streaming without stealing focus", async () => {
     const tree = (hidden: boolean) => <><button type="button">工作台输入</button><ResearchAssistant hidden={hidden} /></>;
-    const view = render(tree(false));
+    const view = render(tree(false), { wrapper: MemoryRouter });
     await openPanel();
     send("保留工作台上下文");
     view.rerender(tree(true));

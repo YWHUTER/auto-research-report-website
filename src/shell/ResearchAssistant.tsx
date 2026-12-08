@@ -51,8 +51,10 @@ export default function ResearchAssistant({ hidden = false }: { hidden?: boolean
     };
   }, [alignTrigger, dialog, hidden]);
 
+  const close = useCallback(() => setOpen(false), []);
+
   function minimize() {
-    setOpen(false);
+    close();
     trigger.current?.focus({ preventScroll: true });
   }
 
@@ -88,7 +90,7 @@ export default function ResearchAssistant({ hidden = false }: { hidden?: boolean
             <div className="research-assistant-panel research-assistant-load-status" role="status">正在打开研报助手…</div>
           ) : null}>
             <ResearchAssistantPanel open={visible} id={panelId} dock={dock} trigger={trigger} mascot={<Mascot />}
-              dragWidget={dragWidget} onMinimize={minimize} onPanelChange={setDialog} alignTrigger={alignTrigger} />
+              dragWidget={dragWidget} onMinimize={minimize} onClose={close} onPanelChange={setDialog} alignTrigger={alignTrigger} />
           </Suspense>
         </AsyncLoadBoundary>
       )}

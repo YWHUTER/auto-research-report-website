@@ -13,6 +13,7 @@ export interface WorkbenchAgentSessionListProps {
   onSelectSession: (session: AgentSession) => void; onNewSession: (projectId: string | null) => void;
   onCreateProject: (name: string) => Promise<void>; onRenameProject: (id: string, name: string) => Promise<void>; onDeleteProject: (id: string) => Promise<void>;
   onRenameSession: (id: string, name: string) => Promise<void>; onDeleteSession: (id: string) => Promise<void>;
+  onMoveSession?: (session: AgentSession) => void;
   onProjectSettings: (id: string) => void; onToggleSidebar: () => void;
   onMemory: () => void; onCloseDrawer: () => void;
 }
@@ -28,6 +29,7 @@ export default function WorkbenchAgentSessionList(props: WorkbenchAgentSessionLi
       <button className="wb-agent-session-link" aria-current={state.activeSessionId === item.sessionId ? "page" : undefined} title={item.title} onClick={() => props.onSelectSession(item)}><MessageSquare size={15} aria-hidden="true" /><span>{item.title || "新对话"}</span></button>
       <WorkbenchAgentMenu label={`对话操作：${item.title}`}>
         <button role="menuitem" disabled={writeDisabled} aria-label={`重命名对话：${item.title}`} onClick={() => edit("session", item.sessionId, item.title)}><Pencil size={15} aria-hidden="true" />改名</button>
+        {props.onMoveSession && <button role="menuitem" disabled={writeDisabled} aria-label={`移入项目：${item.title}`} onClick={() => props.onMoveSession?.(item)}><Folder size={15} aria-hidden="true" />移入项目…</button>}
         <button role="menuitem" className="wb-agent-danger" disabled={writeDisabled} aria-label={`删除对话：${item.title}`} onClick={() => setRemoving({ kind: "session", id: item.sessionId, title: item.title })}><Trash2 size={15} aria-hidden="true" />删除对话</button>
       </WorkbenchAgentMenu>
     </li>)}</ul>;

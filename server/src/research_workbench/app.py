@@ -39,6 +39,7 @@ from .archive_contract import (
     private_artifact_root,
     require_archive_schema,
 )
+from .assistant_chat import chat_router
 from .config import WorkbenchConfig, authentication_config
 from .report_release import LiveReportsManager
 from .runtime import InstanceLock
@@ -590,6 +591,8 @@ def create_app(
         lifespan=lifespan,
     )
     application.state.workbench_config = config
+    if config.chat_socket is not None:
+        application.include_router(chat_router(config.chat_socket))
 
     def notes_path(path):
         return path.rstrip("/") == "/notes/export" or any(

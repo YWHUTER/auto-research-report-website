@@ -243,6 +243,7 @@
 
 .research-assistant-turn {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -255,7 +256,6 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
@@ -263,11 +263,99 @@
   justify-self: end;
   max-width: 85%;
   background: var(--brand-soft);
+  white-space: pre-wrap;
 }
 
 .research-assistant-answer {
   justify-self: start;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   background: var(--bg-subtle);
+}
+
+.research-assistant-answer-plain {
+  white-space: pre-wrap;
+}
+
+.research-assistant-answer :where(p, ul, ol, blockquote, pre, hr, .research-assistant-table) {
+  margin-block: 0.65em;
+}
+
+.research-assistant-answer :where(h1, h2, h3, h4, h5, h6) {
+  margin-block: 0.8em 0.35em;
+  font-size: 1em;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.research-assistant-answer :where(h1, h2) {
+  font-size: 1.14em;
+}
+
+.research-assistant-answer > :first-child {
+  margin-block-start: 0;
+}
+
+.research-assistant-answer > :last-child {
+  margin-block-end: 0;
+}
+
+.research-assistant-answer :where(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.research-assistant-answer ul {
+  list-style: disc;
+}
+
+.research-assistant-answer ol {
+  list-style: decimal;
+}
+
+.research-assistant-answer blockquote {
+  margin-inline: 0;
+  padding-inline-start: 0.7em;
+  border-inline-start: 3px solid var(--border-strong);
+  color: var(--ink-secondary);
+}
+
+.research-assistant-answer a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.research-assistant-answer :where(pre, code) {
+  background: var(--bg-muted);
+  border-radius: var(--radius-sm);
+}
+
+.research-assistant-answer pre {
+  overflow-x: auto;
+  padding: 0.6em 0.8em;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.research-assistant-answer :not(pre) > code {
+  padding-inline: 0.22em;
+}
+
+.research-assistant-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.research-assistant-table table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+
+.research-assistant-table :where(th, td) {
+  max-width: 28ch;
+  padding: 0.35em 0.55em;
+  border: 1px solid var(--border-default);
 }
 
 .research-assistant-status,

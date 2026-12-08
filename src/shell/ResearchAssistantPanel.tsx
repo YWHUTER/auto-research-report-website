@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { ArrowUp, GripHorizontal, Minus, MoveDiagonal2, Plus, Square } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { useWorkbenchSession } from "../pages/WorkbenchSession";
+import { loginRouteFor } from "../pages/workbench-navigation";
 import { resizePanel, viewportSize, type Dock, type Point, type Size } from "./assistant-position";
 import { askAssistant, maxQuestionLength, type ChatHistory } from "./chat-stream";
+import ResearchAssistantAnswer from "./ResearchAssistantAnswer";
 import { useFloatingDrag } from "./useFloatingDrag";
 
-const endpoint = import.meta.env.VITE_CHAT_API_URL?.trim() ||
+const configuredEndpoint = import.meta.env.VITE_CHAT_API_URL?.trim() ||
   (import.meta.env.DEV ? "http://127.0.0.1:8765/api/chat" : "");
 
 type Turn = ChatHistory & {
@@ -28,13 +32,21 @@ type PanelProps = {
   mascot: ReactNode;
   dragWidget: ReturnType<typeof useFloatingDrag>;
   onMinimize: () => void;
+  onClose: () => void;
   onPanelChange: (node: HTMLElement | null) => void;
   alignTrigger: (node: HTMLElement) => void;
 };
 
 export default function ResearchAssistantPanel({
-  open, id, dock, trigger, mascot, dragWidget, onMinimize, onPanelChange, alignTrigger,
+  open, id, dock, trigger, mascot, dragWidget, onMinimize, onClose, onPanelChange, alignTrigger,
 }: PanelProps) {
+  const workbench = import.meta.env.VITE_WORKBENCH_MODE === "enabled";
+  const endpoint = workbench && configuredEndpoint !== "/api/chat" ? "" : configuredEndpoint;
+  const location = useLocation();
+  const state = useWorkbenchSession();
+  const session = state?.session;
+  const clearPrivateChat = workbench ? state?.onClearMemory : undefined;
+  const canAsk = !!endpoint && (!workbench || !!session && session.member.role !== "viewer");
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [customSizes, setCustomSizes] = useState<{ prompt?: Size; answer?: Size }>({});
@@ -63,19 +75,27 @@ export default function ResearchAssistantPanel({
   }, [alignTrigger, expanded, open]);
 
   useEffect(() => () => inFlight.current?.controller.abort(), []);
+  useEffect(() => clearPrivateChat?.(() => {
+    inFlight.current?.controller.abort();
+    inFlight.current = null;
+    setTurns([]);
+    setQuestion("");
+    onClose();
+  }), [clearPrivateChat, onClose]);
   useEffect(() => {
     if (open) {
-      (endpoint ? input.current : panel.current)?.focus({ preventScroll: true });
+      (canAsk ? input.current : panel.current)?.focus({ preventScroll: true });
     }
-  }, [open]);
+  }, [open, canAsk]);
   useLayoutEffect(() => {
     if (expanded && open) transcript.current?.focus({ preventScroll: true });
   }, [expanded, open]);
-  useLayoutEffect(() => {
+  const scrollToLatest = useCallback(() => {
     if (follow.current && transcript.current) {
       transcript.current.scrollTop = transcript.current.scrollHeight;
     }
-  }, [open, turns]);
+  }, []);
+  useLayoutEffect(scrollToLatest, [open, turns, scrollToLatest]);
 
   function updateTurn(id: number, update: (turn: Turn) => Turn) {
     setTurns((current) => current.map((turn) => turn.id === id ? update(turn) : turn));
@@ -106,7 +126,7 @@ export default function ResearchAssistantPanel({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const prompt = question.trim();
-    if (!prompt || !endpoint || inFlight.current) return;
+    if (!prompt || !canAsk || inFlight.current) return;
 
     const history = turns.filter((turn) => turn.status === "done" && turn.answer);
     const id = nextId.current++;
@@ -122,7 +142,7 @@ export default function ResearchAssistantPanel({
         if (inFlight.current?.id === id) {
           updateTurn(id, (turn) => ({ ...turn, answer: turn.answer + text }));
         }
-      });
+      }, workbench ? session?.csrf_token : undefined);
       if (inFlight.current?.id === id) {
         updateTurn(id, (turn) => ({
           ...turn, status: "done", note: result.truncated ? "回答已达到长度上限，可以继续提问。" : undefined,
@@ -190,7 +210,7 @@ export default function ResearchAssistantPanel({
             {turns.map((turn) => (
               <article className="research-assistant-turn" key={turn.id}>
                 <p className="research-assistant-question">{turn.question}</p>
-                {turn.answer && <p className="research-assistant-answer">{turn.answer}</p>}
+                {turn.answer && <ResearchAssistantAnswer text={turn.answer} onReady={scrollToLatest} />}
                 {turn.status === "streaming" && (
                   <p className="research-assistant-status" role="status">正在生成回答…</p>
                 )}
@@ -202,9 +222,13 @@ export default function ResearchAssistantPanel({
         )}
 
         <form className="research-assistant-form" onSubmit={submit}>
-          {!expanded && (
+          {(!expanded || !canAsk) && (
             <p className="research-assistant-hint">
-              {endpoint ? "可粘贴研报片段一起提问。问题将发送给 DeepSeek。" : "提问服务暂未连接。"}
+              {!endpoint ? "提问服务暂未连接。" : !workbench || canAsk
+                ? "可粘贴研报片段一起提问。问题将发送给 DeepSeek。"
+                : state?.checking ? "正在确认登录状态…"
+                : session ? "当前账号没有提问权限。"
+                : <Link to={loginRouteFor(location.pathname, location.search)}>登录后提问</Link>}
             </p>
           )}
           <div className="research-assistant-compose">
@@ -215,7 +239,7 @@ export default function ResearchAssistantPanel({
               maxLength={maxQuestionLength}
               rows={expanded ? 2 : 3}
               value={question}
-              disabled={!endpoint}
+              disabled={!canAsk}
               onChange={(event) => setQuestion(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing &&
@@ -230,7 +254,7 @@ export default function ResearchAssistantPanel({
                 <Square size={17} aria-hidden />
               </button>
             ) : (
-              <button type="submit" title="发送问题" aria-label="发送问题" disabled={!endpoint || !question.trim()}>
+              <button type="submit" title="发送问题" aria-label="发送问题" disabled={!canAsk || !question.trim()}>
                 <ArrowUp size={20} aria-hidden />
               </button>
             )}

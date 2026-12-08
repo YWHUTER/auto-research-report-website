@@ -338,6 +338,7 @@ class WorkbenchConfig:
     memory_extraction: MemoryExtractionConfig = field(default_factory=MemoryExtractionConfig)
     notes: NotesConfig = field(default_factory=NotesConfig)
     cold_retention: ColdRetentionConfig = field(default_factory=ColdRetentionConfig)
+    chat_socket: Path | None = None
 
     def __post_init__(self):
         if type(self.research_strict_artifact_verification) is not bool:
@@ -364,6 +365,10 @@ class WorkbenchConfig:
         ):
             raise ValueError("WORKBENCH_ORIGIN must be one fixed HTTPS origin")
         object.__setattr__(self, "data_dir", absolute_path(self.data_dir, "WORKBENCH_DATA_DIR"))
+        if self.chat_socket is not None:
+            object.__setattr__(
+                self, "chat_socket", absolute_path(self.chat_socket, "WORKBENCH_CHAT_SOCKET")
+            )
         object.__setattr__(
             self,
             "revocation_dir",
@@ -495,6 +500,7 @@ class WorkbenchConfig:
             engine=EngineConfig.from_env(env),
             data_dir=env.get("WORKBENCH_DATA_DIR", ""),
             web_dir=env.get("WORKBENCH_WEB_DIR") or None,
+            chat_socket=env.get("WORKBENCH_CHAT_SOCKET") or None,
             reports_dir=env.get("WORKBENCH_REPORTS_DIR") or None,
             revocation_dir=env.get("WORKBENCH_REVOCATION_DIR") or None,
             artifact_root=env.get("WORKBENCH_ARTIFACT_ROOT") or None,

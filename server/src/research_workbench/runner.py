@@ -76,6 +76,7 @@ CONFIG_KEYS = {
     "WORKBENCH_ORIGIN",
     "WORKBENCH_DATA_DIR",
     "WORKBENCH_WEB_DIR",
+    "WORKBENCH_CHAT_SOCKET",
     "WORKBENCH_REPORTS_DIR",
     "WORKBENCH_REVOCATION_DIR",
     "WORKBENCH_ARTIFACT_ROOT",
@@ -185,6 +186,11 @@ def main(argv=None):
         parser.error("port must be between 1024 and 65535")
     try:
         settings = load_configuration(args.config)
+        chat_socket_file = args.config.with_name("assistant-chat-socket")
+        if os.path.lexists(chat_socket_file) and "WORKBENCH_CHAT_SOCKET" not in settings:
+            settings["WORKBENCH_CHAT_SOCKET"] = (
+                read_private_file(chat_socket_file, max_bytes=256).decode("utf-8").strip()
+            )
         environment = runtime_environment(settings)
         os.environ.clear()
         os.environ.update(environment)
