@@ -1170,6 +1170,19 @@ describe("explicit Track 1 confirmation and truthful research progress", () => {
 });
 
 describe("real fetch SSE streaming, cancellation, reconnection and terminal safety", () => {
+  it("renders the persisted Skill badge together with recovered evidence", async () => {
+    details.s1.messages = [
+      { messageId: "skill-user", turnId: "skill-turn", sessionId: "s1", role: "user", body: "Prefill", requestedSkill: "kb_decision_search", sourceRefs: [], createdAt: stamp },
+      { messageId: "skill-answer", turnId: "skill-turn", sessionId: "s1", role: "assistant", body: "Saved answer", sourceRefs: [], createdAt: stamp },
+    ];
+    retrievalRecords["skill-turn"] = { hits: [{ resourceId: "original-node", sourceId: "daily", sourceArchived: false, score: 0.8, modelId: null, sourcePath: "日报", title: "公开资料", text: "PERSISTED_SKILL_EVIDENCE", level: 3 }] };
+    show(); await ready();
+    expect(screen.getByLabelText("技能：检索知识库")).toBeTruthy();
+    fireEvent.click(screen.getByText("查看本次依据"));
+    await screen.findByText("PERSISTED_SKILL_EVIDENCE");
+    expect(screen.getByLabelText("技能：检索知识库")).toBeTruthy();
+    expect(turnPosts()).toHaveLength(0);
+  });
   it("keeps per-answer evidence after completion, another turn, session switching and remount", async () => {
     const view = show(); const channel = await send("第一问");
     await emit(channel, "tool.called", { callId: "evidence-call", tool: "kb_decision_search", status: "started" });
