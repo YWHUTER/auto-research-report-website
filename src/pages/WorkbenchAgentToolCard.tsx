@@ -46,7 +46,7 @@ export function ResearchConfirmCard({ card, projects, standalone, memberRole, us
   const expired = serverCard && serverCard.confirmationExpiresAt * (serverCard.confirmationExpiresAt < 1e12 ? 1000 : 1) <= Date.now();
   const blocked = disabled || busy || readonly || !chosen || !projectValid || !queryValid;
   const changed = !!serverCard && (projectId !== serverCard.projectId || input.query !== serverCard.query || days !== serverCard.days);
-  return <section className="wb-agent-research-confirmation" aria-label="深度研究确认"><h3>深度研究</h3>
+  return <section className="wb-agent-research-confirmation" aria-label="深度研究确认" data-call-id={serverCard?.callId}><h3>深度研究</h3>
     {needsExplicitProject && <p>请选择报告归属的目标项目。</p>}
     <label>目标项目<select aria-label="目标项目" value={projectId} disabled={busy || readonly} onChange={event => { setProjectId(event.target.value); setChosen(true); }}>
       <option value="">请选择目标项目</option>{projects.map(project => <option value={project.id} key={project.id}>{project.name}</option>)}
@@ -81,7 +81,7 @@ export function ResearchProgressCard({ card, onOpenReport, onRefresh }: { card: 
   const title = researchTitle(card.title, card.query);
   const [draft, setDraft] = useState<{ query: string; days: ResearchDays; action: string } | null>(null);
   const canOpen = !archived && !deleted && (card.reportReady === true || (card.reportReady !== false && (phase === "ready" || card.jobStatus === "complete")));
-  return <section className="wb-agent-research-progress" aria-label="研究进度" data-quality={complete ? quality.qualityStatus : undefined}><h3 style={{ overflowWrap: "anywhere" }}>{title}</h3>
+  return <section className="wb-agent-research-progress" aria-label="研究进度" data-call-id={card.callId} data-quality={complete ? quality.qualityStatus : undefined}><h3 style={{ overflowWrap: "anywhere" }}>{title}</h3>
     <AgentSkillBadge skill={card.toolName} />
     {title !== card.query && <details><summary>完整原提问</summary><p style={{ overflowWrap: "anywhere" }}>{card.query}</p></details>}
     <p role="status">{archived ? "已归档" : deleted ? "已删除" : complete ? copy.status : Object.hasOwn(progressLabels, phase) ? progressLabels[phase] : "等待服务端更新进度"}</p>
@@ -115,7 +115,7 @@ export function ResearchProgressCard({ card, onOpenReport, onRefresh }: { card: 
 export function AgentFailureCard({ failure, onResend, onRefresh, onDismiss, onRetrySupersede, onRetryUncertainTurn, disabled }: { failure: AgentFailureRecord; onResend?: () => void; onRefresh?: () => void; onDismiss?: () => void; onRetrySupersede?: () => void; onRetryUncertainTurn?: () => void; disabled?: boolean }) {
   const titles = { not_sent: "未提交，可重试", status_unknown: "已提交，正在确认", execution_failed: "失败", quota_exceeded: "达到使用上限" };
   const message = failure.category === "status_unknown" ? "已提交，正在确认状态。请先刷新查看结果，避免重复提交。" : failure.category === "quota_exceeded" ? "当前请求次数较多，请稍后再试。" : /[\u3400-\u9fff]/.test(failure.message) ? failure.message : "请求未能完成，请稍后重试。";
-  return <section role="alert" className="wb-agent-failure-card" data-category={failure.category}><h3>{titles[failure.category]}</h3><p>{message}</p>
+  return <section role="alert" className="wb-agent-failure-card" data-category={failure.category} data-failure-key={failure.key}><h3>{titles[failure.category]}</h3><p>{message}</p>
     <AgentSkillBadge skill={failure.requestedSkill} />
     {failure.category === "status_unknown" && <p>请求可能已被执行。请勿盲目重新发送，以免重复执行或重复计费；请先刷新查看状态。</p>}
     {failure.category === "not_sent" && <p>请求尚未进入执行，可明确重新发送。</p>}

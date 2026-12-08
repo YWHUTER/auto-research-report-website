@@ -356,6 +356,16 @@ def build_agent_runtime_router(
         body = await strict_body(request, {"title"}, {"title"})
         return service.sessions.rename(owner, session_id, body["title"], epoch, session_hash)
 
+    @router.patch("/sessions/{session_id}/project")
+    async def move_session(session_id: str, request: Request, member=Depends(member_dependency)):
+        owner, _, _ = authenticate(request, member)
+        if request.query_params:
+            raise fail("invalid_request")
+        service.session(owner, session_id)
+        _, epoch, session_hash = authenticate(request, member, write=True)
+        body = await strict_body(request, {"studyId"}, {"studyId"})
+        return service.sessions.move(owner, session_id, body["studyId"], epoch, session_hash)
+
     @router.delete("/sessions/{session_id}")
     async def delete_session(session_id: str, request: Request, member=Depends(member_dependency)):
         owner, _, _ = authenticate(request, member)

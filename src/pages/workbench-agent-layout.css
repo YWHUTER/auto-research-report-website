@@ -105,6 +105,10 @@
 .wb-agent-dialog .wb-agent-primary { color: var(--bg-surface); background: var(--brand-primary); }
 .wb-agent-dialog .wb-agent-danger { color: var(--status-warn-ink); border-color: var(--status-warn-border); }
 .wb-agent-dialog button:disabled { opacity: .5; cursor: not-allowed; }
+.wb-session-project-form { display: grid; gap: 14px; }
+.wb-session-project-form label { display: grid; gap: 7px; }
+.wb-session-project-form select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--bg-surface); color: var(--ink-primary); font: inherit; }
+.wb-session-project-form input { box-sizing: border-box; }
 
 @media (max-width: 1279px) {
   .wb-agent-workspace[data-reader-open="true"] .wb-agent-split { grid-template-columns: minmax(0, 1fr); }

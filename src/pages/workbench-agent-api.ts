@@ -293,12 +293,24 @@ export class WorkbenchAgentApi extends AgentHttpClient {
   renameSession(sessionId: string, title: string, signal?: AbortSignal): Promise<AgentSession> {
     return this.request(`/api/agent/sessions/${agentPathId(sessionId)}`, { method: "PATCH", body: { title }, signal });
   }
+  moveSession(sessionId: string, studyId: string, signal?: AbortSignal): Promise<AgentSession> {
+    return this.request(`/api/agent/sessions/${agentPathId(sessionId)}/project`, {
+      method: "PATCH", body: { studyId: agentPathId(studyId) }, signal, parse: value => {
+        if (!agentObject(value) || value.sessionId !== sessionId || value.studyId !== studyId) throw new Error("Invalid moved session");
+        return value as unknown as AgentSession;
+      },
+    });
+  }
   async deleteSession(sessionId: string, signal?: AbortSignal): Promise<void> {
     await this.request(`/api/agent/sessions/${agentPathId(sessionId)}`, { method: "DELETE", signal });
   }
   createTurn(sessionId: string, input: CreateAgentTurnInput, options: AgentWriteOptions): Promise<AgentTurn> {
-    // references are part of the frozen Pass 2 input; never flatten them into message text.
-    return this.request(`/api/agent/sessions/${agentPathId(sessionId)}/turns`, { method: "POST", body: input, ...options, parse: value => normalizeAgentTurn(value, sessionId) });
+    // These tools resolve report IDs from the chips. Omitting arguments makes the
+    // server default to { query: message }, which neither report tool accepts.
+    const reportTool = input.tool === "decompose_report" || input.tool === "compare_reports";
+    const body = reportTool && input.arguments === undefined && input.references?.some(ref => ref.kind === "report" || ref.kind === "section")
+      ? { ...input, arguments: {} } : input;
+    return this.request(`/api/agent/sessions/${agentPathId(sessionId)}/turns`, { method: "POST", body, ...options, parse: value => normalizeAgentTurn(value, sessionId) });
   }
   getTurn(turnId: string, signal?: AbortSignal): Promise<AgentTurn> {
     return this.request(`/api/agent/turns/${agentPathId(turnId)}`, { signal, parse: value => normalizeAgentTurn(value, undefined, turnId) });
