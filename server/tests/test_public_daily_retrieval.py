@@ -223,3 +223,56 @@ def test_final_hit_selection_clips_lineage_citations_and_mixed_classification():
     assert selected.source_refs == ("report",)
     assert selected.retained_source_ids == ()
     assert selected.citations == ({"resourceId": "summary"}, {"resourceId": "raw"})
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_published_search_completes_real_turn_and_persists_citations(env, published, mixed):
+    from test_agent_runtime_and_sse import add_report, consume, fingerprint, frames
+
+    async def scenario():
+        query = "Prefill" if mixed else "公开日报 2026-12-05 PR #67510"
+        if mixed:
+            source = add_report(env)
+            env.kb.upsert_kb_node(
+                OWNER,
+                "published-mixed-summary",
+                source,
+                source_version=1,
+                retention_class="user_summary",
+                body="Prefill archived summary",
+            )
+            with env.kb.transaction(OWNER) as db:
+                db.execute(
+                    "UPDATE kb_sources SET state='summary_only',readable_until=? WHERE source_key=?",
+                    (env.clock(), source),
+                )
+        runtime = service(env, public_daily_provider=published)
+        context, row = context_for(env, runtime)
+        env.control.upsert_project_settings(
+            OWNER,
+            env.studies[OWNER],
+            use_public_daily=True,
+            use_reports=mixed,
+            use_notes=False,
+            use_global_memory=False,
+        )
+        runtime.journal.update_metadata(
+            OWNER,
+            row["turn_id"],
+            request={"message": query, "tool": "kb_decision_search", "arguments": {"query": query}},
+        )
+        handle = await runtime.streams.connect(
+            context.state, auth_session_hash=fingerprint(env.tokens[OWNER])
+        )
+        wire = await consume(handle)
+        await context.state.task
+        assert frames(wire)[-1]["payload"]["status"] == "completed", wire
+        assert b"event: citation.attached\n" in wire
+        with env.kb.connection(OWNER) as db:
+            assert db.execute(
+                "SELECT 1 FROM agent_messages WHERE turn_id=? AND role='assistant' AND body!=''",
+                (row["turn_id"],),
+            ).fetchone()
+        await runtime.aclose()
+
+    asyncio.run(scenario())

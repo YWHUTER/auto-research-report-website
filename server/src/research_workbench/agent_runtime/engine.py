@@ -1626,7 +1626,7 @@ class SkillRuntime:
                             )
                         )
                         if url:
-                            citations.append(dict(url=url, title=f"{row['day']} · {row['title']}"))
+                            citations.append(dict(url=url))
                 data = self.bounded_items(
                     "hits", hits, mode="published_catalog", coverage=rows.get("coverage")
                 )
