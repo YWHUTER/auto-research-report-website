@@ -312,6 +312,41 @@ describe("Unicode selection anchors and orphaned highlights", () => {
 });
 
 describe("shared notes CRUD, privacy and role restrictions", () => {
+  it.each(["create", "edit"])("preserves %s drafts across reading tabs and ignores Escape while hidden", async mode => {
+    const notesApi = notesClient([note()]);
+    const view = render(display({ enabled: true, notesApi }));
+    await settle();
+    if (mode === "create") {
+      await click("阅读与笔记"); selectInReader(view.container); await click("记笔记");
+    } else { await click(/笔记/, "tab"); await click("编辑"); }
+    fireEvent.change(screen.getByLabelText("自写笔记正文"), { target: { value: "未保存的草稿" } });
+    fireEvent.change(screen.getByLabelText("标签"), { target: { value: "ui-test,draft-check" } });
+    await click("蓝色");
+    for (const tab of ["正文", "要点"]) {
+      await click(tab, "tab");
+      expect(screen.queryByRole("form", { name: /私有笔记/ })).toBeNull();
+      fireEvent.keyDown(document, { key: "Escape" });
+      await click(/笔记/, "tab");
+      expect((screen.getByLabelText("自写笔记正文") as HTMLTextAreaElement).value).toBe("未保存的草稿");
+      expect((screen.getByLabelText("标签") as HTMLInputElement).value).toBe("ui-test,draft-check");
+      expect(screen.getByRole("button", { name: /蓝色/ }).getAttribute("aria-pressed")).toBe("true");
+      expect(screen.getByLabelText("原文摘录（只读）").textContent).toContain(selection().exact);
+    }
+    expect(notesApi.upsertItem).not.toHaveBeenCalled();
+    notesApi.upsertItem.mockRejectedValueOnce(new Error("offline"));
+    await click("保存笔记"); await click("正文", "tab"); await click(/笔记/, "tab");
+    expect((screen.getByLabelText("自写笔记正文") as HTMLTextAreaElement).value).toBe("未保存的草稿");
+    await click("保存笔记");
+    expect(notesApi.upsertItem.mock.calls[1][0]).toMatchObject({ noteMarkdown: "未保存的草稿", color: "blue", tags: ["ui-test", "draft-check"] });
+    expect(screen.queryByRole("form", { name: /私有笔记/ })).toBeNull();
+  });
+  it("clears an explicitly cancelled draft before starting another note", async () => {
+    render(display({ enabled: true, notesApi: notesClient() })); await settle();
+    await click(/笔记/, "tab"); await click("新建笔记");
+    fireEvent.change(screen.getByLabelText("自写笔记正文"), { target: { value: "放弃的草稿" } });
+    await click("取消"); await click("正文", "tab"); await click(/笔记/, "tab"); await click("新建笔记");
+    expect((screen.getByLabelText("自写笔记正文") as HTMLTextAreaElement).value).toBe("");
+  });
   it("creates a quick private highlight and updates marks, counts and notifications without extra lists", async () => {
     const notesApi = notesClient(), onNotesChanged = vi.fn(); const view = render(display({ enabled: true, notesApi, onNotesChanged }));
     await settle(); await click("阅读与笔记"); selectInReader(view.container); await click("仅高亮");
