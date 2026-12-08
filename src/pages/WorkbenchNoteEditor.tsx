@@ -33,6 +33,7 @@ export default function WorkbenchNoteEditor(props: WorkbenchNoteEditorProps) {
   const { mode, initialHighlightText, initialNoteMarkdown, initialColor, initialTags, targetLabel,
     archived, canWrite, busy = false, error, conflictMessage, onReloadLatest, onSubmit, onCancel } = props;
   const id = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const [noteMarkdown, setNoteMarkdown] = useState(initialNoteMarkdown);
   const [color, setColor] = useState(initialColor);
   const [tagsText, setTagsText] = useState(initialTags.join(", "));
@@ -57,7 +58,8 @@ export default function WorkbenchNoteEditor(props: WorkbenchNoteEditorProps) {
 
   useEffect(() => {
     const cancel = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || latest.current.busy || submittingRef.current) return;
+      if (event.key !== "Escape" || latest.current.busy || submittingRef.current
+        || formRef.current?.closest("[hidden], [inert]")) return;
       event.preventDefault();
       event.stopPropagation();
       latest.current.onCancel();
@@ -99,7 +101,7 @@ export default function WorkbenchNoteEditor(props: WorkbenchNoteEditorProps) {
     }
   }
 
-  return <form className="wb-note-editor" aria-label={mode === "create" ? "新建私有笔记" : "编辑私有笔记"}
+  return <form ref={formRef} className="wb-note-editor" aria-label={mode === "create" ? "新建私有笔记" : "编辑私有笔记"}
     aria-busy={saving} onSubmit={event => { void submit(event); }}>
     <strong>{mode === "create" ? "新建笔记" : "编辑笔记"} · 仅本人可见</strong>
     <p>笔记位置：{targetLabel}</p>
