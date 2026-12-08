@@ -121,6 +121,59 @@ afterEach(() => {
 });
 
 describe("issue 184 note locations", () => {
+  it("retries failed chapter structure from notes without remounting the draft and saves its original chapter", async () => {
+    const pending = deferred<Blob>(), original = note(), notesApi = notesClient([original]);
+    let attempts = 0;
+    reportRead.mockImplementation(async (_s, _j, format) => {
+      if (format !== "json") return blob("HTML");
+      if (++attempts === 1) throw new Error("chapter request failed");
+      return pending.promise;
+    });
+    const view = render(display({ enabled: true, notesApi })); await settle(); await click(/笔记/, "tab");
+    expect(screen.getByText(/报告章节加载失败/)).toBeTruthy();
+    expect((screen.getByRole("button", { name: "跳转原文" }) as HTMLButtonElement).disabled).toBe(true);
+    await click("编辑");
+    const body = screen.getByLabelText("自写笔记正文") as HTMLTextAreaElement, form = body.closest("form");
+    fireEvent.change(body, { target: { value: "重试前的草稿" } });
+    fireEvent.change(screen.getByLabelText("标签"), { target: { value: "before, kept" } });
+    await click("紫色"); await click("保存笔记");
+    expect(notesApi.upsertItem).not.toHaveBeenCalled();
+    await click("重试加载结构化报告");
+    expect(requests("json")).toHaveLength(2);
+    expect(screen.getByText(/正在加载报告章节/)).toBeTruthy();
+    expect(screen.getByLabelText("自写笔记正文")).toBe(body);
+    expect(body.closest("form")).toBe(form); expect(body.disabled).toBe(false);
+    expect(body.value).toBe("重试前的草稿");
+    expect((screen.getByLabelText("标签") as HTMLInputElement).value).toBe("before, kept");
+    expect(screen.getByRole("button", { name: /紫色/ }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByLabelText("原文摘录（只读）").textContent).toContain(original.highlightText);
+    fireEvent.change(body, { target: { value: "重试期间继续编辑的草稿" } });
+    fireEvent.change(screen.getByLabelText("标签"), { target: { value: "during, kept" } }); await click("绿色");
+    await act(async () => pending.resolve(await blob())); await settle();
+    expect(screen.getByLabelText("自写笔记正文")).toBe(body); expect(body.closest("form")).toBe(form);
+    expect(screen.queryByText(/报告章节加载失败|正在加载报告章节/)).toBeNull();
+    expect((screen.getByLabelText("笔记位置") as HTMLSelectElement).value).toBe(original.target.sectionId);
+    await click("保存笔记");
+    expect(notesApi.upsertItem).toHaveBeenCalledTimes(1);
+    expect(notesApi.upsertItem.mock.calls[0][0]).toMatchObject({ noteMarkdown: "重试期间继续编辑的草稿",
+      highlightText: original.highlightText, color: "green", tags: ["during", "kept"], target: original.target });
+    await click("跳转原文");
+    expect(screen.getByRole("article", { name: "结构化报告" })).toBeTruthy();
+    expect(view.container.querySelector(`[data-report-pointer="${pointer}"]`)).toBeTruthy();
+    expect(requests("json")).toHaveLength(2);
+  });
+  it("explains report-only note locations when no structured JSON exists", async () => {
+    const notesApi = notesClient();
+    render(display({ enabled: true, notesApi }, job({ report: { html: "report.html" } }))); await settle(); await click(/笔记/, "tab");
+    expect(screen.getByText(/没有结构化章节.*只能选择整份报告/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "重试加载结构化报告" })).toBeNull();
+    await click("新建笔记");
+    const location = screen.getByLabelText("笔记位置") as HTMLSelectElement;
+    expect(Array.from(location.options, option => option.value)).toEqual(["/"]);
+    fireEvent.change(screen.getByLabelText("自写笔记正文"), { target: { value: "无章节也能记笔记" } }); await click("保存笔记");
+    expect(notesApi.upsertItem.mock.calls[0][0].target).toMatchObject({ sectionId: "/", anchor: "/" });
+    expect(requests("json")).toHaveLength(0);
+  });
   it("revalidates a section removed while editing and retains the authored draft for repair", async () => {
     const notesApi = notesClient();
     const panel = (report: ReturnType<typeof model>) => <WorkbenchNotesPanel notesApi={notesApi} reportId="r1" reportArchived={false} reportDeleted={false} notes={[]} structuredReport={report} />;

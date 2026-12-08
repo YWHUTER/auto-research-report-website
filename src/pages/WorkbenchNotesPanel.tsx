@@ -48,6 +48,8 @@ export interface WorkbenchNotesPanelProps {
   reportArchived: boolean;
   reportDeleted: boolean;
   structuredReport?: StructuredReportDocument | null;
+  structureState?: "loading" | "failed" | "missing";
+  onRetryStructure?: () => void;
   notes?: readonly PrivateNoteItem[];
   onNotesSync?: (notes: PrivateNoteItem[]) => void;
   pendingDraft?: { selection: CapturedReportSelection; color: NoteColor; seq: number } | null;
@@ -323,7 +325,12 @@ function ReportNotesPanel(props: WorkbenchNotesPanelProps) {
       setError("请填写非空的自写笔记正文。"); return;
     }
     if (!archived.current && editor.target.sectionId !== "/") {
-      if (!structuredReport) { setError("请等待报告章节加载完成后保存，或将位置改为整份报告。"); return; }
+      if (!structuredReport) {
+        // The live structure notice explains recovery without leaving a stale
+        // save error after retry. Keep the editor and its chapter target intact.
+        if (!props.structureState) setError("报告章节尚未加载完成，请加载完成后按原章节保存。");
+        return;
+      }
       if (!structuredReport.toc.some(entry => entry.sectionId === editor.target.sectionId) && !structuredReport.blocksByPointer[editor.target.sectionId]) {
         setError("原章节已不存在，请重新选择笔记位置。"); return;
       }
@@ -408,6 +415,12 @@ function ReportNotesPanel(props: WorkbenchNotesPanelProps) {
   const visible = items.filter(note => !filterSectionId || noteMatchesSectionScope(note, filterSectionId));
   return <section className="wb-notes-panel" aria-label="笔记" aria-busy={busy || loading}>
     <h3>笔记</h3>
+    {!effectiveArchived && !structuredReport && <>
+      {props.structureState === "loading" && <Notice>正在加载报告章节，加载完成后可保存章节笔记并跳转原文。</Notice>}
+      {props.structureState === "failed" && <Notice error>报告章节加载失败。请重试加载，正在编辑的内容会保留。
+        {props.onRetryStructure && <button type="button" onClick={props.onRetryStructure}>重试加载结构化报告</button>}</Notice>}
+      {props.structureState === "missing" && <Notice>本报告没有结构化章节，笔记位置只能选择整份报告。</Notice>}
+    </>}
     {memberRole === "viewer" && <Notice>只读角色 (Viewer)：可查看或删除本人已有笔记，不可新建或编辑</Notice>}
     {effectiveArchived && <div className="wb-reader-archived" role="status"><strong>原文已归档</strong>
       <p>原文已满 30 天归档，已隐藏原文摘录，保留你的自写笔记。</p></div>}

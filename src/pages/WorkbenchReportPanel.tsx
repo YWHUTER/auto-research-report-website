@@ -478,6 +478,9 @@ function AgentReportReader({ api, available, job, deleted, agent, actions }: {
         : !effectiveDeleted && (notesLoading || (!!notesApi && notesLoadedForReportId !== reportId && !notesError)) ? <Notice>正在加载笔记…</Notice> : <WorkbenchNotesPanel notesApi={notesApi} reportId={reportId}
           reportVersion={structuredReport?.version} reportTitle={job.query} projectId={agent.projectId} memberRole={agent.memberRole}
           reportArchived={effectiveArchived} reportDeleted={effectiveDeleted} structuredReport={structuredReport} notes={visibleNotes} onNotesSync={syncNotes}
+          structureState={effectiveArchived || effectiveDeleted || structuredReport ? undefined
+            : !job.report?.json ? "missing" : structuredError ? "failed" : available ? "loading" : undefined}
+          onRetryStructure={retryStructured}
           pendingDraft={pendingNoteDraft} onClearPendingDraft={() => setPendingNoteDraft(null)} filterSectionId={filterSectionId}
           onClearSectionFilter={() => setFilterSectionId(null)} activeNoteId={activeNoteId} onNotesChanged={agent.onNotesChanged} onAuthLost={fail}
           onJumpToNote={note => { if (note.operation !== "upsert" || !note.target.sectionId) return;
