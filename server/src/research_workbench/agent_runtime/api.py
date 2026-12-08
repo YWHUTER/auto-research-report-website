@@ -204,6 +204,7 @@ def build_agent_runtime_router(
     disconnect_grace_seconds=15.0,
     research_draft_creator=None,
     tree_cache=None,
+    public_daily_provider=None,
     revocation_recorder=None,
 ) -> APIRouter:
     service = AgentRuntimeService(
@@ -222,6 +223,7 @@ def build_agent_runtime_router(
         disconnect_grace_seconds=disconnect_grace_seconds,
         research_draft_creator=research_draft_creator,
         tree_cache=tree_cache,
+        public_daily_provider=public_daily_provider,
         revocation_recorder=revocation_recorder,
     )
     router = APIRouter(prefix="/api/agent", route_class=AgentRoute)

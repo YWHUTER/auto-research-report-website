@@ -357,6 +357,7 @@ def create_app(
                 if v4 and config.agent.enabled:
                     from .agent_notes import build_agent_notes_router
                     from .agent_runtime import build_agent_runtime_router
+                    from .agent_runtime.public_daily import PublishedDailySearch
                     from .agent_runtime.sse import configure_lifecycle_logging
                     from .agent_skills import (
                         AgentOutboxWorker,
@@ -450,6 +451,9 @@ def create_app(
                         memory_config=config.memory_extraction,
                         memory_client=memory_client,
                         tree_cache=tree_cache,
+                        public_daily_provider=PublishedDailySearch(static)
+                        if static is not None
+                        else None,
                         skill_registry=agent_skill_registry,
                         research_draft_creator=skills_bridge.create_draft,
                         heartbeat_seconds=agent_heartbeat_seconds,

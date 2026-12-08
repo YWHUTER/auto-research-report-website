@@ -469,6 +469,25 @@ class OpenAICompatibleAnswerLLMClient:
 
 
 def deterministic_answer(evidence, tool="kb_decision_search"):
+    if evidence.data.get("coverage") is not None:
+        facts = [
+            hit
+            for hit in evidence.data.get("hits", [])
+            if hit.get("sourceType") not in {"session", "history"}
+        ]
+        text = "\n\n".join(
+            f"{hit.get('day', '')} · {hit.get('title', '')}\n来源：{hit.get('url') or hit.get('reportUrl', '')}"
+            if hit.get("sourceType") == "public_daily"
+            else f"资料摘录：{hit['text'][:1500]}"
+            for hit in facts
+        )
+        coverage = evidence.data["coverage"] or {}
+        if not text:
+            text = "未找到与本次问题匹配的公开日报资料。" + coverage.get("message", "")
+            if coverage.get("firstDay"):
+                text += f" 覆盖日期：{coverage['firstDay']} 至 {coverage['lastDay']}。"
+            text += " 可打开 /#/reports 按日期核对；历史提问和旧回答不作为本次日报证据。"
+        return dict(text=text, citations=list(evidence.citations))
     text = "\n\n".join(hit["text"] for hit in evidence.data.get("hits", [])) or (
         "Research query draft is ready for your confirmation."
         if tool in {"research_query", "research_query_draft"}
