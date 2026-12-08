@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Rea
 import { FileText, Maximize2, Minimize2, X } from "lucide-react";
 import { WorkbenchError, errorMessage, validId, type Job, type Session, type Study, type WorkbenchApi } from "./workbench-api";
 import { WorkbenchAgentApi } from "./workbench-agent-api";
+import WorkbenchSessionProjectDialog from "./WorkbenchSessionProjectDialog";
 import { WorkbenchAgentStreamClient, type AgentTurnStreamHandle } from "./workbench-agent-stream";
 import { WorkbenchNotesApi } from "./workbench-notes-api";
 import { WorkbenchMemoryApi } from "./workbench-memory-api";
@@ -85,6 +86,9 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
   const [legacyContext, setLegacyContext] = useState("");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [movingSession, setMovingSession] = useState<AgentSession | null>(null);
+  const [moveNotice, setMoveNotice] = useState("");
+  const newMoveProject = useRef<{ sessionId: string; name: string; key: string; project?: Study } | null>(null);
   const [composerNotice, setComposerNotice] = useState("");
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
   const [defaultReaderOpen, setDefaultReaderOpen] = useState(() => window.innerWidth >= 1440);
@@ -222,7 +226,7 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
     routeConversation.current = undefined;
     readVersions.current = { usage: 0, index: 0, detail: 0, cards: 0, cardList: 0 }; cardReads.current.clear();
     dispatch({ type: "RESET_ALL" });
-    if (alive.current) { setBusy(false); setReconciling(false); setOverviewDismissed(false); setFocusRequest(0); setLegacyContext(""); dispatch({ type: "PATCH", patch: { authClearedNotice: "私人工作区已清空，请重新确认登录状态。" } }); }
+    if (alive.current) { setMovingSession(null); setMoveNotice(""); newMoveProject.current = null; setBusy(false); setReconciling(false); setOverviewDismissed(false); setFocusRequest(0); setLegacyContext(""); dispatch({ type: "PATCH", patch: { authClearedNotice: "私人工作区已清空，请重新确认登录状态。" } }); }
   }, [api, agentApi, streamClient, rawNotesApi, rawMemoryApi, dispatch]);
   authLostRef.current = error => {
     if (!alive.current) return;
@@ -241,6 +245,7 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
 
   const contextChange = useCallback(() => {
     contextEpoch.current++;
+    setMovingSession(null); setMoveNotice(""); newMoveProject.current = null;
     dispatch({ type: "PATCH", patch: { localDraftComposer: undefined, researchComposerSources: {} } });
     detailRefreshing.current = false;
     cardReads.current.clear();
@@ -1109,6 +1114,43 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
   const projectSettings = state.activeProjectId ? state.projectSettingsById[state.activeProjectId] ?? DEFAULT_PROJECT_SETTINGS : DEFAULT_PROJECT_SETTINGS;
   const renameSession = (id: string, title: string) => perform(async signal => { const item = await request(next => agentApi.renameSession(id, title, next), signal); const detail = current.current.sessionDetail;
     dispatch({ type: "PATCH", patch: { sessions: current.current.sessions.map(old => old.sessionId === id ? item : old), ...(detail?.sessionId === id ? { sessionDetail: { ...detail, ...item } } : {}) } }); void loadIndex(); });
+  async function moveSession(projectId: string | null, newProjectName?: string) {
+    const target = movingSession;
+    if (!target || !canWrite() || writeLock.current || turnUncertain()) throw new Error("请等待当前操作完成后再移动对话。");
+    const epoch = generation.current, context = contextEpoch.current;
+    writeLock.current = true; setBusy(true);
+    try {
+      let project = current.current.projects.find(item => item.id === projectId);
+      if (!project) {
+        if (!newProjectName) throw new Error("请选择一个可用项目。");
+        if (newMoveProject.current?.sessionId !== target.sessionId || newMoveProject.current.name !== newProjectName)
+          newMoveProject.current = { sessionId: target.sessionId, name: newProjectName, key: crypto.randomUUID() };
+        const attempt = newMoveProject.current;
+        project = attempt.project ?? await request(() => api.createStudy(newProjectName, "", attempt.key));
+        attempt.project = project;
+        dispatch({ type: "PATCH", patch: { projects: [...current.current.projects.filter(item => item.id !== project!.id), project] } });
+      }
+      const item = await request(signal => agentApi.moveSession(target.sessionId, project.id, signal));
+      readVersions.current.index++;
+      const detail = current.current.sessionDetail;
+      dispatch({ type: "PATCH", patch: { sessions: current.current.sessions.map(old => old.sessionId === item.sessionId ? item : old),
+        collapsedProjectIds: new Set([...current.current.collapsedProjectIds].filter(id => id !== project.id)) } });
+      if (current.current.activeSessionId === item.sessionId) {
+        contextChange();
+        dispatch({ type: "PATCH", patch: { activeProjectId: project.id,
+          sessionDetail: detail?.sessionId === item.sessionId ? { ...detail, ...item } : null,
+          reader: { ...createInitialAgentWorkspaceState().reader } } });
+        navigateContext(project.id, item.sessionId);
+      }
+      setMoveNotice(`已移入项目「${project.name}」`); setSourcesOpen(false);
+      void loadIndex();
+    } catch (error) {
+      if (error instanceof AgentApiError && error.status === 409) throw new Error("对话正在处理回答或已归档，请完成当前回答后重试。");
+      throw new Error(localizedRequestMessage(error, "移动失败，请重试；也可刷新侧栏确认当前归属。"));
+    } finally {
+      if (!cleared.current && epoch === generation.current && context === contextEpoch.current) { writeLock.current = false; if (alive.current) setBusy(false); }
+    }
+  }
   const returnToReportList = () => { setDefaultReaderOpen(true); dispatch({ type: "READER", patch: { jobId: undefined, job: undefined, error: undefined, open: true, fullscreen: false } }); props.onNavigate(pathForReader({}, true)); };
   const sessionReady = !state.activeSessionId || (state.sessionDetail?.sessionId === state.activeSessionId && state.sessionDetail.studyId === state.activeProjectId);
   return <section className={`wb-agent-workspace${state.drawerOpen ? " wb-agent-drawer-open" : ""}`} aria-label="个人 Agent 研究工作区"
@@ -1126,6 +1168,7 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
         onRenameProject={(id, name) => perform(async signal => { const project = await request(() => api.renameStudy(id, name), signal); dispatch({ type: "PATCH", patch: { projects: current.current.projects.map(item => item.id === id ? project : item) } }); void loadIndex(); }, error => dispatch({ type: "PATCH", patch: { projectsError: errorMessage(error) } }))}
         onDeleteProject={id => perform(async signal => { await request(() => api.deleteStudy(id), signal); if (current.current.activeProjectId === id) selectProject(null); dispatch({ type: "PATCH", patch: { projects: current.current.projects.filter(item => item.id !== id), sessions: current.current.sessions.filter(item => item.studyId !== id) } }); void loadIndex(); }, error => dispatch({ type: "PATCH", patch: { projectsError: errorMessage(error) } }))}
         onRenameSession={renameSession}
+        onMoveSession={item => { setSourcesOpen(false); setMovingSession(item); }}
         onDeleteSession={id => perform(async signal => { await request(next => agentApi.deleteSession(id, next), signal); if (current.current.activeSessionId === id) selectProject(current.current.activeProjectId); dispatch({ type: "PATCH", patch: { sessions: current.current.sessions.filter(item => item.sessionId !== id) } }); void loadIndex(); })}
         onProjectSettings={id => { if (id !== state.activeProjectId) selectProject(id); setSourcesOpen(true); }}
         onMemory={openMemoryDrawer} onCloseDrawer={() => dispatch({ type: "PATCH", patch: { drawerOpen: false } })} />
@@ -1133,6 +1176,7 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
     <WorkbenchWorkspaceResize width={sidebarWidth.width} onChange={sidebarWidth.change} label="调整左侧栏宽度" min={184} max={360} edge="left" unit="px" ariaControls="wb-agent-sidebar" />
     <div className="wb-agent-split" ref={splitRef} inert={state.drawerOpen || state.memoryDrawerOpen}>
       <main className="wb-agent-main" inert={readerDrawer}>{mobileTabs}
+        {moveNotice && <p className="wb-agent-meta" role="status">{moveNotice}</p>}
         {Object.entries(confirmedSupersedes).filter(([, sessionId]) => sessionId === state.activeSessionId).map(([callId]) =>
           <p role="alert" key={callId}>原研究草案已确认执行，已保留原任务进度卡；请勿重复确认新草案以免二次扣费。草案：{callId}</p>)}
         {params.invalid && <p role="alert">链接包含无效参数，已忽略不安全的坐标。</p>}
@@ -1176,6 +1220,12 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
     <div className="wb-agent-memory-drawer" ref={memoryDrawerRef} hidden={!state.memoryDrawerOpen} tabIndex={-1}>
       {state.memoryDrawerOpen && (props.renderMemoryPanel ? props.renderMemoryPanel(memoryPanelProps) : <WorkbenchMemoryPanel {...memoryPanelProps} />)}
     </div>
-    {sourcesOpen && <WorkbenchAgentDialog title="可用资料" onClose={() => setSourcesOpen(false)}><p className="wb-agent-meta">{state.activeProjectId ? `对 ${state.projects.find(project => project.id === state.activeProjectId)?.name || "当前"} 项目中的所有对话生效` : "未归入项目的对话使用默认资料范围；想调整请把对话移入项目。"}</p><WorkbenchAgentProjectSettings settings={projectSettings} memberRole={session.member.role} loading={state.settingsLoading} saving={state.settingsSaving} error={state.settingsError} disabled={!state.activeProjectId || !props.available} onChange={patch => void updateSettings(patch)} /></WorkbenchAgentDialog>}
+    {movingSession && <WorkbenchSessionProjectDialog title={movingSession.title} projects={state.projects} currentProjectId={movingSession.studyId}
+      onMove={moveSession} onClose={() => setMovingSession(null)} />}
+    {sourcesOpen && <WorkbenchAgentDialog title="可用资料" onClose={() => setSourcesOpen(false)}><p className="wb-agent-meta">{state.activeProjectId ? `对 ${state.projects.find(project => project.id === state.activeProjectId)?.name || "当前"} 项目中的所有对话生效` : "未归入项目的对话使用默认资料范围；移入项目后可调整。"}</p>
+      {!state.activeProjectId && (state.sessionDetail ? <button type="button" disabled={busy || uncertain || !props.available || session.member.role === "viewer"}
+        onClick={() => { setSourcesOpen(false); setMovingSession(state.sessionDetail); }}>移入项目</button>
+        : <p>请先建立对话，或关闭此窗口并在新建对话菜单中选择项目。</p>)}
+      <WorkbenchAgentProjectSettings settings={projectSettings} memberRole={session.member.role} loading={state.settingsLoading} saving={state.settingsSaving} error={state.settingsError} disabled={!state.activeProjectId || !props.available} onChange={patch => void updateSettings(patch)} /></WorkbenchAgentDialog>}
   </section>;
 }

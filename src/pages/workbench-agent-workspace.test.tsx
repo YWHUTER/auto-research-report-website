@@ -157,6 +157,11 @@ beforeEach(async () => {
       const result = { sessionId: match[1], memoryMode: body.memoryMode, consentVersion: body.consentVersion ?? null };
       details[match[1]] = { ...details[match[1]], ...result }; return json(result);
     }
+    match = /^\/api\/agent\/sessions\/([^/]+)\/project$/.exec(url.pathname);
+    if (match) {
+      const id = match[1]; sessions = sessions.map(item => item.sessionId === id ? { ...item, studyId: body.studyId } : item);
+      details[id] = { ...details[id], studyId: body.studyId }; return json(sessions.find(item => item.sessionId === id));
+    }
     if (url.pathname === "/api/notes/v1/items/n1" && method === "DELETE") return json({ requestId: "delete-n1", externalNoteId: "n1", sourceApp: "workbench", version: 2, status: "deleted", noteId: "n1", indexState: "deleted" });
     match = /^\/api\/agent\/sessions\/([^/]+)$/.exec(url.pathname);
     if (match) {
@@ -263,6 +268,36 @@ function SessionControls() {
 function showResearch(path = "/research") { return render(<MemoryRouter initialEntries={[path]}><WorkbenchSessionProvider><SessionControls /><ResearchWorkbench /></WorkbenchSessionProvider></MemoryRouter>); }
 
 
+
+describe("issue 185 existing session project management", () => {
+  it.each(["sources", "menu"])("moves the same standalone conversation via %s and preserves messages and draft", async entry => {
+    details.solo.messages = [{ messageId: "keep-message", turnId: "t0", sessionId: "solo", role: "assistant", body: "保留已有消息与引用", sourceRefs: [], createdAt: stamp }];
+    show("/research?session=solo"); await ready();
+    fireEvent.change(composer(), { target: { value: "移动前的未发送内容" } });
+    if (entry === "sources") { openSources(); fireEvent.click(screen.getByRole("button", { name: "移入项目" })); }
+    else { fireEvent.click(screen.getByRole("button", { name: "对话操作：独立对话" })); fireEvent.click(screen.getByRole("menuitem", { name: "移入项目：独立对话" })); }
+    fireEvent.change(screen.getByRole("combobox", { name: "目标项目" }), { target: { value: "p2" } });
+    fireEvent.click(screen.getByRole("button", { name: "确认移入" }));
+    await waitFor(() => expect(screen.getByTestId("location").textContent).toContain("project=p2&session=solo"));
+    expect(screen.getByText("保留已有消息与引用")).toBeTruthy(); expect(composer().value).toBe("移动前的未发送内容");
+    expect(screen.getByText(/已移入项目/)).toBeTruthy();
+    expect(calls("/api/agent/sessions/solo/project", "PATCH")).toHaveLength(1);
+    expect(JSON.parse(String(calls("/api/agent/sessions/solo/project", "PATCH")[0][1]?.body))).toEqual({ studyId: "p2" });
+    openSources(); await flush(); expect(allSourceSwitches().every(control => !(control as HTMLInputElement).disabled)).toBe(true);
+  });
+  it("reuses the newly created project when the first migration fails", async () => {
+    const move = vi.spyOn(WorkbenchAgentApi.prototype, "moveSession").mockRejectedValueOnce(new AgentApiError("当前回答尚未完成", "state_conflict", 409));
+    show("/research?session=solo"); await ready(); openSources(); fireEvent.click(screen.getByRole("button", { name: "移入项目" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "目标项目" }), { target: { value: "new" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "新项目名称" }), { target: { value: "新建目标项目" } });
+    fireEvent.click(screen.getByRole("button", { name: "确认移入" })); await screen.findByText(/对话正在处理回答或已归档/);
+    expect(screen.getByTestId("location").textContent).toBe("/research?session=solo");
+    expect(WorkbenchApi.prototype.createStudy).toHaveBeenCalledTimes(1);
+    move.mockRestore(); fireEvent.click(screen.getByRole("button", { name: "确认移入" }));
+    await waitFor(() => expect(screen.getByTestId("location").textContent).toContain("project=p3&session=solo"));
+    expect(WorkbenchApi.prototype.createStudy).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("performance diagnostic: history isolation", () => {
   it.each([50, 200])("typing with %i historical messages does not render unchanged message bodies", async (count) => {
