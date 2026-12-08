@@ -1153,7 +1153,7 @@ describe("memory proposal lifecycle through the frozen panel contract", () => {
     expect(drawer.textContent).not.toMatch(/(?:DELETED|RETRACTED)_(?:MEMORY_BODY|SOURCE_REF)/);
     expect(within(drawer).queryByRole("article", { name: "个人私有记忆" })).toBeNull();
     expect(within(drawer).queryByRole("button", { name: /^(编辑正文|修改正文后确认)$/ })).toBeNull();
-    expect(within(drawer).getByText("这里会保存你的稳定偏好和有依据的研究结论，你可以随时编辑或删除。")).toBeTruthy();
+    expect(within(drawer).getByText("还没有已保存的记忆")).toBeTruthy();
   });
 
 });
@@ -1215,7 +1215,7 @@ describe("dual resizers, mounted responsive panes and storage privacy", () => {
   it("traps and restores focus in the memory drawer without discarding the composer", async () => {
     show(); await ready(); const input = composer(); input.focus(); fireEvent.change(input, { target: { value: "记忆抽屉外的草稿" } });
     fireEvent.click(screen.getByRole("button", { name: "我的记忆" })); const dialog = screen.getByRole("dialog", { name: "我的记忆" }); await flush();
-    const first = within(dialog).getByRole("button", { name: "关闭我的记忆" }), last = within(dialog).getByRole("button", { name: "刷新记忆" });
+    const first = within(dialog).getByRole("button", { name: "关闭我的记忆" }), last = within(dialog).getByRole("button", { name: "回到对话" });
     first.focus(); fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true }); expect(document.activeElement).toBe(last);
     fireEvent.keyDown(dialog, { key: "Tab" }); expect(document.activeElement).toBe(first); fireEvent.keyDown(dialog, { key: "Escape" });
     expect(document.activeElement).toBe(input); expect(input.value).toBe("记忆抽屉外的草稿");

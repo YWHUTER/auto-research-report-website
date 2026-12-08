@@ -403,8 +403,9 @@ function OpenMemoryPanel(props: WorkbenchMemoryPanelProps) {
     <div className="wb-memory-actions"><h2>我的记忆</h2>
       <button type="button" disabled={busy} onClick={() => { if (!busyRef.current) latest.current.onClose(); }} aria-label="关闭我的记忆">关闭</button>
     </div>
-    {error && <Notice error>{error}{!authStopped && <button type="button" disabled={disabled || loading}
-      onClick={() => { void loadMemories(); }}>重试加载记忆</button>}</Notice>}
+    {error && <Notice error>{error}</Notice>}
+    {error && !authStopped && <button type="button" disabled={disabled || loading}
+      onClick={() => { void loadMemories(); }}>重试加载记忆</button>}
     {authStopped ? <Notice>访问已停止，当前记忆列表已清空。</Notice> : <>
       {memberRole === "viewer" && <Notice>当前账号可查看、删除自己的记忆，不能新增或编辑。</Notice>}
       <div className="wb-memory-mode-box" role="group" aria-label="记忆筛选">
