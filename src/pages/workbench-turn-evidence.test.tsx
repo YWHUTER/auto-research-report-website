@@ -18,6 +18,10 @@ it("lazily reads original evidence, identifies its source, and revalidates on re
   toggle(true); await screen.findByText("本轮原始证据片段");
   expect(screen.getByText("公开日报")).toBeTruthy(); expect(screen.getByText("原始资料标题")).toBeTruthy();
   expect(screen.getByRole("link", { name: "打开原始来源" }).getAttribute("href")).toBe(hit.url);
+  const daily = screen.getByRole("link", { name: "打开公开日报" });
+  expect(daily.getAttribute("href")).toBe(hit.reportUrl);
+  expect(daily.getAttribute("target")).toBe("_blank");
+  expect(daily.getAttribute("rel")).toBe("noopener noreferrer");
   toggle(false); toggle(true); await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
   expect(load.mock.calls.every(call => call[0] === "t1")).toBe(true);
 });
