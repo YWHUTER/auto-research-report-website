@@ -271,11 +271,13 @@ describe("Phase 2C real A/B/C compatibility", () => {
     Object.assign(cards[0], { progressPhase: "ready", reportReady: true }); fireEvent.click(within(progress).getByRole("button", { name: "刷新研究状态" })); await settle();
     fireEvent.click(within(progress).getByRole("button", { name: "打开报告" })); await structured(); expect(calls(/\/j2\/report\.json$/)).toHaveLength(1);
   });
-  it("derives a nested section locally without a draft, turn, or billable confirmation", async () => {
+  it("explains unsupported nested section research without creating an unbound confirmation", async () => {
     mountWorkbench("/research?project=p1&session=s1&job=j1"); await readyAgent(); await structured();
     const section = document.querySelector<HTMLElement>(`[data-report-section-anchor="${NESTED_SECTION}"]`)!;
     fireEvent.click(within(section).getByRole("button", { name: "基于此节再做深度研究" })); await settle();
-    expect(screen.getByRole("region", { name: "深度研究确认" }).textContent).toContain("深度研究");
+    expect((within(section).getByRole("button", { name: "基于此节再做深度研究" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(section).getByText(/暂不支持携带报告章节来源/)).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "深度研究确认" })).toBeNull();
     expect(turnPosts()).toHaveLength(0); expect(calls(/\/research-drafts$/, "POST")).toHaveLength(0); expect(calls(/\/confirm$/, "POST")).toHaveLength(0);
   });
   it("retains authored notes after 30-day archival and preserves Viewer-only cleanup actions", async () => {

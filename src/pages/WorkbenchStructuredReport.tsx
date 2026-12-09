@@ -1,3 +1,4 @@
+import WorkbenchSectionResearchUnavailable from "./WorkbenchSectionResearchUnavailable";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import {
   sanitizeHttpUrl,
@@ -235,7 +236,7 @@ function ReportSectionFrame({ target, active, noteCount, children, headingLevel 
     <Heading data-selection-ignore="true">{target.title}</Heading>
     {(onAskSection || onDeriveResearch || onOpenSectionNotes) && <div className="wb-outline-actions" role="group" aria-label={`${target.title} 操作`} data-selection-ignore="true">
       {onAskSection && <button type="button" onClick={() => onAskSection(target)}>就这节提问</button>}
-      {onDeriveResearch && <button type="button" onClick={() => onDeriveResearch(target)}>基于此节再做深度研究</button>}
+      {onDeriveResearch && <WorkbenchSectionResearchUnavailable />}
       {onOpenSectionNotes && <button type="button" onClick={() => onOpenSectionNotes(target.sectionId)}>关联笔记 ({noteCount})</button>}
     </div>}
     {children}

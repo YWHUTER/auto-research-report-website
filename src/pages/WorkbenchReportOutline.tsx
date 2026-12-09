@@ -1,3 +1,4 @@
+import WorkbenchSectionResearchUnavailable from "./WorkbenchSectionResearchUnavailable";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { type DerivedClaimProjection, type ReportSection, type ReportTocEntry, type StructuredReportDocument } from "./workbench-report-model";
 import {
@@ -55,7 +56,7 @@ function OutlineActions({ target, noteCount, canAskAgent, canDeriveResearch, onJ
       else onJumpToSection?.(target.sectionId, target.blockPointer);
     }}>定位原文</button>
     {onAskSection && canAskAgent !== false && <button type="button" onClick={() => onAskSection(target)}>就这节提问</button>}
-    {onDeriveResearch && canDeriveResearch !== false && <button type="button" onClick={() => onDeriveResearch(target)}>基于此节再做深度研究</button>}
+    {onDeriveResearch && canDeriveResearch !== false && <WorkbenchSectionResearchUnavailable />}
     {onOpenSectionNotes && <button type="button" onClick={() => onOpenSectionNotes(target.sectionId)}>关联笔记 ({noteCount ?? 0})</button>}
   </div>;
 }
