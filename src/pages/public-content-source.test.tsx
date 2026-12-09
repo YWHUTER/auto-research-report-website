@@ -22,6 +22,32 @@ const sources: Record<string, PublicSource> = {
 const blocks = { daily: projectDaily(daily), topic: projectTopic(topic) };
 afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); window.getSelection()?.removeAllRanges(); });
 
+it("updates native daily/topic publication identity and removes it for the external adapter", () => {
+  const projection = new Map([["/body", "原文"]]);
+  const externalRoot = document.createElement("main");
+  const external = { container: externalRoot, selection: null, message: "", onDismiss: vi.fn(), onMessage: vi.fn() };
+  const app = (source: PublicSource, adapted = false) => <MemoryRouter><PublicContentSelection source={source} blocks={projection} external={adapted ? external : undefined}>
+    <p data-report-pointer="/body">原文</p>
+  </PublicContentSelection></MemoryRouter>;
+  const nextDaily: PublicSource = { kind: "daily", id: "2026-12-06", version: "e".repeat(64) };
+  const nextTopic: PublicSource = { kind: "topic", id: "other-topic", version: "f".repeat(64) };
+  const view = render(app(sources.daily));
+  for (const source of [sources.daily, nextDaily, sources.topic, nextTopic]) {
+    view.rerender(app(source));
+    const roots = view.container.querySelectorAll("[data-public-reader-version]");
+    expect(roots).toHaveLength(1);
+    expect(roots[0].getAttribute("data-public-reader-kind")).toBe(source.kind);
+    expect(roots[0].getAttribute("data-public-reader-id")).toBe(source.id);
+    expect(roots[0].getAttribute("data-public-reader-version")).toBe(source.version);
+    expect(roots[0].getAttribute("data-feedback-day")).toBe(source.kind === "daily" ? source.id : null);
+  }
+  view.rerender(app(nextTopic, true));
+  expect(view.container.querySelector(".public-content-selection--external")).toBeTruthy();
+  for (const name of ["kind", "id", "version"]) expect(view.container.querySelector("[data-public-reader-" + name + "]")).toBeNull();
+  view.rerender(app(nextDaily));
+  expect(view.container.querySelector("[data-public-reader-version]")?.getAttribute("data-public-reader-version")).toBe(nextDaily.version);
+});
+
 describe("shared public text contract", () => {
   it("matches the independently specified Golden projections", () => {
     expect(Object.fromEntries(blocks.daily)).toEqual(golden.dailyBlocks);

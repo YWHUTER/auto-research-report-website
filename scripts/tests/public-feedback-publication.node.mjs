@@ -19,11 +19,23 @@ const oldVersion = "a".repeat(64), newVersion = "b".repeat(64);
 const pinnedRoute = `${historyPath}?view=report&version=${oldVersion}`;
 const editionRoute = `${pinnedRoute}&edition=2026-11-18`;
 const newPinnedRoute = `${historyPath}?view=report&version=${newVersion}`;
+const groupVersion = "c".repeat(64), groupAlias = "d".repeat(64), currentGroupVersion = "e".repeat(64);
+const groupRoutes = [groupVersion, groupAlias].map(version => "/group-mods?snapshot=" + version);
+function groupFixture() {
+  return { schemaVersion: 1, currentSnapshotId: currentGroupVersion, modSearchIndex: [],
+    snapshots: [groupVersion, currentGroupVersion].map(snapshotId => ({ snapshotId, previousSnapshotId: null,
+      bundlePath: "versions/" + snapshotId + "/bundle.json", bundleSha256: "f".repeat(64),
+      asOf: "2026-12-09", isBaseline: snapshotId === groupVersion,
+      ...(snapshotId === groupVersion ? { aliases: [groupAlias] } : {}),
+      counts: { mods: 0, supportedMods: 0, relations: 0, questions: 0, reviewNeeded: 0 } })) };
+}
 const historyCss = ".history-figure { display:block; width:120px; height:80px; fill:rgb(180, 20, 30); }";
 function historyFixture() {
   const content = { text: "固定版本中的首段。", second: "固定版本中的第二段。", context: "固定图形上下文", shape: "square", graphic: true, reversed: false };
-  return { links: [historyPath, pinnedRoute, editionRoute], current: { ...content, text: "当前页首版。" },
-    versions: { [oldVersion]: content, [newVersion]: { ...content, text: "新固定版本的正文。" } } };
+  return { links: [historyPath, pinnedRoute, editionRoute, ...groupRoutes], appendix: [],
+    groups: { [groupVersion]: { version: groupVersion }, [currentGroupVersion]: { version: currentGroupVersion } },
+    current: { ...content, text: "当前页首版。" },
+    versions: { [oldVersion]: { ...content, version: oldVersion }, [newVersion]: { ...content, version: newVersion, text: "新固定版本的正文。" } } };
 }
 const shell = `
 import React, { useEffect, useState } from "react";
@@ -43,20 +55,37 @@ function HistoricalReader() {
   const [params, setParams] = useSearchParams();
   const content = history.versions[params.get("version")] ?? history.current;
   useEffect(() => { if (content.redirect) setParams({}, { replace: true }); }, [content, setParams]);
+  if (content.error) return <article><h1>固定报告加载失败</h1><p role="alert">正文暂时不可用</p></article>;
   const paragraphs = [content.text, content.second];
   if (content.reversed) paragraphs.reverse();
-  return <article><h1>固定报告{params.has("edition") ? " · 独立旧版" : ""}</h1>
+  return <article data-public-reader-kind={content.missingIdentity ? undefined : "topic"}
+    data-public-reader-id="pinned-acceptance" data-public-reader-version={content.version}>
+    <h1>固定报告{params.has("edition") ? " · 独立旧版" : ""}</h1>
     <h2>{content.context}</h2>{paragraphs.map((text, i) => <p key={i}>{text}</p>)}
     {content.graphic && <svg className="history-figure" role="img" aria-label="固定版本图形" viewBox="0 0 120 80">
       <rect x="0" y="0" width={content.shape === "square" ? 120 : 60} height="80"/>
     </svg>}
+    <details><summary>当前取材附录</summary>{history.appendix.map(text => <p key={text}>{text}</p>)}</details>
   </article>;
+}
+function GroupReader() {
+  const [params] = useSearchParams();
+  const [index, setIndex] = useState();
+  useEffect(() => { fetch("/group-research/index.json").then(r => r.json()).then(setIndex).catch(() => setIndex(null)); }, []);
+  const requested = params.get("snapshot") ?? index?.currentSnapshotId;
+  const row = index?.snapshots.find(row => row.snapshotId === requested || row.aliases?.includes(requested));
+  const loaded = row && history.groups[row.snapshotId];
+  if (!row || row.withdrawn || !loaded || loaded.version !== row.snapshotId || history.groupError)
+    return <article><h1>组内历史快照</h1><p role="alert">快照不可用</p></article>;
+  return <article data-public-reader-kind="group" data-public-reader-id="/group-mods"
+    data-public-reader-version={requested}><h1>组内历史快照</h1><p>经过目录身份核对的独立快照正文。</p></article>;
 }
 function Landing() {
   return <><h1>公开阅读</h1><nav>{history.links.map(path => <a key={path} href={"#" + path}>{path}</a>)}</nav></>;
 }
 createRoot(document.getElementById("root")).render(<HashRouter><main id="main-content"><Routes>
   <Route path="/topics/pinned-acceptance" element={<HistoricalReader/>}/>
+  <Route path="/group-mods" element={<GroupReader/>}/>
   <Route path="/topics/:topicId" element={<Topics/>}/>
   <Route path="/feedback-source/:id" element={<PinnedPublicPage/>}/>
   <Route path="*" element={<Landing/>}/>
@@ -105,7 +134,7 @@ test("previous publication accepts a first run but rejects partial, corrupt and 
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
-test("historical reuse validates complete document identity and its original image bytes", async t => {
+test("historical reuse distinguishes rendering noise, real content updates and incomplete captures", async t => {
   const dir = await mkdtemp(join(tmpdir(), "feedback-history-test-"));
   const folder = join(dir, "public/feedback-pages");
   // Unit data deliberately does not use a browser; the test below captures real PNGs.
@@ -144,14 +173,27 @@ test("historical reuse validates complete document identity and its original ima
       ["inserted block", value => { value.blocks.push({ text: "额外正文", context: "章节" }); }],
       ["fingerprint", value => { value.blocks[1].fingerprint = "f".repeat(64); }],
       ["external image URL", value => { value.blocks[1].imageUrl = "https://example.org/new.png"; }],
-      ["removed media", value => { delete value.blocks[1].media; }],
+      ["image replaced by an explicit external URL", value => { delete value.blocks[1].media; value.blocks[1].imageUrl = "https://example.org/new.png"; }],
+      ["removed graphic", value => { value.blocks.pop(); }],
       ["added media", value => { value.blocks[0].media = capturedMedia; }],
     ]) await t.test(name + " cannot be treated as rendering noise", async () => {
       const value = captured(); mutate(value);
-      await assert.rejects(preservedPublicVersion(value, index, dir), /Historical public content changed/);
+      assert.equal(await preservedPublicVersion(value, index, dir), null, "real changes require a new archive");
     });
-    // A valid blob referenced from the wrong URL cannot silently become an alias.
-    await assert.rejects(preservedPublicVersion(current, { [pinnedRoute]: editionVersion }, dir), /Historical public content changed/);
+    // Different page metadata must not cause an unrelated archive to be reused.
+    assert.equal(await preservedPublicVersion(current, { [pinnedRoute]: editionVersion }, dir), null);
+    await t.test("missing image capture with unchanged graphic content fails closed", async () => {
+      const value = captured(); delete value.blocks[1].media;
+      await assert.rejects(preservedPublicVersion(value, index, dir), /Historical public image capture is incomplete/);
+    });
+    await t.test("an unrelated content update cannot hide a missing unchanged image", async () => {
+      const value = captured();
+      value.blocks[0].text += "合法正文修订";
+      value.blocks[1].context = "合法章节调整";
+      delete value.blocks[1].media;
+      value.blocks.unshift({ text: "新附录说明", context: "动态取材" });
+      await assert.rejects(preservedPublicVersion(value, index, dir), /Historical public image capture is incomplete/);
+    });
 
     for (const [kind, path, original] of [
       ["document", join(folder, "documents", version + ".json"), bytes],
@@ -167,7 +209,7 @@ test("historical reuse validates complete document identity and its original ima
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
-test("real publisher preserves pinned images and links while accepting current pages and new versions", { timeout: 300000 }, async t => {
+test("real publisher preserves pixels-only archives, accepts live content, and rejects incomplete sources", { timeout: 300000 }, async t => {
   const dir = await realpath(await mkdtemp(join(tmpdir(), "feedback-topic-test-")));
   let server, browser;
   async function write(path, value) {
@@ -197,11 +239,16 @@ test("real publisher preserves pinned images and links while accepting current p
     await write("src/main.tsx", shell);
     await write("src/publication-history-fixture.json", JSON.stringify(historyFixture()));
     await write("src/publication-history-fixture.css", historyCss);
+    await write("public/group-research/index.json", JSON.stringify(groupFixture()));
     await write("public/word-reports/catalog.json", JSON.stringify({ schemaVersion: 1, days: {} }));
     await write("public/word-reports/topics.json", JSON.stringify({ schemaVersion: 2, topics: [] }));
     await run("freeze-public-pages.mjs");
     await run("check-public-pages.mjs");
     const firstIndex = JSON.parse(await readFile(join(dir, "public/feedback-pages/index.json"), "utf8"));
+    const oldGroupDocuments = new Map(await Promise.all(groupRoutes.map(async path => {
+      assert.ok(firstIndex[path], "both canonical and alias routes must first be published");
+      return [firstIndex[path], await readFile(join(dir, "public/feedback-pages/documents", firstIndex[path] + ".json"))];
+    })));
     const document = async version => JSON.parse(await readFile(join(dir, "public/feedback-pages/documents", version + ".json"), "utf8"));
     const firstHistory = await document(firstIndex[pinnedRoute]);
     const originalMedia = firstHistory.blocks.find(block => block.media).media;
@@ -241,9 +288,9 @@ test("real publisher preserves pinned images and links while accepting current p
     });
     await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const page = await context.newPage();
-    async function select(text, version) {
-      await page.goto(origin + "/#" + route);
-      const paragraph = page.locator("p.topic-detail-subtitle");
+    async function select(text, version, path = route, selector = "p.topic-detail-subtitle") {
+      await page.goto(origin + "/#" + path);
+      const paragraph = page.locator(selector).filter({ hasText: text }).first();
       await paragraph.waitFor();
       await paragraph.scrollIntoViewIfNeeded();
       await paragraph.evaluate(el => {
@@ -278,8 +325,8 @@ test("real publisher preserves pinned images and links while accepting current p
     await write("src/publication-history-fixture.css", updatedCss);
     const v2 = await publish(edited);
     assert.notEqual(v1, v2);
-    const latestIndexBytes = await readFile(join(dir, "public/feedback-pages/index.json"));
-    const latestReceiptBytes = await readFile(join(dir, "public/feedback-pages/release.json"));
+    let latestIndexBytes = await readFile(join(dir, "public/feedback-pages/index.json"));
+    let latestReceiptBytes = await readFile(join(dir, "public/feedback-pages/release.json"));
     const latestIndex = JSON.parse(latestIndexBytes);
     assert.equal(latestIndex[pinnedRoute], firstIndex[pinnedRoute]);
     assert.equal(latestIndex[editionRoute], firstIndex[editionRoute]);
@@ -297,27 +344,120 @@ test("real publisher preserves pinned images and links while accepting current p
     await page.goto(origin + "/#/feedback-source/topics-pinned-acceptance?version=" + firstIndex[pinnedRoute]);
     await page.getByRole("img", { name: "固定版本图形" }).waitFor();
     assert.ok((await page.getByRole("img", { name: "固定版本图形" }).getAttribute("src")).endsWith(originalMedia + ".png"));
+    const oldPinnedText = updatedHistory.versions[oldVersion].text;
+    const oldPinnedLink = await select(oldPinnedText, firstIndex[pinnedRoute],
+      "/feedback-source/topics-pinned-acceptance?version=" + firstIndex[pinnedRoute], "p[data-report-pointer]");
+    const firstHistoryBytes = await readFile(join(dir, "public/feedback-pages/documents", firstIndex[pinnedRoute] + ".json"));
+    await page.goto("about:blank");
+
+    let currentPinned = firstIndex[pinnedRoute];
+    for (const [name, change] of [
+      ["live appendix", value => { value.appendix = ["原有日报候选", "新纳入的候选仍待一手核验"]; }],
+      ["report content and graphic", value => {
+        Object.assign(value.versions[oldVersion], { text: "修订后的固定报告正文。", context: "修订后的章节", reversed: true, shape: "narrow" });
+      }],
+      ["graphic removal", value => { value.versions[oldVersion].graphic = false; }],
+      ["graphic restoration", value => { value.versions[oldVersion].graphic = true; }],
+    ]) await t.test("publishes " + name + " without overwriting the old archive", async () => {
+      change(updatedHistory);
+      await write("src/publication-history-fixture.json", JSON.stringify(updatedHistory));
+      const result = await run("freeze-public-pages.mjs");
+      await run("check-public-pages.mjs");
+      latestIndexBytes = await readFile(join(dir, "public/feedback-pages/index.json"));
+      latestReceiptBytes = await readFile(join(dir, "public/feedback-pages/release.json"));
+      const published = JSON.parse(latestIndexBytes);
+      assert.notEqual(published[pinnedRoute], currentPinned, "real content changes receive a new document hash");
+      assert.ok(result.stdout.includes("Updated fixed-version page content: " + pinnedRoute + " " + currentPinned + " -> " + published[pinnedRoute]));
+      currentPinned = published[pinnedRoute];
+      const current = await document(currentPinned);
+      assert.ok(current.blocks.some(block => block.text === updatedHistory.versions[oldVersion].text));
+      for (const text of updatedHistory.appendix) assert.ok(current.blocks.some(block => block.text === text));
+      assert.deepEqual(await readFile(join(dir, "public/feedback-pages/documents", firstIndex[pinnedRoute] + ".json")), firstHistoryBytes);
+      assert.deepEqual(await readFile(join(dir, "public/feedback-pages/media", originalMedia + ".png")), originalMediaBytes);
+    });
+    await page.goto(oldPinnedLink);
+    await page.waitForFunction(quote => getSelection().toString() === quote, oldPinnedText);
+    assert.ok((await page.getByRole("img", { name: "固定版本图形" }).getAttribute("src")).endsWith(originalMedia + ".png"));
+    await page.goto(oldLink);
+    await page.waitForFunction(quote => getSelection().toString() === quote, original);
     await browser.close(); browser = undefined;
     await server.close(); server = undefined;
 
     const failures = [
-      ["text", value => { value.versions[oldVersion].text = "错误地修改固定版本正文。"; }],
-      ["block order", value => { value.versions[oldVersion].reversed = true; }],
-      ["context", value => { value.versions[oldVersion].context = "变化后的上下文"; }],
-      ["graphic fingerprint", value => { value.versions[oldVersion].shape = "narrow"; }],
-      ["graphic removed", value => { value.versions[oldVersion].graphic = false; }],
       // Same SVG DOM/fingerprint, but the publisher's pixel bound refuses a new
       // media capture. Presence must not be normalized away as pixel noise.
-      ["media missing", () => {}, updatedCss + ".history-figure { width:4000px; height:4000px; }"],
+      ["media missing", () => {}, updatedCss + ".history-figure { width:4000px; height:4000px; }", /Historical public image capture is incomplete/],
+      ["media missing during a live appendix update", value => { value.appendix.push("额外合法候选不能掩盖旧图漏截图"); }, updatedCss + ".history-figure { width:4000px; height:4000px; }", /Historical public image capture is incomplete/],
       ["route redirect", value => { value.versions[oldVersion].redirect = true; }, updatedCss, /Historical public route redirected/],
+      ["error page with a heading", value => { value.versions[oldVersion].error = true; }],
+      ["missing loaded identity", value => { value.versions[oldVersion].missingIdentity = true; }],
+      ["wrong loaded version", value => { value.versions[oldVersion].version = newVersion; }],
     ];
-    for (const [name, change, css = updatedCss, error = /Historical public content changed/] of failures) await t.test("rejects historical " + name + " before replacing the publication", async () => {
+    for (const [name, change, css = updatedCss, error = /Historical public source is unavailable or has the wrong version/] of failures) await t.test("rejects historical " + name + " before replacing the publication", async () => {
       const changed = structuredClone(updatedHistory); change(changed);
       await write("src/publication-history-fixture.json", JSON.stringify(changed));
       await write("src/publication-history-fixture.css", css);
       await assert.rejects(run("freeze-public-pages.mjs"), error);
       assert.deepEqual(await readFile(join(dir, "public/feedback-pages/index.json")), latestIndexBytes);
       assert.deepEqual(await readFile(join(dir, "public/feedback-pages/release.json")), latestReceiptBytes);
+    });
+    await write("src/publication-history-fixture.json", JSON.stringify(updatedHistory));
+    await write("src/publication-history-fixture.css", updatedCss);
+    const publishedMedia = (await document(currentPinned)).blocks.find(block => block.media).media;
+    for (const [name, path, error] of [
+      ["document", "public/feedback-pages/documents/" + currentPinned + ".json", /Historical public hash mismatch/],
+      ["image", "public/feedback-pages/media/" + publishedMedia + ".png", /Historical public hash mismatch/],
+      ["receipt", "public/feedback-pages/release.json", /does not match its receipt/],
+    ]) await t.test("rejects corrupt historical " + name + " without replacing publication files", async () => {
+      const originalBytes = await readFile(join(dir, path));
+      const corrupt = Buffer.from(name === "receipt" ? JSON.stringify({ inputs: "c".repeat(64), index: "d".repeat(64) }) : "corrupt archive bytes");
+      try {
+        // Avoid failing earlier at immutable(newCapture): independently prove
+        // that reusing a historical image validates its original bytes.
+        if (name === "image") await write("src/publication-history-fixture.css", updatedCss.replace("20, 40, 180", "20, 180, 40"));
+        await write(path, corrupt);
+        await assert.rejects(run("freeze-public-pages.mjs"), error);
+        assert.deepEqual(await readFile(join(dir, "public/feedback-pages/index.json")), latestIndexBytes);
+        assert.deepEqual(await readFile(join(dir, "public/feedback-pages/release.json")), name === "receipt" ? corrupt : latestReceiptBytes);
+      } finally {
+        await write(path, originalBytes);
+        await write("src/publication-history-fixture.css", updatedCss);
+      }
+    });
+    for (const kind of ["unlisted", "load failure"]) await t.test("does not mistake a group " + kind + " for an official withdrawal", async () => {
+      const index = groupFixture(), content = structuredClone(updatedHistory);
+      if (kind === "unlisted") index.snapshots = index.snapshots.filter(row => row.snapshotId !== groupVersion);
+      else content.groupError = true;
+      try {
+        await write("public/group-research/index.json", JSON.stringify(index));
+        await write("src/publication-history-fixture.json", JSON.stringify(content));
+        await assert.rejects(run("freeze-public-pages.mjs"), /Historical public source is unavailable or has the wrong version/);
+        assert.deepEqual(await readFile(join(dir, "public/feedback-pages/index.json")), latestIndexBytes);
+        assert.deepEqual(await readFile(join(dir, "public/feedback-pages/release.json")), latestReceiptBytes);
+      } finally {
+        await write("public/group-research/index.json", JSON.stringify(groupFixture()));
+        await write("src/publication-history-fixture.json", JSON.stringify(updatedHistory));
+      }
+    });
+    await t.test("excludes officially withdrawn canonical and alias routes while retaining their archives", async () => {
+      const index = groupFixture();
+      Object.assign(index.snapshots[0], { withdrawn: true, bundlePath: null, bundleSha256: null });
+      await write("public/group-research/index.json", JSON.stringify(index));
+      // A stale navigation link must not re-admit an officially withdrawn page.
+      await write("src/publication-history-fixture.json", JSON.stringify({ ...updatedHistory, links: [...updatedHistory.links, ...groupRoutes] }));
+      const result = await run("freeze-public-pages.mjs");
+      await run("check-public-pages.mjs");
+      const published = JSON.parse(await readFile(join(dir, "public/feedback-pages/index.json")));
+      for (const path of groupRoutes) {
+        assert.equal(Object.hasOwn(published, path), false);
+        assert.ok(result.stdout.includes("Excluded withdrawn public route: " + path + " " + firstIndex[path]));
+        assert.ok(!result.stdout.includes("Capture " + path + "\n"), "withdrawn routes must not be captured as error pages");
+      }
+      assert.ok(result.stdout.includes("group-research/index.json marks this snapshot withdrawn; previous archive retained"));
+      assert.equal(published[pinnedRoute], currentPinned, "withdrawal does not disturb other historical pages");
+      for (const [version, bytes] of oldGroupDocuments)
+        assert.deepEqual(await readFile(join(dir, "public/feedback-pages/documents", version + ".json")), bytes);
+      assert.deepEqual(await readFile(join(dir, "public/feedback-pages/media", originalMedia + ".png")), originalMediaBytes);
     });
   } finally {
     await browser?.close();

@@ -41,11 +41,7 @@ export async function previousPublicIndex(base = root) {
   return index;
 }
 
-// Preserve the historical archive, not the pixels of today's renderer. Never
-// infer cross-page image equality from a DOM fingerprint (CSS is not in it).
-export async function preservedPublicVersion(document, previousIndex, base = root) {
-  const version = previousIndex[document.route];
-  if (!isPinnedPublicRoute(document.route) || version === undefined) return null;
+export async function verifiedPreviousPublicDocument(version, base = root) {
   const verified = async (folder, hash, extension) => {
     if (typeof hash !== "string" || !digest.test(hash)) throw Error("Invalid historical public digest");
     const path = join(base, "public/feedback-pages", folder, hash + extension);
@@ -55,17 +51,38 @@ export async function preservedPublicVersion(document, previousIndex, base = roo
   };
   const previous = JSON.parse(await verified("documents", version, ".json"));
   if (!Array.isArray(previous.blocks) || !previous.blocks.length)
-    throw Error("Invalid historical public document: " + document.route);
+    throw Error("Invalid historical public document: " + version);
   for (const block of previous.blocks) {
     if (Object.hasOwn(block, "media")) await verified("media", block.media, ".png");
   }
+  return previous;
+}
+
+// Preserve the historical archive, not the pixels of today's renderer. Never
+// infer cross-page image equality from a DOM fingerprint (CSS is not in it).
+export async function preservedPublicVersion(document, previousIndex, base = root) {
+  const version = previousIndex[document.route];
+  if (!isPinnedPublicRoute(document.route) || version === undefined) return null;
+  const previous = await verifiedPreviousPublicDocument(version, base);
+  // A live appendix can change independently of an existing figure. Check each
+  // retained figure before comparing whole documents so that changed text or
+  // block positions cannot hide a failed screenshot of the same graphic.
+  const archivedFigures = new Set(previous.blocks
+    .filter(block => Object.hasOwn(block, "media") && block.fingerprint)
+    .map(block => block.fingerprint));
+  if (document.blocks.some(block => archivedFigures.has(block.fingerprint) &&
+      !Object.hasOwn(block, "media") && !block.imageUrl))
+    throw Error("Historical public image capture is incomplete: " + document.route);
   const identity = value => ({ ...value, blocks: value.blocks.map(block => {
     const copy = { ...block };
     if (Object.hasOwn(copy, "media")) copy.media = "archived-image";
     return copy;
   }) });
-  if (!isDeepStrictEqual(identity(previous), identity(document)))
-    throw Error("Historical public content changed at " + document.route + "; publish a new version instead.");
+  if (!isDeepStrictEqual(identity(previous), identity(document))) {
+    // A pinned report can have a live evidence appendix. Preserve the existing
+    // content-update workflow, while keeping the prior archive available by SHA.
+    return null;
+  }
   return version;
 }
 

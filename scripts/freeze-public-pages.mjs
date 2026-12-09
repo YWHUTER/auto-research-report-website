@@ -7,7 +7,7 @@ import { build, preview } from "vite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import ts from "typescript";
-import { readerInputs, previousPublicIndex, isPinnedPublicRoute, preservedPublicVersion } from "./public-feedback-release.mjs";
+import { readerInputs, previousPublicIndex, isPinnedPublicRoute, preservedPublicVersion, verifiedPreviousPublicDocument } from "./public-feedback-release.mjs";
 
 const dir = fileURLToPath(new URL("../public/feedback-pages/", import.meta.url));
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -46,6 +46,23 @@ try {
   const { publicPageRoute } = await import(
     "data:text/javascript;base64," + Buffer.from(emit(ts.ModuleKind.ESNext)).toString("base64")
   );
+  const groupIndexSource = await readFile(new URL("../src/features/group-mods/group-index.ts", import.meta.url), "utf8");
+  const groupIndexModule = ts.transpileModule(groupIndexSource, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  }).outputText;
+  const { validateIndex, snapshotRecord } = await import(
+    "data:text/javascript;base64," + Buffer.from(groupIndexModule).toString("base64")
+  );
+  const json = async (path) =>
+    JSON.parse(await readFile(new URL("../public/" + path, import.meta.url), "utf8"));
+  const groupIndex = await json("group-research/index.json");
+  validateIndex(groupIndex);
+  const isWithdrawnRoute = (key) => {
+    if (!isPinnedPublicRoute(key)) return false;
+    const route = new URL(key, origin);
+    return route.pathname.startsWith("/group-mods") &&
+      snapshotRecord(groupIndex, route.searchParams.get("snapshot"))?.withdrawn === true;
+  };
   browser = await chromium.launch(
     process.env.FEEDBACK_CHROMIUM
       ? { executablePath: process.env.FEEDBACK_CHROMIUM }
@@ -70,20 +87,36 @@ try {
     queue = [],
     index = {},
     mediaCache = new Map();
+  const excluded = new Set();
+  const excludeWithdrawn = (key) => {
+    if (!isWithdrawnRoute(key)) return false;
+    if (!excluded.has(key)) {
+      excluded.add(key);
+      console.log("Excluded withdrawn public route:", key, previousIndex[key] ?? "(not previously published)",
+        "(group-research/index.json marks this snapshot withdrawn; previous archive retained)");
+    }
+    return true;
+  };
+  for (const key of Object.keys(previousIndex)) {
+    if (isWithdrawnRoute(key)) {
+      await verifiedPreviousPublicDocument(previousIndex[key]);
+      excludeWithdrawn(key);
+    }
+  }
   const add = (hash) => {
     if (typeof hash !== "string") return;
     const key = publicPageRoute(hash);
     if (key && !seen.has(key)) {
       seen.add(key);
+      if (excludeWithdrawn(key)) return;
       queue.push(key);
     }
   };
   ["/", "/reports", "/contributors", "/topics", "/group-mods"].forEach(add);
   // Old fixed-version URLs remain published even when current navigation stops
-  // linking to them. They are recaptured and checked, never silently redirected.
+  // linking to them, except explicitly withdrawn group snapshots. The rest are
+  // recaptured and checked, never silently redirected.
   Object.keys(previousIndex).filter(isPinnedPublicRoute).forEach(add);
-  const json = async (path) =>
-    JSON.parse(await readFile(new URL("../public/" + path, import.meta.url), "utf8"));
   const catalog = await json("word-reports/catalog.json");
   for (const [day, record] of Object.entries(catalog.days)) {
     add("/reports/" + day);
@@ -155,6 +188,8 @@ try {
     const document = { page: pageId, route: key, title: parsed.title, blocks: parsed.blocks };
     index[key] = await preservedPublicVersion(document, previousIndex) ??
       await immutable("documents", ".json", JSON.stringify(document) + "\n");
+    if (isPinnedPublicRoute(key) && previousIndex[key] && index[key] !== previousIndex[key])
+      console.log("Updated fixed-version page content:", key, previousIndex[key], "->", index[key], "(previous archive retained)");
     if (!key.includes("card=")) parsed.links.forEach(add);
     // Pipeline problem-only links can render different evidence after a card closes.
     if (key.startsWith("/topics/pipeline-reordering?") && key.includes("view=analysis")) {
@@ -197,6 +232,22 @@ try {
         if (!key) throw Error("Unexpected public route: " + requested);
         if (previousIndex[requested] && isPinnedPublicRoute(requested) && key !== requested)
           throw Error("Historical public route redirected: " + requested + " -> " + key);
+        if (isPinnedPublicRoute(key)) {
+          const url = new URL(key, origin);
+          const kind = url.pathname.startsWith("/group-mods") ? "group" : url.pathname.startsWith("/reports/") ? "daily" : "topic";
+          const id = kind === "group" ? url.pathname : url.pathname.split("/").at(-1);
+          const version = url.searchParams.get(kind === "group" ? "snapshot" : "version");
+          // Error pages may still have a heading. Require the primary reader's
+          // verified source identity rather than accepting a fallback/loading UI.
+          await page.waitForFunction(({ kind, id, version }) => {
+            const root = document.getElementById("main-content");
+            const reader = Array.from(root?.querySelectorAll("[data-public-reader-kind]") ?? [])
+              .find(node => node.getAttribute("data-public-reader-kind") === kind && node.getAttribute("data-public-reader-id") === id);
+            return reader?.getAttribute("data-public-reader-version") === version;
+          }, { kind, id, version }, { timeout: 12000 }).catch(() => {
+            throw Error("Historical public source is unavailable or has the wrong version: " + key);
+          });
+        }
         if (!index[key]) await freeze(page, key);
         index[requested] = index[key];
         if (key.includes("view=analysis") && !key.includes("card=")) {
@@ -217,9 +268,9 @@ try {
   if (index["/reports/" + Object.keys(catalog.days).sort().at(-1)])
     index["/reports/latest"] = index["/reports/" + Object.keys(catalog.days).sort().at(-1)];
   if (inputs !== await readerInputs()) throw Error("Public inputs changed during capture; rerun the publisher.");
-  for (const [route, version] of Object.entries(previousIndex)) {
-    if (isPinnedPublicRoute(route) && index[route] !== version)
-      throw Error("Historical public mapping changed: " + route);
+  for (const route of Object.keys(previousIndex)) {
+    if (isPinnedPublicRoute(route) && !excluded.has(route) && !index[route])
+      throw Error("Historical public mapping is missing: " + route);
   }
   const indexBytes = JSON.stringify(Object.fromEntries(Object.entries(index).sort()), null, 2) + "\n";
   const receipt = JSON.stringify({ inputs, index: sha(indexBytes) }, null, 2) + "\n";

@@ -37,6 +37,9 @@ export function GroupModContent({bundle,index}:{bundle:Bundle;index:GroupIndex})
  const validViews=["overview","compare","questions","history"];
  const invalidObject=Boolean(segment&&!global&&!mod)||Boolean(mod&&!validViews.includes(view))||Boolean(badRelation)||Boolean(badQuestion);
  const row=index.snapshots.find(s=>s.snapshotId===bundle.payloadSha256);
+ const requestedSnapshot=query.get("snapshot");
+ const verifiedSnapshot=row&&!row.withdrawn&&(!requestedSnapshot||requestedSnapshot===row.snapshotId||row.aliases?.includes(requestedSnapshot))
+  ? requestedSnapshot||row.snapshotId : undefined;
  const priority=(id:string)=>p.relations.some(r=>r.modId===id&&r.reviewStatus==="supported")?0:p.relations.some(r=>r.modId===id&&r.reviewStatus==="candidate")?1:2;
  const selectedStage=query.get("stage")||"";
  const stageExamples=isInferenceStage(selectedStage)?p.mods.filter(m=>modStageView(bundle,m).stages.includes(selectedStage)):[];
@@ -46,7 +49,7 @@ export function GroupModContent({bundle,index}:{bundle:Bundle;index:GroupIndex})
  const linkQuery=new URLSearchParams();if(query.has("snapshot"))linkQuery.set("snapshot",query.get("snapshot")!);
  const directoryHref=groupHref(null,query,{view:null,relation:null,question:null,mod:null,status:null,review:null,kind:Object.hasOwn(kindLabels,query.get("kind")||"")?query.get("kind"):null});
  function globalHref(path:string){return "/group-mods"+path+(linkQuery.size?"?"+linkQuery.toString():"");}
- return <div className="gm-page">
+ return <div className="gm-page" data-public-reader-kind="group" data-public-reader-id={location.pathname} data-public-reader-version={invalidObject ? undefined : verifiedSnapshot}>
   <header className="gm-hero"><div><span className="gm-eyebrow"><Boxes size={16} aria-hidden/>GROUP RESEARCH</span><h1>{mod?mod.displayName:segment==="questions"?"后续研究问题":["changes","sources"].includes(segment)?"来源与纳入口径":"MOD 与社区 PR 对照"}</h1>
    <p>{mod?(mod.facts.problem||mod.facts.summary):"从组内 MOD 出发，比较具体社区 PR 的问题、方法和适用条件，并查看后续研究问题。"}</p>
    <div className="gm-hero-meta"><span>取材截至 {p.asOf}</span><span>资料版本 {bundle.payloadSha256.slice(0,8)}</span><Link to={globalHref("/sources")}>来源与版本</Link></div></div>
