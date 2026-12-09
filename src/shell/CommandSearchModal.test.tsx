@@ -1,5 +1,7 @@
 import flowIndex from "../../public/word-reports/flow-index.json";
 import { uniquePRs } from "../pages/ReportTrends";
+import { execFileSync } from "node:child_process";
+import type { IndexedPR } from "../pages/InferenceMap";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
@@ -182,5 +184,34 @@ describe("published bilingual daily PR search (#240)", () => {
     expect(merged[0]).toMatchObject({ ...first, stage: "classification_conflict" });
     for (const query of ["offload", "paged workspaces", "旧中文标题", "新中文标题"]) expect(search(query, merged).find(item => item.id === `pr-${first.workId}`)?.to).toBe("/reports/2026-11-20?section=A2&version=first");
     expect(JSON.stringify([first, later])).toBe(snapshots);
+  });
+  it("searches actual flow_index output when the latest report omits the optional originalTitle", () => {
+    const python = process.env.RESEARCH_WORKBENCH_PYTHON || process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
+    const index: { entries: IndexedPR[] } = JSON.parse(execFileSync(python, ["scripts/pr_search_fixture.py"], { encoding: "utf8" }));
+    const snapshots = structuredClone(index.entries);
+    const workId = "github:vllm-project/vllm-ascend#20427";
+    const observations = index.entries.filter(item => item.workId === workId);
+    expect(observations).toHaveLength(2);
+    const [first, older] = observations;
+    expect(first.day > older.day).toBe(true);
+    expect(first).not.toHaveProperty("originalTitle");
+    expect(first.searchText?.toLowerCase()).not.toContain("sleep");
+    expect(older.originalTitle?.toLowerCase()).toContain("sleep");
+
+    const merged = uniquePRs(index.entries);
+    expect(merged).toHaveLength(2);
+    for (const query of ["sleep", "SLEEP", "Older display title"]) {
+      expect(search(query, merged).filter(item => item.id === `pr-${workId}`)).toEqual([
+        expect.objectContaining({ title: first.title, to: `/reports/${first.day}?section=${first.number}&version=${first.version}` }),
+      ]);
+      expect(search(query, merged).some(item => item.id === "pr-github:vllm-project/vllm#20427")).toBe(false);
+    }
+    const sameNumber = search("20427", merged).filter(item => item.id.startsWith("pr-github:"));
+    expect(sameNumber.map(item => item.id)).toEqual([`pr-${workId}`, "pr-github:vllm-project/vllm#20427"]);
+    expect(sameNumber.map(item => item.to)).toEqual([
+      `/reports/${first.day}?section=A2&version=${first.version}`,
+      `/reports/${first.day}?section=V1&version=${first.version}`,
+    ]);
+    expect(index.entries).toEqual(snapshots);
   });
 });
