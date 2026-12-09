@@ -1,3 +1,5 @@
+import flowIndex from "../../public/word-reports/flow-index.json";
+import { uniquePRs } from "../pages/ReportTrends";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
@@ -143,5 +145,42 @@ describe("pure command search query filtering", () => {
     expect(computeCommandSearchResults({ ...source, query: "Alice", category: "mod" }).map(row => row.to)).toEqual(["/group-mods/engine-mod"]);
     expect(computeCommandSearchResults({ ...source, query: "decode", category: "topic" }).some(row => row.to === "/?stage=decode")).toBe(true);
     for (const [category, kind] of [["report", "report"], ["pr", "pr"], ["mod", "mod"]] as const) expect(computeCommandSearchResults({ ...source, query: "", category }).every(row => row.kind === kind)).toBe(true);
+  });
+});
+
+
+describe("published bilingual daily PR search (#240)", () => {
+  const prs = uniquePRs(flowIndex.entries);
+  const search = (query: string, entries = prs) => computeCommandSearchResults({ ...inputs, category: "pr", query, deduplicatedPRs: entries });
+  it.each([
+    ["sleep", "vllm-ascend", "20427"], ["SLEEP", "vllm-ascend", "20427"],
+    ["offload", "vllm-ascend", "18604"], ["offload", "vllm-ascend", "21256"],
+    ["workspace", "vllm", "67279"], ["workspaces", "vllm", "67279"],
+    ["in process shutdown", "vllm", "67279"], ["in-process shutdown", "vllm", "67279"],
+    ["exact-expert offload", "vllm-ascend", "18604"], ["休眠", "vllm-ascend", "20427"],
+    ["卸载", "vllm-ascend", "18604"], ["工作区", "vllm", "67279"], ["#20427", "vllm-ascend", "20427"],
+  ])("finds daily %s -> %s #%s with its pinned destination", (query, repo, number) => {
+    const workId = `github:vllm-project/${repo}#${number}`;
+    const row = prs.find(item => item.workId === workId)!;
+    const result = search(query).find(item => item.id === `pr-${workId}`);
+    expect(result?.to).toBe(`/reports/${row.day}?section=${row.number}&version=${row.version}`);
+    expect(result?.title).toBe(row.title);
+  });
+  it("retains date, repository and stage searches and keeps topics distinct from daily reports", () => {
+    const row = prs.find(item => item.workId.endsWith("#67279"))!;
+    for (const query of [row.day, "vllm", "资源回收", "67279"]) expect(search(query, [row]).some(item => item.id === `pr-${row.workId}`)).toBe(true);
+    const results = search("workspace");
+    expect(results.some(item => item.id.startsWith("topic-pr-"))).toBe(true);
+    expect(results.some(item => item.id === `pr-${row.workId}`)).toBe(true);
+    expect(search("unrelated-zebra-submarine-999999")).toEqual([]);
+  });
+  it("merges later English and Chinese aliases without changing the first fixed link or source inputs", () => {
+    const first = { day: "2026-11-20", version: "first", stage: "decode", number: "A2", workId: "github:vllm-project/vllm-ascend#99999", title: "新中文标题" };
+    const later = { ...first, day: "2026-11-18", version: "older", number: "A7", stage: "prefill", title: "旧中文标题", originalTitle: "Expert offload", searchText: "paged-workspaces" };
+    const snapshots = JSON.stringify([first, later]);
+    const merged = uniquePRs([first, later]);
+    expect(merged[0]).toMatchObject({ ...first, stage: "classification_conflict" });
+    for (const query of ["offload", "paged workspaces", "旧中文标题", "新中文标题"]) expect(search(query, merged).find(item => item.id === `pr-${first.workId}`)?.to).toBe("/reports/2026-11-20?section=A2&version=first");
+    expect(JSON.stringify([first, later])).toBe(snapshots);
   });
 });

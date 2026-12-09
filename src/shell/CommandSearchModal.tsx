@@ -10,6 +10,8 @@ import { useJson, type Catalog } from "../pages/report-preview-data";
 import { ACLGRAPH_PROBLEMS, formatRepositoryLabel, getAclGraphAnalysisStats, type AclGraphProblem } from "../pages/aclgraph-analysis";
 import { DISTRIBUTED_PARALLEL_PROBLEMS, DISTRIBUTED_PARALLEL_PATH } from "../pages/distributed-parallel";
 
+const normalizePRSearch = (value: string) => value.toLowerCase().replace(/[-_\u2010-\u2015]+/g, " ").replace(/\s+/g, " ").trim();
+
 const pipelineTopicSearchEntry = {
   id: "pipeline-reordering", title: "流水线优化",
   description: "导引与专题剖析：主机与设备衔接、微批拆分、计算通信跨设备执行、主机与设备协同、设备内算子间流水；执行重叠与流水空泡。",
@@ -234,14 +236,14 @@ export function computeCommandSearchResults({ query, category, topics, days, cat
           to: `${DISTRIBUTED_PARALLEL_PATH}?${params}` });
       }
     }
+    const prNeedle = normalizePRSearch(needle);
     const matchedPRs = needle
       ? deduplicatedPRs.filter((item) => {
           const prNum = item.workId.split("#").at(-1) ?? "";
           const repoName = item.workId.includes("vllm-ascend") ? "vllm-ascend ascend 昇腾" : "vllm upstream";
           const stageName = stageLabels[item.stage] ?? item.stage;
-          return `${item.title} ${prNum} ${item.day} ${repoName} ${stageName} ${item.number}`
-            .toLowerCase()
-            .includes(needle);
+          return !!prNeedle && normalizePRSearch(`${item.title} ${item.originalTitle ?? ""} ${item.searchText ?? ""} ${prNum} ${item.day} ${repoName} ${stageName} ${item.number}`)
+            .includes(prNeedle);
         })
       : deduplicatedPRs.slice(0, 8);
 
