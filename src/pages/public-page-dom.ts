@@ -38,7 +38,13 @@ export function publicPageRoute(hash: string) {
     "question",
   ]) {
     const value = input.get(name);
-    if (value && (name !== "problem" || input.has("card") || path === "/topics/pipeline-reordering")) query.set(name, value);
+    if (value && (name !== "problem" || input.has("card") || ["/topics/pipeline-reordering", "/topics/aclgraph"].includes(path))) query.set(name, value);
+  }
+  if (path === "/topics/aclgraph" && input.get("panel") === "materials") {
+    for (const name of ["panel", "q", "kind"]) {
+      const value = input.get(name);
+      if (value) query.set(name, value);
+    }
   }
   if (
     path === "/topics/speculative-decoding" &&

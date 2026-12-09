@@ -13,10 +13,12 @@ import {
   type AclGraphModalEntry,
 } from "./aclgraph-analysis";
 import "./aclgraph-analysis.css";
+import type { LifecycleBrief } from "./aclgraph-lifecycle-brief";
 
 export type AclGraphModalNavScope = "problem" | "global";
 export type AclGraphCardModalProps = {
   entry: AclGraphModalEntry;
+  brief?: LifecycleBrief;
   problemCardTotal: number;
   globalCardTotal: number;
   globalScopeLabel?: string;
@@ -64,7 +66,7 @@ function FieldGrid({ fields }: { fields: readonly (readonly [string, string])[] 
 }
 
 export default function AclGraphCardModal({
-  entry, problemCardTotal, globalCardTotal, navScope, onNavScopeChange,
+  entry, brief, problemCardTotal, globalCardTotal, navScope, onNavScopeChange,
   previous, next, onSelectEntry, onClose, globalScopeLabel = "全专题",
 }: AclGraphCardModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -185,6 +187,10 @@ export default function AclGraphCardModal({
       </header>
 
       <div className="acl-modal-body" ref={bodyRef}>
+        {brief && <section className="acl-evidence-brief" aria-label="材料证据摘要">
+          <h3>{brief.label}</h3><p>{brief.claim}</p>
+          <FieldGrid fields={[["作者报告的结果", brief.result], ["测量条件", brief.conditions], ["证据边界", brief.boundary]]} />
+        </section>}
         {card.kind === "paper" ? <>
           <section className="acl-v2-section" aria-labelledby="acl-v2-problem">
             {"question" in card.problem ? <>

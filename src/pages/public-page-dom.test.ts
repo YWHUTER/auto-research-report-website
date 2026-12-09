@@ -21,6 +21,12 @@ it("refuses ambiguity and reordered or skipped intermediate blocks", () => {
   expect(matchPageRange([rows[0], rows[2]], 0, 1, rows)).toBe(-1);
 });
 it("keeps public evidence views distinct and excludes private routes", () => {
+  expect(publicPageRoute("#/topics/aclgraph?view=analysis&problem=p6&utm_source=x")).toBe(
+    "/topics/aclgraph?view=analysis&problem=p6",
+  );
+  expect(publicPageRoute("#/topics/aclgraph?view=analysis&panel=materials&q=%2323481&kind=pr")).toBe(
+    "/topics/aclgraph?view=analysis&panel=materials&q=%2323481&kind=pr",
+  );
   expect(publicPageRoute("#/topics/aclgraph?problem=p1&view=analysis&card=A&utm_source=x")).toBe(
     "/topics/aclgraph?view=analysis&card=A&problem=p1",
   );

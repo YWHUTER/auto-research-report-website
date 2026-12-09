@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import TopicDetailLayout from "./TopicDetailLayout";
 import TopicDirectoryCard from "./TopicDirectoryCard";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import AclGraphGuide from "./AclGraphGuide";
 import AclGraphAnalysis from "./AclGraphAnalysis";
+import { renderAclGraphReading } from "./AclGraphReading";
 import { ACLGRAPH_PROBLEMS, findAclGraphCardById, getAclGraphAnalysisStats, type AclGraphProblem } from "./aclgraph-analysis";
 
 const title = "ACL Graph";
@@ -36,6 +37,11 @@ export function resolveAclGraphSearch(query: URLSearchParams, problems: readonly
     cardId = entry?.card.id;
     if (problemId) normalizedParams.set("problem", problemId);
     if (cardId) normalizedParams.set("card", cardId);
+    if (query.get("panel") === "materials") {
+      normalizedParams.set("panel", "materials");
+      if (query.get("q")) normalizedParams.set("q", query.get("q")!);
+      if (["paper", "pr"].includes(query.get("kind") ?? "")) normalizedParams.set("kind", query.get("kind")!);
+    }
   }
   return { section, problemId, cardId, normalizedParams, needsNormalize: normalizedParams.toString() !== query.toString() };
 }
@@ -58,6 +64,7 @@ export function AclGraphTopicCard() {
 
 export default function AclGraphTopic() {
   const [query, setQuery] = useSearchParams();
+  const location = useLocation();
   const resolved = resolveAclGraphSearch(query);
   const section = resolved.section;
   const hasAnalysisTarget = Boolean(resolved.problemId || resolved.cardId);
@@ -65,8 +72,8 @@ export default function AclGraphTopic() {
     if (typeof window !== "undefined" && !hasAnalysisTarget) window.scrollTo(0, 0);
   }, [section, hasAnalysisTarget]);
   useEffect(() => {
-    if (resolved.needsNormalize) setQuery(resolved.normalizedParams, { replace: true });
-  }, [resolved.needsNormalize, resolved.normalizedParams, setQuery]);
+    if (resolved.needsNormalize) setQuery(resolved.normalizedParams, { replace: true, state: location.state });
+  }, [resolved.needsNormalize, resolved.normalizedParams, setQuery, location.state]);
 
   return <TopicDetailLayout title={title} subtitle={subtitle} sections={sections.map(({ id, label, search }) => ({
     label,
@@ -74,6 +81,6 @@ export default function AclGraphTopic() {
     current: section === id ? "page" : undefined,
   }))}>
     {section === "guide" && <AclGraphGuide />}
-    {section === "analysis" && <AclGraphAnalysis topic="aclgraph" heading="先看问题与已有方案，再看哪些判断需要验证" />}
+    {section === "analysis" && <AclGraphAnalysis topic="aclgraph" paginateProblems renderProblemReading={renderAclGraphReading} heading="先看问题与已有方案，再看哪些判断需要验证" />}
   </TopicDetailLayout>;
 }
