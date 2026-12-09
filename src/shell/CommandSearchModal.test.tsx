@@ -1,6 +1,5 @@
 import flowIndex from "../../public/word-reports/flow-index.json";
 import { uniquePRs } from "../pages/ReportTrends";
-import { execFileSync } from "node:child_process";
 import type { IndexedPR } from "../pages/InferenceMap";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -185,7 +184,10 @@ describe("published bilingual daily PR search (#240)", () => {
     for (const query of ["offload", "paged workspaces", "旧中文标题", "新中文标题"]) expect(search(query, merged).find(item => item.id === `pr-${first.workId}`)?.to).toBe("/reports/2026-11-20?section=A2&version=first");
     expect(JSON.stringify([first, later])).toBe(snapshots);
   });
-  it("searches actual flow_index output when the latest report omits the optional originalTitle", () => {
+  it("searches actual flow_index output when the latest report omits the optional originalTitle", async () => {
+    // The browser TS config has no Node globals; keep these test-only imports dynamic.
+    const childProcessModule = "node:child_process", processModule = "node:process";
+    const [{ execFileSync }, { default: process }] = await Promise.all([import(childProcessModule), import(processModule)]);
     const python = process.env.RESEARCH_WORKBENCH_PYTHON || process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
     const index: { entries: IndexedPR[] } = JSON.parse(execFileSync(python, ["scripts/pr_search_fixture.py"], { encoding: "utf8" }));
     const snapshots = structuredClone(index.entries);

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import {
   ASCEND_APPLICABILITY_BADGES,
+  EVIDENCE_LEVEL_LABELS,
   READ_DEPTH_BADGES,
   VLLM_STATUS_BADGES,
   formatPrStateBadge,
@@ -247,6 +248,12 @@ export default function AclGraphCardModal({
                     <code>[{ref.refId}]</code><strong>{ref.section}</strong>
                     {href && <a href={href} target="_blank" rel="noopener noreferrer">核查原文 ↗</a>}
                   </div>
+                  {(problem.assessment || ref.level || ref.sourceRevision || ref.checkedAt || ref.applicability) && <dl className="acl-evidence-version">
+                    {ref.level && <div><dt>主张类别</dt><dd>{EVIDENCE_LEVEL_LABELS[ref.level]}</dd></div>}
+                    <div><dt>证据版本</dt><dd>{ref.sourceRevision ?? "既有来源未固定版本，不能据此判断最新实现"}</dd></div>
+                    <div><dt>核验日期</dt><dd>{ref.checkedAt ?? "既有卡片未登记本轮复核"}</dd></div>
+                    {ref.applicability && <div><dt>适用条件</dt><dd>{ref.applicability}</dd></div>}
+                  </dl>}
                   <blockquote><Prose text={ref.quoteExcerpt} /></blockquote>
                   {ref.metrics.length > 0 && <ul className="acl-evidence-metrics" aria-label="证据指标">
                     {ref.metrics.map((metric, index) => <li key={index}>{metric}</li>)}

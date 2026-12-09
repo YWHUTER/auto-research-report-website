@@ -9,7 +9,7 @@ import { ACLGRAPH_PROBLEMS, findAclGraphCardById, getAclGraphAnalysisStats, type
 const title = "ACL Graph";
 const subtitle = "昇腾推理图执行：捕获、重放与动态状态";
 const path = "/topics/aclgraph";
-const description = "从导引理解捕获、重放与动态状态，再在专题剖析中按核心问题辨析 Research Gap、论文方法与社区 PR。";
+const description = "从导引理解捕获、重放与动态状态，再按问题查看已有方案、证据边界与待验证判断。";
 const sections = [
   { id: "guide", label: "导引", search: "" },
   { id: "analysis", label: "专题剖析", search: "view=analysis" },
@@ -74,6 +74,6 @@ export default function AclGraphTopic() {
     current: section === id ? "page" : undefined,
   }))}>
     {section === "guide" && <AclGraphGuide />}
-    {section === "analysis" && <AclGraphAnalysis topic="aclgraph" />}
+    {section === "analysis" && <AclGraphAnalysis topic="aclgraph" heading="先看问题与已有方案，再看哪些判断需要验证" />}
   </TopicDetailLayout>;
 }

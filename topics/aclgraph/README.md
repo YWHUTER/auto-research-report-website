@@ -1,6 +1,27 @@
-# ACL Graph v5 CSUR 双视角综述导读维护
+# ACL Graph 内容维护
 
-本目录的 `survey.json` 是页面导读的维护源，导入后成为 `public/word-reports/topics.json` 中 ACL Graph 的 `survey` 字段。它组织核心问题、机制、证据判断、局限、研究反馈和候选问题；完整学术稿与工程报告仍由各自的冻结资产提供。上游研究仓库同名的 `topics/aclgraph/survey.json` 是完整工程研究稿，二者职责不同。
+## 当前公开六题与历史归档（2026-12-09）
+
+当前页面只有“导引 / 专题剖析”两栏。六题正文的真正维护源是 `src/pages/aclgraph-data/problems-1-2.json`、`problems-3-4.json`、`problems-5-6.json`；`AclGraphAnalysis`、`AclGraphCardModal` 与 `aclgraph-analysis.ts` 负责展示、搜索、统计和校验。下文的 `survey.json` 是**旧精简综述导读**维护源，不是当前六题的正文源；历史论文、工程报告和日报仍按原版本冻结。
+
+```text
+三份 aclgraph-data JSON → loadProblems / validateAclGraphProblems
+                      → 专题剖析、卡片详情、动态统计与搜索
+                      → graphSections / analysisPointer → 新 analysis-text 内容 hash
+                      → prepare:feedback → 新公开反馈快照及当前指针
+```
+
+保留 `p1–p6`、已有 card ID、原始英文标题和旧查询参数；数量按实际内容派生，不设六题或每题四论文/四 PR 的永久配额。跨题引用同一工作时引用既有身份，不重复建卡。新增的 `definition`、`assessment` 和证据元数据均为共享类型的可选字段，其他专题不必迁移。
+
+每题的七字段是**实施建议口径，不是缺失的指南七问法原文**：场景、触发条件、作用对象、当前行为、影响、约束、已有方案与本题边界。`assessment` 允许“已有方案 / 待验证 / 暂无明确候选”，研究机会可为空。A 为固定来源事实或作者报告，B 为编辑综合推理，C 为待真机验证；来源存在、合并、作者测量和本项目复现分开记录。新增或复核证据登记 `level / sourceRevision / checkedAt / applicability / sourceUrl`，旧卡未登记的版本或日期在详情明确显示未知，不能冒充本轮重审。
+
+正文更改后运行 `npm run freeze:analysis`、`npm run prepare:feedback` 以及测试/构建门禁。必须追加新 hash 并更新生成指针；旧 analysis-text、feedback documents/media、6 份 MOD bundle、68 版日报、8 版学术稿、3 版工程稿的所有旧文件不得覆写或删除。首页继续通过 #204 的统计虚拟模块取得计数，不重新加载完整 ACL 数据。
+
+本轮纠偏及固定来源见 [`aclgraph-issue160-audit-20261209.md`](../../docs/topic-reviews/aclgraph-issue160-audit-20261209.md)。#161 的机制图和逐题阅读留待独立 PR2；11 月 18 日审计保留原文，本轮没有覆盖它。
+
+## 旧精简导读维护与 v5 CSUR 冻结资源
+
+本目录的 `survey.json` 是旧精简导读的维护源，导入后成为 `public/word-reports/topics.json` 中 ACL Graph 的 `survey` 字段。它组织历史核心问题、机制、证据判断、局限、研究反馈和候选问题；完整学术稿与工程报告仍由各自的冻结资产提供。上游研究仓库同名的 `topics/aclgraph/survey.json` 是完整工程研究稿，二者职责不同。
 
 ## 数据到页面
 
@@ -84,9 +105,9 @@ v5 遵循 ACM CSUR 多视角系统综述框架，共六章：第 1 章引言，�
 4. GPU 论文作为设计比较。Ascend 能力、服务收益和跨进程恢复须有对应证据。
 5. 普通修复足够或未观察到可重复服务影响时，关闭或保留为证据缺口；达到重开条件后再升级研究候选。
 6. 论文冻结后同步更新 `paperVersion`、分类标题与每项代表工作的参考文献编号，再运行导入与构建；只改版本号不能保证编号仍指向同一论文。
-7. 检查三栏导航、来源跳转、旧深链、完整正文、Word/PDF 下载和窄屏阅读；核对场景与机制两个视角、8 个章节锚点、24 + 33 项不重复引用、10 组机制、5 幅图、表 1–7、公式及 ref-1 至 ref-74。验证新 manifest 及各下载文件的字节数与哈希。
+7. 更新历史导读/稿件时，检查对应归档的来源跳转、旧深链、完整正文与 Word/PDF 下载；下列数量仅描述该冻结版本，不约束当前六题选文。核对场景与机制两个视角、8 个章节锚点、24 + 33 项不重复引用、10 组机制、5 幅图、表 1–7、公式及 ref-1 至 ref-74。新稿必须新增版本与 manifest，不覆盖旧文件。
 
-页面入口：`#/topics/aclgraph`；综述 `?view=paper`；动态报告 `?view=report`。旧 `?view=evidence` 仍进入动态报告的 PR 与趋势。
+当前入口：`#/topics/aclgraph` 为导引，`?view=analysis` 为专题剖析。旧 `?view=paper` 归一化到导引，`?view=report` / `?view=evidence` 归一化到剖析；`problem`、`card` 和 `utm_*` 参数继续兼容，不恢复旧三栏。
 
 逐节写作先形成对应的证据与论证，再合并完整正文。公开源包包含当前Word、MD、TeX、BibTeX、图片、构建脚本及来源登记；来源登记保存正文引用位置、原始URL、PDF版本和哈希，第三方论文全文不随网站源包公开。
 

@@ -30,6 +30,27 @@
   box-sizing: border-box;
 }
 
+.acl-problem-boundaries {
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.acl-problem-boundaries summary {
+  cursor: pointer;
+  color: var(--brand-primary);
+  font-weight: 650;
+}
+
+.acl-problem-boundaries h3 { font-size: 0.9rem; margin: 1rem 0 0.4rem; }
+.acl-problem-boundaries p { margin: 0.4rem 0; line-height: 1.7; }
+.acl-evidence-version { font-size: 0.8rem; overflow-wrap: anywhere; }
+.acl-evidence-version > div { margin: 0.5rem 0; }
+.acl-evidence-version dt { font-weight: 650; }
+.acl-evidence-version dd { margin: 0.2rem 0 0; color: var(--ink-secondary); }
+
 .acl-analysis :is(button, input),
 .acl-modal-backdrop button {
   font: inherit;
