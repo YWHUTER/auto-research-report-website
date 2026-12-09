@@ -53,7 +53,7 @@ def reconcile(index, catalog, flow, archive, repo=REPO):
                      for b in s["blocks"] if b.get("kind") == "entry" and b.get("number") == row["number"])
         method = next(("".join(p.get("text", "") for p in parts)
                        for parts in block.get("paragraphs", [])[1:]), "")
-        topic["entries"].append({**row, "label": candidate["label"], "method": "manual",
+        topic["entries"].append({**{key: row[key] for key in ROW_KEYS}, "label": candidate["label"], "method": "manual",
             "reason": candidate["reason"] + "（日报候选，待一手核验）",
             "repository": repository.rsplit("/", 1)[-1], "summary": method,
             "url": f"https://github.com/{repository}/pull/{number}",

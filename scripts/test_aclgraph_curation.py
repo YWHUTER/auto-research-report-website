@@ -110,6 +110,13 @@ class AclGraphCurationTest(unittest.TestCase):
         topic["coverage"]["lastDay"] = "2026-11-11"
         repaired = reconcile(stale, self.catalog, self.flow, ARCHIVE, REPO)
         self.assertEqual(repaired, self.index)
+        # Search-only fields on the source flow must not change curated candidates.
+        source_row = next(r for r in self.flow["entries"] if r["workId"] == "github:vllm-project/vllm#70926")
+        self.assertIn("searchText", source_row)
+        repaired_row = next(r for t in repaired["topics"] if t["id"] == "aclgraph"
+                            for r in t["entries"] if r["workId"] == source_row["workId"])
+        self.assertNotIn("searchText", repaired_row)
+        self.assertNotIn("originalTitle", repaired_row)
         for old, new in zip(stale["topics"], repaired["topics"]):
             if old["id"] != "aclgraph":
                 self.assertEqual(old, new)
