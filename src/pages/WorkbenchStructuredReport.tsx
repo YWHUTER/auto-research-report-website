@@ -1,3 +1,4 @@
+import WorkbenchSectionResearchUnavailable from "./WorkbenchSectionResearchUnavailable";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import {
   sanitizeHttpUrl,
@@ -18,6 +19,7 @@ import {
 } from "./WorkbenchReportSelection";
 import "./workbench-reader.css";
 import { reportDisplayReplacements, reportDisplayTitle, reportLabel } from "./workbench-report-presentation";
+import { reportMaterialKey, reportSourceMaterials } from "./workbench-report-sources";
 
 export type ReportSectionActionTarget = {
   sectionId: string;
@@ -60,21 +62,36 @@ export interface WorkbenchStructuredReportProps {
 }
 
 /** Catalog membership is the sole authority for resolving a verbatim source ID. */
-export function ReportSourceChips({ report, sourceIds }: {
+export function ReportSourceChips({ report, sourceIds, materialUrl, contextTitle }: {
   report: StructuredReportDocument;
   sourceIds: readonly string[];
+  materialUrl?: string | null;
+  contextTitle?: string;
 }) {
-  if (!sourceIds.length) return null;
+  const { materials, unresolvedIds } = reportSourceMaterials(report, sourceIds);
+  const fallbackUrl = sanitizeHttpUrl(materialUrl);
+  const fallbackKey = reportMaterialKey(fallbackUrl, "");
+  if (!materials.length && !unresolvedIds.length && !fallbackUrl) return null;
   return <div aria-label="来源" data-selection-ignore="true">
-    {sourceIds.map((id, index) => {
-      const source = Object.hasOwn(report.knownSources, id) ? report.knownSources[id] : undefined;
-      const safeUrl = sanitizeHttpUrl(source?.url);
-      const label = source ? `${id} · ${source.title}` : `${id} · 来源待核对`;
-      const className = `wb-source-chip${source ? "" : " wb-source-chip-unresolved"}`;
-      return safeUrl
-        ? <a key={`${index}:${id}`} className={className} href={safeUrl} target="_blank" rel="noopener noreferrer">{label}</a>
-        : <span key={`${index}:${id}`} className={className}>{label}</span>;
+    {materials.map(({ key, records }) => {
+      const [primary] = records;
+      const safeUrl = sanitizeHttpUrl(records.find(record => record.url)?.url) ?? (key === fallbackKey ? fallbackUrl : null);
+      const label = primary.title === contextTitle ? primary.id : `${primary.id} · ${primary.title}`;
+      return <div className="wb-source-material" key={key}>
+        {safeUrl
+          ? <a className="wb-source-chip" href={safeUrl} target="_blank" rel="noopener noreferrer">{label}</a>
+          : <span className="wb-source-chip">{label}</span>}
+        {records.length > 1 && <details>
+          <summary>来源标识（{records.length}）</summary>
+          <ul>{records.map(record => <li key={record.id}>
+            <span>{record.id}</span>{record.url && <span className="wb-source-record-url">{record.url}</span>}
+          </li>)}</ul>
+        </details>}
+      </div>;
     })}
+    {unresolvedIds.map(id => <span key={id} className="wb-source-chip wb-source-chip-unresolved">{id} · 来源待核对</span>)}
+    {fallbackUrl && !materials.some(material => material.key === fallbackKey) &&
+      <a className="wb-source-chip" href={fallbackUrl} target="_blank" rel="noopener noreferrer">打开材料</a>}
   </div>;
 }
 
@@ -123,9 +140,10 @@ function styledText(text: string, run?: ReportTextRun): ReactNode {
   return safeUrl ? <a href={safeUrl} target="_blank" rel="noopener noreferrer">{content}</a> : content;
 }
 
-function CanonicalReportBlock({ report, block, highlights, activeNoteId, onSelectHighlight }: {
+function CanonicalReportBlock({ report, block, heading, highlights, activeNoteId, onSelectHighlight }: {
   report: StructuredReportDocument;
   block: ReportTextBlock;
+  heading?: string;
   highlights?: readonly StructuredReportHighlightInput[];
   activeNoteId?: string | null;
   onSelectHighlight?: (noteId: string) => void;
@@ -147,8 +165,10 @@ function CanonicalReportBlock({ report, block, highlights, activeNoteId, onSelec
     if (resolution.status === "matched") matches.push({ note, start: resolution.startUtf16, end: resolution.endUtf16 });
   }
 
-  const replacements = reportDisplayReplacements(text);
+  const headingEnd = heading?.length ?? 0;
+  const replacements = reportDisplayReplacements(text, canonical.runs).filter(part => part.start >= headingEnd);
   const boundaries = new Set([0, text.length]);
+  if (headingEnd) boundaries.add(headingEnd);
   for (const replacement of replacements) { boundaries.add(replacement.start); boundaries.add(replacement.end); }
   for (const match of matches) { boundaries.add(match.start); boundaries.add(match.end); }
   const runs: RunRange[] = [];
@@ -168,11 +188,13 @@ function CanonicalReportBlock({ report, block, highlights, activeNoteId, onSelec
   // Localized labels are atomic display spans backed by their original text.
   // Keep legacy note coordinates, including notes that selected part of a key.
   const offsets = [...boundaries].filter(offset => !replacements.some(part => offset > part.start && offset < part.end)).sort((a, b) => a - b);
+  const headingSlices: ReactNode[] = [];
   const slices: ReactNode[] = [];
   let runIndex = 0;
   for (let index = 0; index < offsets.length - 1; index++) {
     const start = offsets[index];
     const end = offsets[index + 1];
+    const output = end <= headingEnd ? headingSlices : slices;
     while (runIndex < runs.length && runs[runIndex].end <= start) runIndex++;
     const run = runs[runIndex]?.start <= start ? runs[runIndex].run : undefined;
     const replacement = replacements.find(part => part.start === start && part.end === end);
@@ -183,11 +205,11 @@ function CanonicalReportBlock({ report, block, highlights, activeNoteId, onSelec
     const isActiveNote = (note: StructuredReportHighlightInput) => activeNoteId != null && (note.id === activeNoteId || note.externalNoteId === activeNoteId);
     const primary = covering.find(({ note }) => isActiveNote(note))?.note ?? covering[0]?.note;
     if (!primary) {
-      slices.push(<span key={start}>{content}</span>);
+      output.push(<span key={start}>{content}</span>);
       continue;
     }
     const isActive = isActiveNote(primary);
-    slices.push(<mark
+    output.push(<mark
       key={start}
       className={`wb-hl wb-hl-${primary.color}${isActive ? " wb-hl-active" : ""}`}
       data-note-id={primary.id}
@@ -211,7 +233,7 @@ function CanonicalReportBlock({ report, block, highlights, activeNoteId, onSelec
     data-report-pointer={canonical.pointer}
     data-report-section={canonical.sectionPointer}
     data-report-section-title={canonical.sectionTitle}
-  >{slices}</div>;
+  >{heading && <h3>{headingSlices}</h3>}{slices}</div>;
 }
 
 type SectionCallbacks = Pick<WorkbenchStructuredReportProps, "onAskSection" | "onDeriveResearch" | "onOpenSectionNotes">;
@@ -235,7 +257,7 @@ function ReportSectionFrame({ target, active, noteCount, children, headingLevel 
     <Heading data-selection-ignore="true">{target.title}</Heading>
     {(onAskSection || onDeriveResearch || onOpenSectionNotes) && <div className="wb-outline-actions" role="group" aria-label={`${target.title} 操作`} data-selection-ignore="true">
       {onAskSection && <button type="button" onClick={() => onAskSection(target)}>就这节提问</button>}
-      {onDeriveResearch && <button type="button" onClick={() => onDeriveResearch(target)}>基于此节再做深度研究</button>}
+      {onDeriveResearch && <WorkbenchSectionResearchUnavailable />}
       {onOpenSectionNotes && <button type="button" onClick={() => onOpenSectionNotes(target.sectionId)}>关联笔记 ({noteCount})</button>}
     </div>}
     {children}
@@ -246,12 +268,22 @@ type FieldRow = readonly [label: string, value: string | number | null | undefin
 type ReaderItem = { block: ReportCollectionItem; fields: readonly FieldRow[]; badge?: string; url?: string | null };
 type ReaderCollection = { pointer: string; fallbackTitle: string; items: ReaderItem[] };
 
+function referenceMaterials(report: StructuredReportDocument, items: readonly ReaderItem[]) {
+  const groups = new Map<string, ReaderItem[]>();
+  for (const item of items) {
+    const record = item.block.id ? report.knownSources[item.block.id] : undefined;
+    const key = reportMaterialKey(item.url, item.block.pointer, record?.githubPullRequestId);
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  return [...groups.values()];
+}
+
 function ItemFields({ fields, url, rawText }: { fields: readonly FieldRow[]; url?: string | null; rawText?: string }) {
-  const present = fields.filter(([, value]) => value !== undefined && value !== null && value !== "");
-  const safeUrl = sanitizeHttpUrl(url);
+  const present = [...fields, ["url", url] as const].filter(([, value]) => value !== undefined && value !== null && value !== "");
   return <div data-selection-ignore="true">
-    {safeUrl && <p><a href={safeUrl} target="_blank" rel="noopener noreferrer">{safeUrl}</a></p>}
-    {present.length > 0 && <details>
+    {(present.length > 0 || rawText) && <details>
       <summary>结构化字段</summary>
       <dl>{present.map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="wb-structured-block">{value}</dd></div>)}</dl>
       {rawText && <pre className="wb-structured-block">{rawText}</pre>}
@@ -348,9 +380,10 @@ export function WorkbenchStructuredReport({
     updateSelection();
   };
 
-  const blockView = (block: ReportTextBlock) => <CanonicalReportBlock
+  const blockView = (block: ReportTextBlock, heading?: string) => <CanonicalReportBlock
     report={report}
     block={block}
+    heading={heading}
     highlights={highlightsByPointer.get(block.pointer)}
     activeNoteId={activeNoteId}
     onSelectHighlight={onSelectHighlight}
@@ -378,14 +411,19 @@ export function WorkbenchStructuredReport({
   };
 
   const sectionBlocks = (section: ReportSection): ReportTextBlock[] => [...section.paragraphs, ...section.subsections.flatMap(sectionBlocks)];
-  const sectionView = (section: ReportSection, headingLevel = 2): ReactNode => sectionFrame(section.pointer, section.title, sectionBlocks(section), <>
-    <ReportSourceChips report={report} sourceIds={section.sourceIds} />
-    {section.paragraphs.map(block => <div key={block.pointer}>
-      {blockView(block)}<ReportSourceChips report={report} sourceIds={block.sourceIds} />
-    </div>)}
-    {section.subsections.map(child => sectionView(child, headingLevel + 1))}
-    {section.pointer === "/methodology" && <details data-selection-ignore="true"><summary>结构化字段</summary><pre className="wb-structured-block">{section.paragraphs.map(block => block.canonicalText).join("\n")}</pre></details>}
-  </>, section.sourceIds, headingLevel);
+  const sectionView = (section: ReportSection, headingLevel = 2): ReactNode => {
+    const fields = section.paragraphs.filter(block => section.pointer === "/methodology" || block.runs.some(run => run.field));
+    return sectionFrame(section.pointer, section.title, sectionBlocks(section), <>
+      <ReportSourceChips report={report} sourceIds={section.sourceIds} />
+      {section.paragraphs.map(block => <div key={block.pointer}>
+        {blockView(block)}<ReportSourceChips report={report} sourceIds={block.sourceIds} />
+      </div>)}
+      {section.subsections.map(child => sectionView(child, headingLevel + 1))}
+      {fields.length > 0 && <details data-selection-ignore="true"><summary>结构化字段</summary>
+        <pre className="wb-structured-block">{fields.map(block => block.canonicalText).join("\n")}</pre>
+      </details>}
+    </>, section.sourceIds, headingLevel);
+  };
 
   const collections: ReaderCollection[] = [
     { pointer: "/taxonomy", fallbackTitle: "Taxonomy", items: report.taxonomy.map((block) => ({ block, fields: [
@@ -419,15 +457,25 @@ export function WorkbenchStructuredReport({
     const rank = (pointer: string) => { const index = collectionOrder.indexOf(pointer); return index < 0 ? collectionOrder.length : index; };
     return rank(a.pointer) - rank(b.pointer);
   });
-  const collectionView = ({ pointer, fallbackTitle, items }: ReaderCollection) => items.length > 0 && sectionFrame(pointer, fallbackTitle, items.map(({ block }) => block), <>
-    {items.map(({ block, fields, badge, url }) => <article className="wb-outline-claim" key={block.pointer}>
-      <h3 data-selection-ignore="true">{block.title}</h3>
-      {badge && <span className="wb-badge-hypothesis" data-selection-ignore="true">{badge}</span>}
-      {block.blocks.map(leaf => <div key={leaf.pointer}>{blockView(leaf)}</div>)}
-      <ReportSourceChips report={report} sourceIds={block.sourceIds} />
-      <ItemFields fields={fields} url={url} rawText={block.canonicalText} />
-    </article>)}
-  </>);
+  const collectionView = ({ pointer, fallbackTitle, items }: ReaderCollection) => {
+    const groups = pointer === "/references" ? referenceMaterials(report, items) : items.map(item => [item]);
+    return items.length > 0 && sectionFrame(pointer, fallbackTitle, items.map(({ block }) => block), <>
+      {groups.map(group => {
+        const [primary] = group;
+        const firstBlock = primary.block.blocks[0];
+        const titleAsHeading = firstBlock?.canonicalText.startsWith(`${primary.block.title}\n`);
+        return <article className="wb-outline-claim" key={primary.block.pointer}>
+          {!titleAsHeading && <h3 data-selection-ignore="true">{primary.block.title}</h3>}
+          {primary.badge && <span className="wb-badge-hypothesis" data-selection-ignore="true">{primary.badge}</span>}
+          {group.flatMap(({ block }) => block.blocks.map(leaf =>
+            <div key={leaf.pointer}>{blockView(leaf, titleAsHeading && leaf === firstBlock ? primary.block.title : undefined)}</div>))}
+          <ReportSourceChips report={report} sourceIds={group.flatMap(({ block }) => block.sourceIds)}
+            materialUrl={group.find(item => item.url)?.url} contextTitle={primary.block.title} />
+          {group.map(({ block, fields, url }) => <ItemFields key={block.pointer} fields={fields} url={url} rawText={block.canonicalText} />)}
+        </article>;
+      })}
+    </>);
+  };
   const sparseMaterials = [
     ...report.singletonSections.filter(section => section.paragraphs.some(block => block.canonicalText.trim())).map(section => reportLabel(section.title)),
     ...collections.filter(group => group.items.length > 0).map(group => reportLabel(group.fallbackTitle)),

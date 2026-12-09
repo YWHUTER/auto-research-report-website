@@ -216,6 +216,8 @@
 .wb-agent-workspace .wb-agent-mention-option + .wb-agent-mention-option { margin-top: 6px; }
 .wb-agent-workspace .wb-agent-mention-option:not([aria-selected="true"]):hover { border-color: transparent; background: var(--bg-subtle, #f4f8f6); }
 .wb-agent-workspace .wb-agent-mention-option small { flex: 1 1 auto; display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-secondary, #54665e); font-size: .75rem; }
+.wb-agent-workspace .wb-agent-mention-option[data-reference-kind="report"]:not([aria-disabled="true"]) small,
+.wb-agent-workspace .wb-agent-reference-number { flex: 0 0 auto; }
 .wb-agent-workspace .wb-agent-stream-warning { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; flex: 0 0 auto; margin: .65rem 1rem 0; padding: .65rem .8rem; border: 1px solid var(--status-warn-border, #e4c7bd); border-radius: .5rem; background: var(--status-warn-bg, #fff5ef); color: var(--status-warn-ink, #843d2d); font-size: .8125rem; }
 .wb-agent-workspace .wb-agent-stream-warning[data-code="resume_unavailable"] { border-left: 3px solid var(--status-warn-ink, #843d2d); }
 

@@ -62,8 +62,9 @@ export default function WorkbenchNoteEditor(props: WorkbenchNoteEditorProps) {
 
   useEffect(() => {
     const cancel = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || latest.current.busy || submittingRef.current
-        || formRef.current?.closest("[hidden], [inert]")) return;
+      if (event.key !== "Escape" || latest.current.busy || submittingRef.current) return;
+      const form = formRef.current;
+      if (!form || form.closest("[hidden], [inert]") || form.checkVisibility?.() === false) return;
       event.preventDefault();
       event.stopPropagation();
       latest.current.onCancel();

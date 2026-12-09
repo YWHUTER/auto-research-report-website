@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { AclGraphBadge, isAclGraphVenueRedundant } from "./AclGraphCardModal";
 import { ASCEND_APPLICABILITY_BADGES, READ_DEPTH_BADGES, VLLM_STATUS_BADGES, formatRepositoryLabel, formatPrStateBadge, getVenueBadge, type AclGraphCard } from "./aclgraph-analysis";
 
-export default function SummaryCard({ card, summary = card.summaryLine, compact = false, onOpen }: { card: AclGraphCard; summary?: string; compact?: boolean; onOpen: () => void }) {
+export default function SummaryCard({ card, summary = card.summaryLine, compact = false, generalTopic = false, onOpen }: { card: AclGraphCard; summary?: string; compact?: boolean; generalTopic?: boolean; onOpen: () => void }) {
   const venueBadge = card.kind === "paper" ? getVenueBadge(card.venueTier, card.venueName) : null;
   return <button type="button" className={`acl-summary-card acl-summary-${card.kind}`} data-card-id={card.id} onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpen(); }} aria-haspopup="dialog">
     <span className="acl-summary-meta">
@@ -13,8 +13,10 @@ export default function SummaryCard({ card, summary = card.summaryLine, compact 
         <AclGraphBadge badge={READ_DEPTH_BADGES[card.readDepth]} />
       </> : <>
         <span className="acl-summary-repository">{formatRepositoryLabel(card.repository)} #{card.number}</span>
-        <AclGraphBadge badge={card.state === "closed" ? formatPrStateBadge(card.state) : VLLM_STATUS_BADGES[card.vllmStatus]} />
-        <AclGraphBadge badge={ASCEND_APPLICABILITY_BADGES[card.ascendApplicability]} />
+        {generalTopic ? <><AclGraphBadge badge={formatPrStateBadge(card.state, card.mergedAt)} /><span className="acl-badge acl-tone-gray">{card.hardwareDependency}</span></> : <>
+          <AclGraphBadge badge={card.state === "closed" ? formatPrStateBadge(card.state) : VLLM_STATUS_BADGES[card.vllmStatus]} />
+          <AclGraphBadge badge={ASCEND_APPLICABILITY_BADGES[card.ascendApplicability]} />
+        </>}
       </>}
     </span>
     <span className="acl-summary-title">{card.kind === "paper" ? card.title : card.displayTitle}</span>

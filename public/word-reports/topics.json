@@ -4,26 +4,399 @@
     {
       "counts": {
         "byLabel": {
-          "capture": 4,
-          "lifecycle": 2,
-          "metadata": 3,
-          "resources": 2
+          "runtime": 6,
+          "metadata": 7,
+          "capture": 9,
+          "lifecycle": 6,
+          "resources": 6
         },
         "byRepository": {
-          "vllm-ascend": 11
+          "vllm-ascend": 19,
+          "vllm": 15
         },
         "manualExcluded": 0,
-        "manualIncluded": 8,
-        "total": 11
+        "manualIncluded": 31,
+        "total": 34
       },
       "coverage": {
-        "days": 21,
         "firstDay": "2026-10-22",
-        "lastDay": "2026-11-11",
-        "prs": 520
+        "lastDay": "2026-12-06",
+        "days": 44,
+        "prs": 1151,
+        "distinctPrs": 1119,
+        "calendarDays": 46,
+        "scope": "catalog_current_daily_reports; days=archived days; prs=flow occurrences, not selected candidates"
       },
       "description": "研究昇腾捕获与回放如何削减主机开销，以及动态元数据、执行顺序、图资源和证据归因的边界。",
       "entries": [
+        {
+          "day": "2026-12-06",
+          "version": "bc02be6b9a2e0e6ebe0dc1ae2f24f02de68e2f12848aca9fcb70a61b013b5b48",
+          "stage": "speculative",
+          "number": "A2",
+          "workId": "github:vllm-project/vllm-ascend#24770",
+          "title": "统一草稿请求计数以修复空闲数据并行位重放崩溃",
+          "label": "runtime",
+          "method": "manual",
+          "reason": "空闲数据并行位的草稿计数与重放（日报候选，待一手核验）",
+          "repository": "vllm-ascend",
+          "summary": "优化方法：全量重放现在发布其准备使用的请求数，草稿注意力元数据构建统一通过共享取值接口读取该计数；没有发布计数时回退到实时批次。草稿与目标相关两条推测路径共用同一辅助模块，使全量重放、即时执行和图捕获路径采用同一请求数。",
+          "url": "https://github.com/vllm-project/vllm-ascend/pull/24770",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-12-06",
+          "version": "bc02be6b9a2e0e6ebe0dc1ae2f24f02de68e2f12848aca9fcb70a61b013b5b48",
+          "stage": "startup",
+          "number": "V5",
+          "workId": "github:vllm-project/vllm#70926",
+          "title": "在捕获阶段写入令牌旋转索引以消除越界读取",
+          "label": "runtime",
+          "method": "manual",
+          "reason": "捕获时的旋转索引初始化与越界（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：在捕获期间执行急切断点时，将令牌旋转索引写为从零开始的连续序号，使索引器在首次读取前拿到有效范围；该写入仅在捕获激活且当前流未处于捕获时执行，重放与常规急切执行路径不变，服务期间不进入该分支。",
+          "url": "https://github.com/vllm-project/vllm/pull/70926",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-12-05",
+          "version": "6a4b20e193a5e05ad245b83d4946b221b242441542ab3fc3ad8674bb82d27012",
+          "stage": "decode",
+          "number": "A2",
+          "workId": "github:vllm-project/vllm-ascend#24588",
+          "title": "调整辅助流等待事件位置以修复图重放设备错误",
+          "label": "runtime",
+          "method": "manual",
+          "reason": "辅助流事件等待位置与重放错误（日报候选，待一手核验）",
+          "repository": "vllm-ascend",
+          "summary": "优化方法：把辅助流等待事件移到流切换之前，修复图重放时的设备错误。原先在切换后的当前流上等待，重放时辅助流分配无法被图池跟踪。现在改为在捕获流上等待同一事件，使重放时能正确跟踪辅助流分配。",
+          "url": "https://github.com/vllm-project/vllm-ascend/pull/24588",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-12-01",
+          "version": "de3a19ea352502dd9cc6181a86652eac5c40cbec385bdedc4bfc1e87a0d8e436",
+          "stage": "speculative",
+          "number": "A10",
+          "workId": "github:vllm-project/vllm-ascend#23110",
+          "title": "跳过全图重放前重复的草稿注意力元数据构建",
+          "label": "metadata",
+          "method": "manual",
+          "reason": "全图重放前草稿元数据重复构建（日报候选，待一手核验）",
+          "repository": "vllm-ascend",
+          "summary": "优化方法：仅当提议走全图重放、使用昇腾 DFlash 图管理器且草稿后端集合非空并全部为 DeepSeek V4.1 缓存后端时，跳过第一次构建，由该图管理器沿用现有缓冲与填充形状为全图重放构建元数据；捕获、即时执行、分段以及混合或其他后端仍走原有路径。",
+          "url": "https://github.com/vllm-project/vllm-ascend/pull/23110",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-12-01",
+          "version": "de3a19ea352502dd9cc6181a86652eac5c40cbec385bdedc4bfc1e87a0d8e436",
+          "stage": "startup",
+          "number": "V4",
+          "workId": "github:vllm-project/vllm#68467",
+          "title": "为仅量化专家层的 gpt-oss 自动启用可拆分 CUDA 图",
+          "label": "capture",
+          "method": "manual",
+          "reason": "专家量化与可拆分 CUDA 图配置（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：将自动启用检查改为仅额外放行 gpt-oss MXFP4，避免其 BF16 投影在编译前向中冻结运行时矩阵块查找；量化配置覆盖线性层时仍不启用，只量化专家层的配置仍可放行，普通 mxfp4 简写和其他量化方式继续排除。",
+          "url": "https://github.com/vllm-project/vllm/pull/68467",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-26",
+          "version": "c26613d67c825470d65ba07a533739ccf5e75ba3d347a43a05eb715d854b5605",
+          "stage": "scheduling",
+          "number": "V8",
+          "workId": "github:vllm-project/vllm#64311",
+          "title": "为DeepSeek-OCR2视觉编码器加入图捕获与重放",
+          "label": "capture",
+          "method": "manual",
+          "reason": "视觉编码器图捕获与重放（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：复用现有编码器图接口，为 DeepSeek-OCR2 视觉编码器加入 CUDA 图捕获与重放，并支持按词元预算和每批视觉项上限配置多路径图。",
+          "url": "https://github.com/vllm-project/vllm/pull/64311",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-25",
+          "version": "3d1b88ee7c7e21bb551bb18d8aeebe70ec2a1e817602c693581145e83c8c2f2b",
+          "stage": "decode",
+          "number": "A13",
+          "workId": "github:vllm-project/vllm-ascend#23192",
+          "title": "按物理行数重建 QSA 元数据以修复全图重放重复输出",
+          "label": "metadata",
+          "method": "manual",
+          "reason": "物理行数与全图元数据重建（日报候选，待一手核验）",
+          "repository": "vllm-ascend",
+          "summary": "优化方法：在全图重放且输入行数多于活跃行数时，改用物理输入行数构建 QSA 元数据，使索引器与分块缓冲区对齐捕获形状；CPU 查询边界仍停在活跃词元数，填充行保持不映射。",
+          "url": "https://github.com/vllm-project/vllm-ascend/pull/23192",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-25",
+          "version": "3d1b88ee7c7e21bb551bb18d8aeebe70ec2a1e817602c693581145e83c8c2f2b",
+          "stage": "scheduling",
+          "number": "V8",
+          "workId": "github:vllm-project/vllm#69795",
+          "title": "对齐 CUDA 图捕获与重放的输入参数",
+          "label": "metadata",
+          "method": "manual",
+          "reason": "捕获与重放的输入参数一致性（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：捕获时按运行时路径选择输入：首流水线级若模型支持多模态或提示嵌入且不要求原始标识，则清空输入标识并只保留嵌入，同时固定模型输入字典的键顺序。要求原始标识的视觉语言模型、非首流水线级及自备嵌入的模型状态仍沿用原有输入约定。",
+          "url": "https://github.com/vllm-project/vllm/pull/69795",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-24",
+          "version": "fc7c87d675badef2d4d3484f86c9b0e2b7d29d8c8f8285f3fe32888351cd1575",
+          "stage": "prefill",
+          "number": "V13",
+          "workId": "github:vllm-project/vllm#68944",
+          "title": "按缩减令牌数重放 Gemma3n 跨解码器分段图",
+          "label": "runtime",
+          "method": "manual",
+          "reason": "按实际令牌数重放跨解码器分段图（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：在调用跨解码器前，把前向上下文中的批描述符临时替换为缩减后的填充令牌数，使分段图按该尺寸派发，调用后恢复原描述符。快速预填充未启用、整图、微批或 LoRA 场景下该替换不改变行为。",
+          "url": "https://github.com/vllm-project/vllm/pull/68944",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-21",
+          "version": "bb57f3ab2ea26792c2b235d7d42e77f4817466f08347747392ccd9e5cbea06dc",
+          "stage": "scheduling",
+          "number": "V5",
+          "workId": "github:vllm-project/vllm#68831",
+          "title": "为 Qwen3-Omni 音频塔接入编码器 CUDA 图",
+          "label": "capture",
+          "method": "manual",
+          "reason": "音频塔编码器 CUDA 图（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：把音频塔的变换器层和输出投影纳入图捕获，卷积前端仍即时执行。仅为经验证的两类注意力后端启用图，超出词元预算或条目上限的批次回退即时执行。",
+          "url": "https://github.com/vllm-project/vllm/pull/68831",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-19",
+          "version": "71d8612205916e560ac76d3573aa68f5e0e0f44f5cbafa25f3a8ba2fa9a1939c",
+          "stage": "startup",
+          "number": "A1",
+          "workId": "github:vllm-project/vllm-ascend#21921",
+          "title": "在分段图模式下启用静态与超级内核编译",
+          "label": "lifecycle",
+          "method": "manual",
+          "reason": "分段图静态编译与启动准备成本（日报候选，待一手核验）",
+          "repository": "vllm-ascend",
+          "summary": "优化方法：取消分段图模式下对静态内核与超级内核开关的强制关闭，让用户配置直接生效；同时把该模式下的符号范围改为图捕获尺寸，使预填形状按捕获尺寸编译，其余路径仍沿用解码批大小。",
+          "url": "https://github.com/vllm-project/vllm-ascend/pull/21921",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-19",
+          "version": "71d8612205916e560ac76d3573aa68f5e0e0f44f5cbafa25f3a8ba2fa9a1939c",
+          "stage": "startup",
+          "number": "V6",
+          "workId": "github:vllm-project/vllm#66578",
+          "title": "在分段图中跳过融合解码并预热瘦矩阵乘法工作区",
+          "label": "lifecycle",
+          "method": "manual",
+          "reason": "分段图融合边界与工作区预热（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：在分段CUDA图内跳过融合解码路径，改走未融合路径；同时在分配KV缓存时提前预热瘦矩阵乘法工作区，使可扩展KV缓存这条自带分配回调、绕过原预热位置的路径也能在捕获前建好工作区。",
+          "url": "https://github.com/vllm-project/vllm/pull/66578",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-18",
+          "version": "d8db06dde8101c5c37ce91b1c26617052fa58a291440fd51816f4cd6130c4822",
+          "stage": "decode",
+          "number": "A7",
+          "workId": "github:vllm-project/vllm-ascend#18604",
+          "title": "为单卡昇腾引入精确专家卸载以容纳超显存 MoE 模型",
+          "label": "resources",
+          "method": "manual",
+          "reason": "专家卸载的稳定槽位与支持域（日报候选，待一手核验）",
+          "repository": "vllm-ascend",
+          "summary": "优化方法：将路由专家权重和量化尺度放在锁页主机内存，按路由精确载入每层固定NPU槽位，不替换或丢弃专家；预填充、混合批次和解码溢出时复用全专家池。默认关闭，需设常驻槽位数；仅V2单工作进程的即时执行或解码ACL图。",
+          "url": "https://github.com/vllm-project/vllm-ascend/pull/18604",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-17",
+          "version": "33661be8bbf3338c688d0227fd2c0322e4294d7de02334bb1ae3842fac99cfff",
+          "stage": "startup",
+          "number": "A1",
+          "workId": "github:vllm-project/vllm-ascend#21176",
+          "title": "同步批量不变注意力工作区查询以修复图捕获失败",
+          "label": "lifecycle",
+          "method": "manual",
+          "reason": "工作区查询与捕获前同步（日报候选，待一手核验）",
+          "repository": "vllm-ascend",
+          "summary": "优化方法：初始化时把工作区查询一并绑定到批量不变版本，使图捕获按正确算子估算显存。若已安装的批量不变算子包不含该查询，则绑定一个首次调用即报错的占位实现，避免静默按非批量不变查询分配；即时执行与分段图捕获不调用该查询，不受影响。",
+          "url": "https://github.com/vllm-project/vllm-ascend/pull/21176",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-17",
+          "version": "33661be8bbf3338c688d0227fd2c0322e4294d7de02334bb1ae3842fac99cfff",
+          "stage": "startup",
+          "number": "V5",
+          "workId": "github:vllm-project/vllm#67903",
+          "title": "解除混合图尺寸上限以恢复推测解码低延迟",
+          "label": "capture",
+          "method": "manual",
+          "reason": "混合图尺寸上限与推测解码（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：移除该保护条件，让混合分段图按全部配置尺寸重新捕获；宽于单请求校验容量的行由KDA元数据构建器转入非投机路径，不进入RecoverSSM校验。代价是每卡约增加零点五七吉布图池内存，GDN路径若未做同样分流则仍需保留上限。",
+          "url": "https://github.com/vllm-project/vllm/pull/67903",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-17",
+          "version": "33661be8bbf3338c688d0227fd2c0322e4294d7de02334bb1ae3842fac99cfff",
+          "stage": "decode",
+          "number": "V29",
+          "workId": "github:vllm-project/vllm#67489",
+          "title": "为超出图捕获的解码批次固定单次切分以消除显存溢出",
+          "label": "resources",
+          "method": "manual",
+          "reason": "捕获容量以外的解码切分与显存（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：把超出图捕获尺寸的解码批次切分数固定为 1，不再让 FA3 自行规划，从而去掉未使用的切分累加缓冲；图捕获尺寸以内的批次仍按原规则取最大切分数，分段图模式下保持 0。启用强制即时执行或关闭图模式时行为不变，KV 缓存容量前后均为 26766 块。",
+          "url": "https://github.com/vllm-project/vllm/pull/67489",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-17",
+          "version": "33661be8bbf3338c688d0227fd2c0322e4294d7de02334bb1ae3842fac99cfff",
+          "stage": "prefill",
+          "number": "V8",
+          "workId": "github:vllm-project/vllm#63086",
+          "title": "为 Kimi-K3 视觉塔接入编码器图重放",
+          "label": "capture",
+          "method": "manual",
+          "reason": "视觉塔编码器图重放（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：为 Kimi-K3 条件生成模型实现编码器图接口，把视觉塔与投影器的前向捕获成图后重放，按输出长度分档自动推断预算。该能力需显式开启，默认关闭；自动预算上限为 512 个词元，超出部分仍走原有逐算子路径。",
+          "url": "https://github.com/vllm-project/vllm/pull/63086",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-15",
+          "version": "2fc6b0de3c35895956e1390fa8c9d75a5559f4cfea599b553258b97df46f4153",
+          "stage": "decode",
+          "number": "V5",
+          "workId": "github:vllm-project/vllm#63483",
+          "title": "为纯张量并行引入双批次重叠以隐藏全归约等待",
+          "label": "resources",
+          "method": "manual",
+          "reason": "双批次重叠的通信与图执行边界（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：在新版模型运行器上启用双批次重叠：超过预填充阈值的长步拆成两个微批次，每个微批次的全归约在通信流上执行，同时另一微批次继续计算，两者交替让出。多模态模型的视觉编码器不参与拆分；拆分步不走计算图捕获，解码步在阈值高于批大小时保留计算图。",
+          "url": "https://github.com/vllm-project/vllm/pull/63483",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-13",
+          "version": "fc56b68ce1c38726d3704a4bafe88bc77cfe8fa7533fcb6ffbdeeb625c2375bb",
+          "stage": "scheduling",
+          "number": "A1",
+          "workId": "github:vllm-project/vllm-ascend#21475",
+          "title": "刷新图捕获填充掩码以修正解码重放",
+          "label": "metadata",
+          "method": "manual",
+          "reason": "捕获填充掩码与重放正确性（日报候选，待一手核验）",
+          "repository": "vllm-ascend",
+          "summary": "优化方法：在标准与 310P 的输入准备阶段，每个真实批次都按实际词元数重写掩码：有效行置假、填充行置真，并保持常驻存储地址不变。该刷新不受专家填充跳过开关控制，因为专家模块之外的使用方同样依赖准确掩码；张量并行尾部填充与按卡切片仍交给模型侧序列并行辅助处理。",
+          "url": "https://github.com/vllm-project/vllm-ascend/pull/21475",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-13",
+          "version": "fc56b68ce1c38726d3704a4bafe88bc77cfe8fa7533fcb6ffbdeeb625c2375bb",
+          "stage": "resource_reclaim",
+          "number": "V22",
+          "workId": "github:vllm-project/vllm#67279",
+          "title": "清理图捕获期缓存的 cuBLAS 工作区以修复进程内重启断言",
+          "label": "lifecycle",
+          "method": "manual",
+          "reason": "图对象与 cuBLAS 工作区的不同释放者（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：在模型运行器关闭时，于 CUDA 平台显式清除 cuBLAS 工作区，再清空显存缓存，使图池引用计数归零。该清理会一并丢弃池外工作区，仅在设备上仍有其他进程内引擎存活时有影响，而关闭流程本就不支持这种场景；ROCm 未测试，保持原样。",
+          "url": "https://github.com/vllm-project/vllm/pull/67279",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-13",
+          "version": "fc56b68ce1c38726d3704a4bafe88bc77cfe8fa7533fcb6ffbdeeb625c2375bb",
+          "stage": "startup",
+          "number": "V4",
+          "workId": "github:vllm-project/vllm#67181",
+          "title": "升级 DeepGEMM 子模块以修复 CUDA 图重放下的合并就绪问题",
+          "label": "runtime",
+          "method": "manual",
+          "reason": "CUDA 图重放与合并就绪状态（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：将 DeepGEMM 固定版本从 0f7698f 更新到 196f338。修复由 DeepGEMM 在现有分发屏障之前清除各 rank 的本地就绪标记来实现；vLLM 只更新依赖，没有新增屏障，不改工作区或 ABI。",
+          "url": "https://github.com/vllm-project/vllm/pull/67181",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-12",
+          "version": "112a1cfa2247762027a7002aab6f6d0a6524be18d58ca7ecad10dc6a37019864",
+          "stage": "startup",
+          "number": "V3",
+          "workId": "github:vllm-project/vllm#66523",
+          "title": "释放预热KV块以消除编码图捕获显存不足",
+          "label": "resources",
+          "method": "manual",
+          "reason": "预热物理块与图捕获峰值显存（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：在预热测完瞬时峰值后，将KV缓存收缩到仅保留空块，再执行图捕获；捕获完成后按捕获后可用显存重新提交缓存大小。捕获只寻址空块，视图在重新提交后仍有效，最终容量计入全部图显存。",
+          "url": "https://github.com/vllm-project/vllm/pull/66523",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
+        {
+          "day": "2026-11-12",
+          "version": "112a1cfa2247762027a7002aab6f6d0a6524be18d58ca7ecad10dc6a37019864",
+          "stage": "pd_transfer",
+          "number": "V16",
+          "workId": "github:vllm-project/vllm#66465",
+          "title": "按实际词元数传输流水线中间张量以消除填充行不匹配",
+          "label": "runtime",
+          "method": "manual",
+          "reason": "流水线实际行数与图填充行数的边界（日报候选，待一手核验）",
+          "repository": "vllm",
+          "summary": "优化方法：阶段间只发送实际词元行，接收端将其拷入常驻中间缓冲区，再按填充后行数取视图交给模型执行，填充行不再跨阶段传输。两种传输均按发送端行数确定接收张量大小；直接接收进常驻缓冲区的传输跳过拷贝。接收端填充行保留原内容，由既有注意力元数据与填充槽逻辑处理。",
+          "url": "https://github.com/vllm-project/vllm/pull/66465",
+          "sourceScope": "daily_report",
+          "verification": "pending_primary_review"
+        },
         {
           "day": "2026-11-11",
           "label": "capture",
@@ -111,20 +484,6 @@
         {
           "day": "2026-10-29",
           "label": "capture",
-          "method": "rule",
-          "number": "A8",
-          "reason": "日报原文匹配：ACL 执行图",
-          "repository": "vllm-ascend",
-          "stage": "speculative",
-          "summary": "预先复用固定工作空间，把四个算子记录为一张 ACL 执行图，并合并多份小元数据的复制。每轮用一次图提交复用这条处理链。",
-          "title": "用一次执行图提交完成候选接受处理",
-          "url": "https://github.com/vllm-project/vllm-ascend/pull/20254",
-          "version": "565a8ea2166d849b6bfa1178e8612e9747c3d51206f21b5f0156cb6b83d07b85",
-          "workId": "github:vllm-project/vllm-ascend#20254"
-        },
-        {
-          "day": "2026-10-29",
-          "label": "capture",
           "method": "manual",
           "number": "A9",
           "reason": "草稿ACL图管理接入与不支持配置回退；不能把路径接通当作测得加速。",
@@ -135,6 +494,20 @@
           "url": "https://github.com/vllm-project/vllm-ascend/pull/20279",
           "version": "565a8ea2166d849b6bfa1178e8612e9747c3d51206f21b5f0156cb6b83d07b85",
           "workId": "github:vllm-project/vllm-ascend#20279"
+        },
+        {
+          "day": "2026-10-29",
+          "label": "capture",
+          "method": "rule",
+          "number": "A8",
+          "reason": "日报原文匹配：ACL 执行图",
+          "repository": "vllm-ascend",
+          "stage": "speculative",
+          "summary": "预先复用固定工作空间，把四个算子记录为一张 ACL 执行图，并合并多份小元数据的复制。每轮用一次图提交复用这条处理链。",
+          "title": "用一次执行图提交完成候选接受处理",
+          "url": "https://github.com/vllm-project/vllm-ascend/pull/20254",
+          "version": "565a8ea2166d849b6bfa1178e8612e9747c3d51206f21b5f0156cb6b83d07b85",
+          "workId": "github:vllm-project/vllm-ascend#20254"
         },
         {
           "day": "2026-10-27",
@@ -1934,6 +2307,710 @@
             "missingEvidence": "分离主机提交、设备处理与拒绝长度变化，核对动态回放正确性和用户时延，不能用提交次数代替收益。"
           }
         ]
+      },
+      "evidenceIndex": {
+        "schemaVersion": 1,
+        "checkedAt": "2026-12-09",
+        "selectionSource": "topics/aclgraph/candidates.json",
+        "boundary": "明确选入的日报候选，不是穷尽检索，也不是已核验科研结论。外部固定版本继承 PR1 卡片核验记录，本次只做索引对账，不冒充重新核验上游。",
+        "dailyFrom": "2026-11-12",
+        "dailyThrough": "2026-12-06",
+        "analysisCounts": {
+          "problems": 6,
+          "papers": 26,
+          "prs": 29,
+          "cards": 55
+        },
+        "analysisPrs": [
+          {
+            "problemId": "p1",
+            "cardId": "pr-vllm-ascend-18604",
+            "workId": "github:vllm-project/vllm-ascend#18604",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/18604",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-18",
+                "version": "d8db06dde8101c5c37ce91b1c26617052fa58a291440fd51816f4cd6130c4822",
+                "stage": "decode",
+                "number": "A7",
+                "workId": "github:vllm-project/vllm-ascend#18604",
+                "title": "为单卡昇腾引入精确专家卸载以容纳超显存 MoE 模型"
+              }
+            ],
+            "primaryEvidence": [
+              {
+                "refId": "ev-1",
+                "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/18604",
+                "sourceRevision": "f687e5ba2d672a9f10eebc6b516ddcc160060f05",
+                "checkedAt": "2026-12-09",
+                "level": "A",
+                "applicability": "A5；非 eager 使用 CompilationMode.NONE 配 FULL_DECODE_ONLY 或 NONE。"
+              },
+              {
+                "refId": "ev-main",
+                "sourceUrl": "https://github.com/vllm-project/vllm-ascend/blob/df7c76b42125eee4e5fa8fc3b1f2a87b05a47fab/vllm_ascend/distributed/expert_transfer/expert_offload_config.py",
+                "sourceRevision": "df7c76b42125eee4e5fa8fc3b1f2a87b05a47fab",
+                "checkedAt": "2026-12-09",
+                "level": "A",
+                "applicability": "仅该提交支持域"
+              }
+            ]
+          },
+          {
+            "problemId": "p1",
+            "cardId": "pr-vllm-ascend-22485",
+            "workId": "github:vllm-project/vllm-ascend#22485",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/22485",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-20",
+                "version": "657b48f26fd401e93ce014ba59d8ab26cf53f118cfaedc8c09743be4a103af42",
+                "stage": "speculative",
+                "number": "A14",
+                "workId": "github:vllm-project/vllm-ascend#22485",
+                "title": "排除 DSpark 的隐藏态缓冲分配以释放 KV 缓存空间"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p1",
+            "cardId": "pr-vllm-66523",
+            "workId": "github:vllm-project/vllm#66523",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/66523",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-12",
+                "version": "112a1cfa2247762027a7002aab6f6d0a6524be18d58ca7ecad10dc6a37019864",
+                "stage": "startup",
+                "number": "V3",
+                "workId": "github:vllm-project/vllm#66523",
+                "title": "释放预热KV块以消除编码图捕获显存不足"
+              }
+            ],
+            "primaryEvidence": [
+              {
+                "refId": "ev-1",
+                "sourceUrl": "https://github.com/vllm-project/vllm/pull/66523",
+                "sourceRevision": "19dcc38f6befa839e955717d9dd24af6021a4c21",
+                "checkedAt": "2026-12-09",
+                "level": "A",
+                "applicability": "CUDA/H100 作者启动实验"
+              }
+            ]
+          },
+          {
+            "problemId": "p1",
+            "cardId": "pr-vllm-68552",
+            "workId": "github:vllm-project/vllm#68552",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/68552",
+            "stateAtCardReview": "merged",
+            "sourceScope": "topic_card_unreviewed",
+            "dailyOccurrences": [],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p1",
+            "cardId": "pr-vllm-ascend-22737",
+            "workId": "github:vllm-project/vllm-ascend#22737",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/22737",
+            "stateAtCardReview": "merged",
+            "sourceScope": "external_primary",
+            "dailyOccurrences": [],
+            "primaryEvidence": [
+              {
+                "refId": "ev-1",
+                "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/22737",
+                "sourceRevision": "8214a600ff359a4b160e23dee533c0fbe1509edf",
+                "checkedAt": "2026-12-09",
+                "level": "A",
+                "applicability": "Ascend A5 专家卸载路径；固定 head 8214a600ff359a4b160e23dee533c0fbe1509edf。"
+              }
+            ]
+          },
+          {
+            "problemId": "p1",
+            "cardId": "pr-vllm-ascend-23481",
+            "workId": "github:vllm-project/vllm-ascend#23481",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/23481",
+            "stateAtCardReview": "open",
+            "sourceScope": "external_primary",
+            "dailyOccurrences": [],
+            "primaryEvidence": [
+              {
+                "refId": "ev-1",
+                "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/23481",
+                "sourceRevision": "669f0805307ff48d0b1c64cc97fb291276352744",
+                "checkedAt": "2026-12-09",
+                "level": "A",
+                "applicability": "单卡 Ascend A5；BF16 条件图须运行时能力检查。作者历史性能测量使用 950PR/A5、r148 移植环境，stacked head 正确性另测。"
+              }
+            ]
+          },
+          {
+            "problemId": "p1",
+            "cardId": "pr-vllm-ascend-23804",
+            "workId": "github:vllm-project/vllm-ascend#23804",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/23804",
+            "stateAtCardReview": "open",
+            "sourceScope": "external_primary",
+            "dailyOccurrences": [],
+            "primaryEvidence": [
+              {
+                "refId": "ev-1",
+                "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/23804",
+                "sourceRevision": "376e99b7ef6f0a73951eeb411e28059b05af69e0",
+                "checkedAt": "2026-12-09",
+                "level": "A",
+                "applicability": "Ascend A5 expert offload；固定 head 376e99b7ef6f0a73951eeb411e28059b05af69e0。"
+              }
+            ]
+          },
+          {
+            "problemId": "p1",
+            "cardId": "pr-vllm-63155",
+            "workId": "github:vllm-project/vllm#63155",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/63155",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-10-23",
+                "version": "9250ef7b7a8db0bde3ca85388a2e3de2ace9c07661ea5cb176bbd0e4acc080d0",
+                "stage": "startup",
+                "number": "V1",
+                "workId": "github:vllm-project/vllm#63155",
+                "title": "复用图捕获中的临时内存"
+              }
+            ],
+            "primaryEvidence": [
+              {
+                "refId": "ev-1",
+                "sourceUrl": "https://github.com/vllm-project/vllm/pull/63155",
+                "sourceRevision": "c91b1d28cf7272cf8943b4796abb46cf5a837a42",
+                "checkedAt": "2026-12-09",
+                "level": "A",
+                "applicability": "GB200、DeepSeek-V4.1-Flash、v0.32.0 基础构建；作者每臂两次启动。"
+              }
+            ]
+          },
+          {
+            "problemId": "p2",
+            "cardId": "pr-vllm-ascend-21191",
+            "workId": "github:vllm-project/vllm-ascend#21191",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/21191",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-12",
+                "version": "112a1cfa2247762027a7002aab6f6d0a6524be18d58ca7ecad10dc6a37019864",
+                "stage": "scheduling",
+                "number": "A4",
+                "workId": "github:vllm-project/vllm-ascend#21191",
+                "title": "复用设备端查询边界以消除草稿解码重复拷贝"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p2",
+            "cardId": "pr-vllm-ascend-22156",
+            "workId": "github:vllm-project/vllm-ascend#22156",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/22156",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-19",
+                "version": "71d8612205916e560ac76d3573aa68f5e0e0f44f5cbafa25f3a8ba2fa9a1939c",
+                "stage": "speculative",
+                "number": "A9",
+                "workId": "github:vllm-project/vllm-ascend#22156",
+                "title": "对齐推测解码填充请求的 KV 元数据"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p2",
+            "cardId": "pr-vllm-52440",
+            "workId": "github:vllm-project/vllm#52440",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/52440",
+            "stateAtCardReview": "open",
+            "sourceScope": "topic_card_unreviewed",
+            "dailyOccurrences": [],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p2",
+            "cardId": "pr-vllm-67181",
+            "workId": "github:vllm-project/vllm#67181",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/67181",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-13",
+                "version": "fc56b68ce1c38726d3704a4bafe88bc77cfe8fa7533fcb6ffbdeeb625c2375bb",
+                "stage": "startup",
+                "number": "V4",
+                "workId": "github:vllm-project/vllm#67181",
+                "title": "升级 DeepGEMM 子模块以修复 CUDA 图重放下的合并就绪问题"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p3",
+            "cardId": "pr-vllm-ascend-19716",
+            "workId": "github:vllm-project/vllm-ascend#19716",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/19716",
+            "stateAtCardReview": "open",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-10-24",
+                "version": "73d0302412d8b535dcc4acbf829bfa298830d4509d3a357b69fb7cc87c57b778",
+                "stage": "decode",
+                "number": "A7",
+                "workId": "github:vllm-project/vllm-ascend#19716",
+                "title": "把 Engram WKV 投影与专家分发重叠执行"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p3",
+            "cardId": "pr-vllm-ascend-19909",
+            "workId": "github:vllm-project/vllm-ascend#19909",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/19909",
+            "stateAtCardReview": "open",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-10-27",
+                "version": "dff5d350da31c9699c00b4471feb9ebec2297215412279a3138fb368c97ddefd",
+                "stage": "decode",
+                "number": "A10",
+                "workId": "github:vllm-project/vllm-ascend#19909",
+                "title": "给同时执行的注意力与打包任务分配合适资源"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p3",
+            "cardId": "pr-vllm-63483",
+            "workId": "github:vllm-project/vllm#63483",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/63483",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-15",
+                "version": "2fc6b0de3c35895956e1390fa8c9d75a5559f4cfea599b553258b97df46f4153",
+                "stage": "decode",
+                "number": "V5",
+                "workId": "github:vllm-project/vllm#63483",
+                "title": "为纯张量并行引入双批次重叠以隐藏全归约等待"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p3",
+            "cardId": "pr-vllm-66812",
+            "workId": "github:vllm-project/vllm#66812",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/66812",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-20",
+                "version": "657b48f26fd401e93ce014ba59d8ab26cf53f118cfaedc8c09743be4a103af42",
+                "stage": "decode",
+                "number": "V34",
+                "workId": "github:vllm-project/vllm#66812",
+                "title": "为 GLM-5.3-Flash 在 SM90 上接入块 FP8 专家计算"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p4",
+            "cardId": "pr-vllm-ascend-20242",
+            "workId": "github:vllm-project/vllm-ascend#20242",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/20242",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-13",
+                "version": "fc56b68ce1c38726d3704a4bafe88bc77cfe8fa7533fcb6ffbdeeb625c2375bb",
+                "stage": "decode",
+                "number": "A2",
+                "workId": "github:vllm-project/vllm-ascend#20242",
+                "title": "跳过 MC2 解码图填充行以减轻专家热点"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p4",
+            "cardId": "pr-vllm-ascend-22200",
+            "workId": "github:vllm-project/vllm-ascend#22200",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/22200",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-19",
+                "version": "71d8612205916e560ac76d3573aa68f5e0e0f44f5cbafa25f3a8ba2fa9a1939c",
+                "stage": "scheduling",
+                "number": "A2",
+                "workId": "github:vllm-project/vllm-ascend#22200",
+                "title": "让空闲数据并行档参与细粒度嵌入通信以消除挂起"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p4",
+            "cardId": "pr-vllm-66465",
+            "workId": "github:vllm-project/vllm#66465",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/66465",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-12",
+                "version": "112a1cfa2247762027a7002aab6f6d0a6524be18d58ca7ecad10dc6a37019864",
+                "stage": "pd_transfer",
+                "number": "V16",
+                "workId": "github:vllm-project/vllm#66465",
+                "title": "按实际词元数传输流水线中间张量以消除填充行不匹配"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p4",
+            "cardId": "pr-vllm-66799",
+            "workId": "github:vllm-project/vllm#66799",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/66799",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-14",
+                "version": "67e17707393e20c6375135036cfa85c8a1e592eda24ddb7688e3d6ab9c695ff8",
+                "stage": "decode",
+                "number": "V21",
+                "workId": "github:vllm-project/vllm#66799",
+                "title": "让分组路由默认屏蔽填充行以跳过无效专家计算"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p5",
+            "cardId": "pr-vllm-ascend-21921",
+            "workId": "github:vllm-project/vllm-ascend#21921",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/21921",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-19",
+                "version": "71d8612205916e560ac76d3573aa68f5e0e0f44f5cbafa25f3a8ba2fa9a1939c",
+                "stage": "startup",
+                "number": "A1",
+                "workId": "github:vllm-project/vllm-ascend#21921",
+                "title": "在分段图模式下启用静态与超级内核编译"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p5",
+            "cardId": "pr-vllm-ascend-22754",
+            "workId": "github:vllm-project/vllm-ascend#22754",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/22754",
+            "stateAtCardReview": "closed",
+            "sourceScope": "topic_card_unreviewed",
+            "dailyOccurrences": [],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p5",
+            "cardId": "pr-vllm-67279",
+            "workId": "github:vllm-project/vllm#67279",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/67279",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-13",
+                "version": "fc56b68ce1c38726d3704a4bafe88bc77cfe8fa7533fcb6ffbdeeb625c2375bb",
+                "stage": "resource_reclaim",
+                "number": "V22",
+                "workId": "github:vllm-project/vllm#67279",
+                "title": "清理图捕获期缓存的 cuBLAS 工作区以修复进程内重启断言"
+              }
+            ],
+            "primaryEvidence": [
+              {
+                "refId": "ev-1",
+                "sourceUrl": "https://github.com/vllm-project/vllm/pull/67279",
+                "sourceRevision": "5ce48661190f5af01d734dda28fcd8059b328f74",
+                "checkedAt": "2026-12-09",
+                "level": "A",
+                "applicability": "GB200、torch 2.14.0、Qwen/Qwen3.5-0.8B；作者使用进程内引擎关闭与再次捕获测试及 allocator snapshot。"
+              }
+            ]
+          },
+          {
+            "problemId": "p5",
+            "cardId": "pr-vllm-67583",
+            "workId": "github:vllm-project/vllm#67583",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/67583",
+            "stateAtCardReview": "open",
+            "sourceScope": "topic_card_unreviewed",
+            "dailyOccurrences": [],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p5",
+            "cardId": "pr-vllm-ascend-20427",
+            "workId": "github:vllm-project/vllm-ascend#20427",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/20427",
+            "stateAtCardReview": "open",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-10-31",
+                "version": "3577813b3ff83b548b215853ae8ed3fa21495ee4c8c7a10ae7b006281029456f",
+                "stage": "startup",
+                "number": "A1",
+                "workId": "github:vllm-project/vllm-ascend#20427",
+                "title": "休眠唤醒后复用已录制的执行图"
+              }
+            ],
+            "primaryEvidence": [
+              {
+                "refId": "ev-1",
+                "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/20427",
+                "sourceRevision": "575000fda83cf9c261aceeeecef589bf33b7cbf7",
+                "checkedAt": "2026-12-09",
+                "level": "A",
+                "applicability": "作者历史测试：950DT/A5，Qwen2.5-0.5B BF16、TP1，L1/L2 各十周期；测试在最新 main 同步前。"
+              }
+            ]
+          },
+          {
+            "problemId": "p6",
+            "cardId": "pr-vllm-ascend-22172",
+            "workId": "github:vllm-project/vllm-ascend#22172",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/22172",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-24",
+                "version": "fc7c87d675badef2d4d3484f86c9b0e2b7d29d8c8f8285f3fe32888351cd1575",
+                "stage": "speculative",
+                "number": "A10",
+                "workId": "github:vllm-project/vllm-ascend#22172",
+                "title": "GLM-5.3-Flash 草稿模型可选用高效注意力与计算图"
+              }
+            ],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p6",
+            "cardId": "pr-vllm-ascend-22217",
+            "workId": "github:vllm-project/vllm-ascend#22217",
+            "sourceUrl": "https://github.com/vllm-project/vllm-ascend/pull/22217",
+            "stateAtCardReview": "open",
+            "sourceScope": "topic_card_unreviewed",
+            "dailyOccurrences": [],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p6",
+            "cardId": "pr-vllm-66067",
+            "workId": "github:vllm-project/vllm#66067",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/66067",
+            "stateAtCardReview": "merged",
+            "sourceScope": "topic_card_unreviewed",
+            "dailyOccurrences": [],
+            "primaryEvidence": []
+          },
+          {
+            "problemId": "p6",
+            "cardId": "pr-vllm-68831",
+            "workId": "github:vllm-project/vllm#68831",
+            "sourceUrl": "https://github.com/vllm-project/vllm/pull/68831",
+            "stateAtCardReview": "merged",
+            "sourceScope": "daily_report",
+            "dailyOccurrences": [
+              {
+                "day": "2026-11-21",
+                "version": "bb57f3ab2ea26792c2b235d7d42e77f4817466f08347747392ccd9e5cbea06dc",
+                "stage": "scheduling",
+                "number": "V5",
+                "workId": "github:vllm-project/vllm#68831",
+                "title": "为 Qwen3-Omni 音频塔接入编码器 CUDA 图"
+              }
+            ],
+            "primaryEvidence": []
+          }
+        ],
+        "analysisPapers": [
+          {
+            "problemId": "p1",
+            "cardId": "paper-kwon2023vllm",
+            "sourceUrl": "https://doi.org/10.1145/3600006.3613165"
+          },
+          {
+            "problemId": "p1",
+            "cardId": "paper-prabhu2025vattention",
+            "sourceUrl": "https://arxiv.org/abs/2405.04437v2"
+          },
+          {
+            "problemId": "p1",
+            "cardId": "paper-she2026plaserve",
+            "sourceUrl": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/bbb7506579431a85861a05fff048d3e1-Abstract-Conference.html"
+          },
+          {
+            "problemId": "p1",
+            "cardId": "paper-liu2025xllm",
+            "sourceUrl": "https://arxiv.org/abs/2510.14686v2"
+          },
+          {
+            "problemId": "p1",
+            "cardId": "paper-wisp2026",
+            "sourceUrl": "https://arxiv.org/abs/2606.21868v2"
+          },
+          {
+            "problemId": "p1",
+            "cardId": "paper-freetoken2026",
+            "sourceUrl": "https://arxiv.org/abs/2608.16157v1"
+          },
+          {
+            "problemId": "p2",
+            "cardId": "paper-ghosh2026grace",
+            "sourceUrl": "https://www.usenix.org/conference/osdi26/presentation/ghosh"
+          },
+          {
+            "problemId": "p2",
+            "cardId": "paper-yang2026polygraph",
+            "sourceUrl": "https://arxiv.org/abs/2610.23861v1"
+          },
+          {
+            "problemId": "p2",
+            "cardId": "paper-jin2026eventtensor",
+            "sourceUrl": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/53d3f45797970d323bd8a0d379c525aa-Abstract-Conference.html"
+          },
+          {
+            "problemId": "p2",
+            "cardId": "paper-zhang2026moonbright",
+            "sourceUrl": "https://www.usenix.org/conference/osdi26/presentation/zhang-yangyu"
+          },
+          {
+            "problemId": "p3",
+            "cardId": "paper-zhu2025nanoflow",
+            "sourceUrl": "https://www.usenix.org/conference/osdi25/presentation/zhu-kan"
+          },
+          {
+            "problemId": "p3",
+            "cardId": "paper-kamath2025pod",
+            "sourceUrl": "https://doi.org/10.1145/3676641.3715996"
+          },
+          {
+            "problemId": "p3",
+            "cardId": "paper-chen2025opara",
+            "sourceUrl": "https://doi.org/10.1109/TC.2024.3475589"
+          },
+          {
+            "problemId": "p3",
+            "cardId": "paper-zhao2023autograph",
+            "sourceUrl": "https://doi.org/10.1609/aaai.v37i9.26343"
+          },
+          {
+            "problemId": "p4",
+            "cardId": "paper-hong2026flashoverlap",
+            "sourceUrl": "https://doi.org/10.1145/3767295.3769370"
+          },
+          {
+            "problemId": "p4",
+            "cardId": "paper-aimuyo2025flashmoe",
+            "sourceUrl": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/918d938bd209e5b56072777366f8a211-Abstract-Conference.html"
+          },
+          {
+            "problemId": "p4",
+            "cardId": "paper-zhu2025megascaleinfer",
+            "sourceUrl": "https://doi.org/10.1145/3718958.3750506"
+          },
+          {
+            "problemId": "p4",
+            "cardId": "paper-zuo2025cloudmatrix384",
+            "sourceUrl": "https://arxiv.org/abs/2506.12708v3"
+          },
+          {
+            "problemId": "p5",
+            "cardId": "paper-zeng2025medusa",
+            "sourceUrl": "https://minhui-xie.github.io/papers/asplos25-medusa.pdf"
+          },
+          {
+            "problemId": "p5",
+            "cardId": "paper-liu2026foundry",
+            "sourceUrl": "https://arxiv.org/abs/2604.06664v1"
+          },
+          {
+            "problemId": "p5",
+            "cardId": "paper-zeng2026gcr",
+            "sourceUrl": "https://www.usenix.org/conference/fast26/presentation/zeng"
+          },
+          {
+            "problemId": "p5",
+            "cardId": "paper-kabakibo2026breakingice",
+            "sourceUrl": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/29416b66c2149872b9d1415a3fd2c5e0-Abstract-Conference.html"
+          },
+          {
+            "problemId": "p6",
+            "cardId": "paper-zheng2024sglang",
+            "sourceUrl": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/724be4472168f31ba1c9ac630f15dec8-Abstract-Conference.html"
+          },
+          {
+            "problemId": "p6",
+            "cardId": "paper-miao2024specinfer",
+            "sourceUrl": "https://arxiv.org/abs/2305.09781v4"
+          },
+          {
+            "problemId": "p6",
+            "cardId": "paper-huang2022taskflow",
+            "sourceUrl": "https://doi.org/10.1109/TPDS.2021.3104255"
+          },
+          {
+            "problemId": "p6",
+            "cardId": "paper-fegade2024acrobat",
+            "sourceUrl": "https://proceedings.mlsys.org/paper_files/paper/2024/hash/096b1019463f34eb241e87cfce8dfe16-Abstract-Conference.html"
+          }
+        ],
+        "primaryReviewedPrs": 8,
+        "sourceScopeCounts": {
+          "daily_report": 20,
+          "topic_card_unreviewed": 6,
+          "external_primary": 3
+        }
       }
     },
     {
@@ -6053,11 +7130,50 @@
     {
       "id": "pd-disaggregation",
       "title": "PD 分离",
-      "description": "从一次在线请求理解 Prefill–Decode 分离，按问题追踪两端配置、路由、KV 交接与复用、灵活执行和故障回收。",
+      "description": "从在线请求理解 Prefill–Decode 分离，按问题追踪两端配置、路由、KV 交接与复用、灵活执行、故障回收，以及多轮增量 Prefill 的跨实例接力。",
       "labels": {},
       "coverage": {
         "firstDay": "2026-12-03",
-        "lastDay": "2026-12-03",
+        "lastDay": "2026-12-07",
+        "days": 0,
+        "prs": 0
+      },
+      "counts": {
+        "total": 0,
+        "byRepository": {}
+      },
+      "entries": []
+    },
+    {
+      "id": "rsi",
+      "title": "推理引擎自进化（RSI）",
+      "description": "算子部分覆盖搜索、集成与异构迁移，框架部分覆盖瓶颈诊断、在线更新与服务验收。",
+      "entries": [],
+      "labels": {},
+      "counts": {
+        "total": 8,
+        "byRepository": {
+          "open-agent-infra/RSInfer": 3,
+          "sgl-project/sglang": 3,
+          "InternLM/lmdeploy": 1,
+          "flashinfer-ai/flashinfer": 1
+        }
+      },
+      "coverage": {
+        "firstDay": "2026-02-11",
+        "lastDay": "2026-11-30",
+        "days": 7,
+        "prs": 8
+      }
+    },
+    {
+      "id": "sparse-kv",
+      "title": "稀疏 KV",
+      "description": "原生稀疏注意力模型怎样选择、存放和回载历史 KV。以 DeepSeek-V4-Flash 为例，解读精确选集、分层缓存、无损预取与 Agent 工具窗口。",
+      "labels": {},
+      "coverage": {
+        "firstDay": "2026-12-08",
+        "lastDay": "2026-12-08",
         "days": 0,
         "prs": 0
       },

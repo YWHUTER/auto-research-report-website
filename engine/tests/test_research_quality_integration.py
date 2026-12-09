@@ -143,7 +143,7 @@ def assert_metered(env, report, fixture):
 
 
 def test_reviewed_wheel_verifies_and_covers_every_stage_a_module():
-    assert producer.verify_producer()["commit"] == "82f280ce7026001ae560981095e307c03c1ff42e"
+    assert producer.verify_producer()["commit"] == "62a5394f0e928844f0dedc0a3798748e757b21f9"
     lock = json.loads(Path(producer.__file__).with_name("producer-lock.json").read_text())
     assert {
         "topics/" + name + ".py"
@@ -346,8 +346,8 @@ def test_query_adapter_explicitly_overrides_old_220_second_deadline(monkeypatch)
     monkeypatch.setenv("OPENCODE_GO_API_KEY", "controlled-never-paid")
 
     def inspect(text, *, days, model, progress, max_seconds):
-        assert max_seconds == 720
-        assert model.config.timeout_seconds == 65 and model.config.max_tokens == 5000
+        assert max_seconds == 1800
+        assert model.config.timeout_seconds == 240 and model.config.max_tokens == 16384
         return {"bounded": True}
 
     monkeypatch.setattr(upstream_query, "run_query", inspect)

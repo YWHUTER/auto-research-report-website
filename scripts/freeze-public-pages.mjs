@@ -7,7 +7,7 @@ import { build, preview } from "vite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import ts from "typescript";
-import { readerInputs } from "./public-feedback-release.mjs";
+import { readerInputs, previousPublicIndex, isPinnedPublicRoute, preservedPublicVersion } from "./public-feedback-release.mjs";
 
 const dir = fileURLToPath(new URL("../public/feedback-pages/", import.meta.url));
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -23,6 +23,7 @@ async function immutable(folder, extension, bytes) {
   return digest;
 }
 const inputs = await readerInputs();
+const previousIndex = await previousPublicIndex();
 const staging = await mkdtemp(join(tmpdir(), "public-feedback-"));
 let server, browser;
 try {
@@ -78,6 +79,9 @@ try {
     }
   };
   ["/", "/reports", "/contributors", "/topics", "/group-mods"].forEach(add);
+  // Old fixed-version URLs remain published even when current navigation stops
+  // linking to them. They are recaptured and checked, never silently redirected.
+  Object.keys(previousIndex).filter(isPinnedPublicRoute).forEach(add);
   const json = async (path) =>
     JSON.parse(await readFile(new URL("../public/" + path, import.meta.url), "utf8"));
   const catalog = await json("word-reports/catalog.json");
@@ -149,7 +153,8 @@ try {
     }
     const pageId = key.split("?")[0].replace(/^\//, "").replaceAll("/", "-") || "home";
     const document = { page: pageId, route: key, title: parsed.title, blocks: parsed.blocks };
-    index[key] = await immutable("documents", ".json", JSON.stringify(document) + "\n");
+    index[key] = await preservedPublicVersion(document, previousIndex) ??
+      await immutable("documents", ".json", JSON.stringify(document) + "\n");
     if (!key.includes("card=")) parsed.links.forEach(add);
     // Pipeline problem-only links can render different evidence after a card closes.
     if (key.startsWith("/topics/pipeline-reordering?") && key.includes("view=analysis")) {
@@ -190,6 +195,8 @@ try {
           });
         const key = publicPageRoute(new URL(page.url()).hash);
         if (!key) throw Error("Unexpected public route: " + requested);
+        if (previousIndex[requested] && isPinnedPublicRoute(requested) && key !== requested)
+          throw Error("Historical public route redirected: " + requested + " -> " + key);
         if (!index[key]) await freeze(page, key);
         index[requested] = index[key];
         if (key.includes("view=analysis") && !key.includes("card=")) {
@@ -210,6 +217,10 @@ try {
   if (index["/reports/" + Object.keys(catalog.days).sort().at(-1)])
     index["/reports/latest"] = index["/reports/" + Object.keys(catalog.days).sort().at(-1)];
   if (inputs !== await readerInputs()) throw Error("Public inputs changed during capture; rerun the publisher.");
+  for (const [route, version] of Object.entries(previousIndex)) {
+    if (isPinnedPublicRoute(route) && index[route] !== version)
+      throw Error("Historical public mapping changed: " + route);
+  }
   const indexBytes = JSON.stringify(Object.fromEntries(Object.entries(index).sort()), null, 2) + "\n";
   const receipt = JSON.stringify({ inputs, index: sha(indexBytes) }, null, 2) + "\n";
   // The build checks the pair, so an interrupted publication cannot pass as complete.

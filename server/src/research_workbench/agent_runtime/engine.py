@@ -3141,6 +3141,15 @@ class AgentRuntimeService:
                         await close()
             else:
                 await consume(answer)
+            if not "".join(pieces).strip():
+                self.journal.update_metadata(
+                    state.owner_user_id,
+                    state.turn_id,
+                    answerDiagnostics=dict(
+                        stage="answer", error_code="empty_answer", error_kind="empty_answer"
+                    ),
+                )
+                raise fail("provider_unavailable")
             for citation in citations:
                 validated, refs = self.validate_citation(state, citation)
                 await self.emit(

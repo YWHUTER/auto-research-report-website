@@ -23,9 +23,10 @@ import WorkbenchReportPanel from "./WorkbenchReportPanel";
 import WorkbenchReportOverview from "./WorkbenchReportOverview";
 import WorkbenchAgentSessionList from "./WorkbenchAgentSessionList";
 import WorkbenchAgentConversation from "./WorkbenchAgentConversation";
+import WorkbenchAgentComposer, { type ReportReferenceOption } from "./WorkbenchAgentComposer";
+import { reportJobTitle } from "./workbench-report-presentation";
 import WorkbenchAgentExamples, { type ExampleReport } from "./WorkbenchAgentExamples";
 import { useReportDeadline } from "./workbench-retention";
-import WorkbenchAgentComposer from "./WorkbenchAgentComposer";
 import WorkbenchMemoryPanel from "./WorkbenchMemoryPanel";
 import { contentFailure, localizedRequestMessage, type ContentFailure } from "./WorkbenchContentState";
 import WorkbenchAgentDialog from "./WorkbenchAgentDialog";
@@ -36,6 +37,7 @@ import type { AgentSelectionDraft } from "./AgentSelectionContext";
 export interface WorkbenchAgentReportSlotProps {
   api: WorkbenchApi; available: boolean; job?: Job; jobId?: string; jobs: Job[]; error?: string | ContentFailure; context: string;
   deleted?: boolean; onClose: () => void; onSelect?: (jobId: string) => void; onRetry?: () => void; onCopy?: () => void;
+  onSource?: () => void; sourcePending?: boolean; sourceNotice?: string; onNewQuestion?: () => void; returnLabel?: string;
   agent: WorkbenchReportPanelAgentProps;
   onFullscreen?: () => void; readerFullscreen?: boolean;
 }
@@ -72,7 +74,8 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
   const [state, reactDispatch] = useReducer(agentWorkspaceReducer, undefined, createInitialAgentWorkspaceState);
   const current = useRef(state), propsRef = useRef(props); current.current = state; propsRef.current = props;
   const alive = useRef(true), cleared = useRef(false), generation = useRef(0), contextEpoch = useRef(0);
-  const readerEpoch = useRef(0);
+  const readerEpoch = useRef(0), originEpoch = useRef(0);
+  const originFlight = useRef<number | null>(null);
   const appliedSelection = useRef<string | null>(null);
   const controllers = useRef(new Map<AbortController, boolean>()), activeHandle = useRef<AgentTurnStreamHandle | null>(null);
   const streamGeneration = useRef(0);
@@ -100,6 +103,8 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
   const [sessionScopeRevision, setSessionScopeRevision] = useState(0);
   const newMoveProject = useRef<{ sessionId: string; name: string; key: string; project?: Study } | null>(null);
   const [composerNotice, setComposerNotice] = useState("");
+  const [originStatus, setOriginStatus] = useState<{ key: number; state: "loading" | "missing" | "error" } | null>(null);
+  const [originTarget, setOriginTarget] = useState<{ sessionId: string; callId: string } | null>(null);
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
   const [defaultReaderOpen, setDefaultReaderOpen] = useState(() => !props.floating && window.innerWidth >= 1440);
   const readerRef = useRef<HTMLElement>(null);
@@ -126,7 +131,8 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
     if (next.activeTurn) next = { ...next, activeTurn: { ...next.activeTurn, memoryProposals: next.activeTurn.memoryProposals.map(item =>
       deadMemoryIdsRef.current.has(item.memoryId) ? { ...item, body: "", sourceRefs: [], state: "retracted", unavailable: true } : item) } };
     if (next.activeProjectId !== current.current.activeProjectId || next.activeSessionId !== current.current.activeSessionId
-      || next.reader.jobId !== current.current.reader.jobId) readerEpoch.current++;
+      || next.reader.jobId !== current.current.reader.jobId) { readerEpoch.current++; originEpoch.current++; }
+    else if (next.reader.open !== current.current.reader.open) originEpoch.current++;
     current.current = next;
     if (alive.current) reactDispatch({ type: "PATCH", patch: next });
   }, []);
@@ -238,7 +244,7 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
     routeConversation.current = undefined;
     readVersions.current = { usage: 0, index: 0, detail: 0, cards: 0, cardList: 0 }; cardReads.current.clear();
     dispatch({ type: "RESET_ALL" });
-    if (alive.current) { setMovingSession(null); setMoveNotice(""); newMoveProject.current = null; setBusy(false); setReconciling(false); setOverviewDismissed(false); setFocusRequest(0); setLegacyContext(""); dispatch({ type: "PATCH", patch: { authClearedNotice: "私人工作区已清空，请重新确认登录状态。" } }); }
+    if (alive.current) { setMovingSession(null); setMoveNotice(""); newMoveProject.current = null; setBusy(false); setReconciling(false); setOverviewDismissed(false); setFocusRequest(0); setLegacyContext(""); setOriginStatus(null); setOriginTarget(null); dispatch({ type: "PATCH", patch: { authClearedNotice: "私人工作区已清空，请重新确认登录状态。" } }); }
   }, [api, agentApi, streamClient, rawNotesApi, rawMemoryApi, dispatch]);
   authLostRef.current = error => {
     if (!alive.current) return;
@@ -267,7 +273,7 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
     cardReads.current.clear();
     streamGeneration.current++; activeHandle.current?.abort(); activeHandle.current = null; streamClient.clear();
     for (const [controller, contextual] of controllers.current) if (contextual) { controller.abort(); controllers.current.delete(controller); }
-    writeLock.current = false; setBusy(false); setReconciling(false); setFocusRequest(0);
+    writeLock.current = false; setBusy(false); setReconciling(false); setFocusRequest(0); setOriginStatus(null); setOriginTarget(null); originEpoch.current++;
   }, [streamClient, dispatch]);
   const showReadError = useCallback((error: unknown, patch: (message: string) => AgentWorkspaceAction) => {
     if (!cleared.current && !isAgentAbortError(error)) dispatch(patch(localizedRequestMessage(error)));
@@ -386,12 +392,20 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
   }, [params.legacyConversationId, props.available, api, request, dispatch, showReadError]);
   useEffect(() => {
     const id = state.activeProjectId;
-    if (!id || !props.available || cleared.current) return;
+    // A route effect earlier in this commit may already have changed the context.
+    if (!id || !props.available || cleared.current || renderedContext !== contextEpoch.current || current.current.activeProjectId !== id) return;
     const controller = new AbortController();
+    const scopeCurrent = () => !controller.signal.aborted && !cleared.current
+      && renderedContext === contextEpoch.current && current.current.activeProjectId === id;
     dispatch({ type: "PATCH", patch: { settingsLoading: true, settingsError: "" } });
-    void request(signal => agentApi.getProjectSettings(id, signal), controller.signal).then(settings => dispatch({ type: "PATCH", patch: {
-      projectSettingsById: { ...current.current.projectSettingsById, [id]: settings }, settingsLoading: false,
-    } })).catch(error => showReadError(error, message => ({ type: "PATCH", patch: { settingsLoading: false, settingsError: message } })));
+    void request(signal => agentApi.getProjectSettings(id, signal), controller.signal).then(settings => {
+      if (scopeCurrent()) dispatch({ type: "PATCH", patch: {
+        projectSettingsById: { ...current.current.projectSettingsById, [id]: settings }, settingsLoading: false,
+      } });
+    }).catch(error => {
+      if (scopeCurrent()) dispatch({ type: "PATCH", patch: { settingsLoading: false,
+        settingsError: localizedRequestMessage(error, "知识配置读取中断，请刷新后重试。") } });
+    });
     dispatch({ type: "READER", patch: { projectJobsStatus: "loading" } });
     void request(async signal => {
       const rows = new Map<string, Job>(); let offset = 0;
@@ -401,10 +415,13 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
         if (rows.size >= page.total) return [...rows.values()];
         if (offset >= page.total || before === rows.size) throw new WorkbenchError("项目报告列表不完整，请重新加载。", "invalid_response");
       }
-    }, controller.signal).then(projectJobs => dispatch({ type: "READER", patch: { projectJobs, projectJobsStatus: "ready" } }))
-      .catch(error => showReadError(error, () => ({ type: "READER", patch: { projectJobs: [], projectJobsStatus: "error", error: contentFailure(error) } })));
+    }, controller.signal).then(projectJobs => {
+      if (scopeCurrent()) dispatch({ type: "READER", patch: { projectJobs, projectJobsStatus: "ready" } });
+    }).catch(error => {
+      if (scopeCurrent()) dispatch({ type: "READER", patch: { projectJobs: [], projectJobsStatus: "error", error: contentFailure(error) } });
+    });
     return () => controller.abort();
-  }, [state.activeProjectId, renderedContext, props.available, agentApi, api, request, dispatch, showReadError, revision]);
+  }, [state.activeProjectId, renderedContext, props.available, agentApi, api, request, dispatch, revision, sessionScopeRevision]);
   useEffect(() => {
     const id = state.reader.jobId;
     if (!id || !props.available || cleared.current || props.deletedReports.has(id)) return;
@@ -450,9 +467,12 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
       ...(changed ? { job: undefined, error: undefined, loading: true, knownSections: [] } : {}) } });
     propsRef.current.onNavigate(pathForReader({ jobId, tab, sectionId: sectionId ?? "" }));
   }, [dispatch, pathForReader]);
-  function closeReader() {
+  function hideReader() {
     setDefaultReaderOpen(false);
     dispatch({ type: "READER", patch: { open: false, fullscreen: false, mobilePane: "chat" } });
+  }
+  function closeReader() {
+    hideReader();
     propsRef.current.onNavigate(pathForReader({}, true));
     textareaRef.current?.focus();
   }
@@ -1081,6 +1101,75 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
   };
   const reportJobId = state.reader.jobId;
   const reportContextCurrent = () => contextCurrent() && reportJobId === current.current.reader.jobId;
+  const originKey = originEpoch.current;
+  const originState = originStatus?.key === originKey ? originStatus.state : undefined;
+  const originJob = state.reader.job;
+  const canOpenOrigin = !!originJob && originJob.status === "complete" && (!originJob.deleteState || originJob.deleteState === "none")
+    && !originJob.reportArchived && !originJob.reportExpired
+    && !props.deletedReports.has(originJob.reportId || originJob.id) && !state.reader.error;
+  async function openReportOrigin() {
+    if (!canOpenOrigin || !originJob || !propsRef.current.available || writeLock.current || turnUncertain() || !reportContextCurrent() || originState === "loading") return;
+    const key = originEpoch.current;
+    if (originFlight.current === key) return;
+    originFlight.current = key;
+    const stillReading = () => reportContextCurrent() && key === originEpoch.current && current.current.reader.open && propsRef.current.available
+      && !writeLock.current && !turnUncertain() && !propsRef.current.deletedReports.has(originJob.reportId || originJob.id);
+    setOriginStatus({ key, state: "loading" });
+    try {
+      const source = await request(signal => agentApi.getReportOrigin(originJob.studyId, originJob.id, signal));
+      if (!stillReading()) return;
+      if (!source) { setOriginStatus({ key, state: "missing" }); return; }
+      // Verify the session through the existing owner-authorized session endpoint.
+      const target = await request(signal => agentApi.getSession(source.sessionId, signal));
+      if (!stillReading()) return;
+      if (target.studyId !== source.projectId || target.sessionId !== source.sessionId) {
+        setOriginStatus({ key, state: "missing" }); return;
+      }
+      setOriginStatus(null);
+      setDefaultReaderOpen(false);
+      routeConversation.current = undefined;
+      const selected = current.current;
+      if (selected.activeSessionId !== source.sessionId || selected.activeProjectId !== source.projectId) {
+        selectSession(target);
+        dispatch({ type: "READER", patch: { open: false, fullscreen: false, mobilePane: "chat" } });
+      }
+      else {
+        dispatch({ type: "READER", patch: { open: false, fullscreen: false, mobilePane: "chat" } });
+        navigateContext(source.projectId, source.sessionId);
+      }
+      setOriginTarget({ sessionId: source.sessionId, callId: source.callId });
+    } catch (error) {
+      if (stillReading() && !isAgentAbortError(error)) setOriginStatus({ key, state: error instanceof AgentApiError && error.status === 404 ? "missing" : "error" });
+    } finally {
+      if (originFlight.current === key) originFlight.current = null;
+      setOriginStatus(old => old?.key === key && old.state === "loading" ? null : old);
+    }
+  }
+  function newQuestionFromReport() {
+    if (!canOpenOrigin || !originJob || !canWrite() || writeLock.current || turnUncertain() || !reportContextCurrent()) return;
+    setDefaultReaderOpen(false);
+    const selected = current.current;
+    if (selected.activeProjectId !== originJob.studyId || selected.activeSessionId || routeConversation.current) {
+      routeConversation.current = undefined;
+      selectProject(originJob.studyId);
+    } else if (params.overview) navigateContext(originJob.studyId);
+    else closeReader();
+    hideReader();
+    focusComposer();
+  }
+  useEffect(() => {
+    if (!originTarget || originTarget.sessionId !== state.activeSessionId || state.researchCardsLoading) return;
+    if (!state.researchCards.some(card => card.callId === originTarget.callId)) return;
+    const history = splitRef.current?.querySelector<HTMLElement>(".wb-message-history");
+    const target = Array.from(history?.querySelectorAll<HTMLElement>("[data-call-id]") ?? [])
+      .find(element => element.dataset.callId === originTarget.callId);
+    if (target && history && !history.hidden) {
+      const viewport = history.getBoundingClientRect(), item = target.getBoundingClientRect();
+      if (item.bottom > viewport.bottom || item.height > viewport.height) history.scrollTop += item.bottom - viewport.bottom;
+      else if (item.top < viewport.top) history.scrollTop += item.top - viewport.top;
+      target.focus({ preventScroll: true }); setOriginTarget(null);
+    }
+  }, [originTarget, state.activeSessionId, state.researchCards, state.researchCardsLoading, params.overview, overviewDismissed]);
   function prefillFromReport(referenceProject: string | undefined, projectId: string | undefined, apply: (target: string | null) => void) {
     if (!parseAgentResearchParams(propsRef.current.researchSearch).overview) { apply(current.current.activeProjectId); focusComposer(); return; }
     if (writeLock.current) return;
@@ -1139,6 +1228,10 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
     jobs: state.reader.projectJobs.filter(job => !props.deletedReports.has(job.reportId || job.id)), error: state.reader.error,
     context: [state.projects.find(project => project.id === state.activeProjectId)?.name || "未归入项目的对话", legacyContext || state.sessionDetail?.title].filter(Boolean).join(" · "),
     deleted: !!state.reader.jobId && props.deletedReports.has(state.reader.job?.reportId || state.reader.jobId), onClose: () => { if (reportContextCurrent()) closeReader(); },
+    returnLabel: "收起报告", onSource: canOpenOrigin ? () => void openReportOrigin() : undefined,
+    sourcePending: originState === "loading" || busy || turnUncertain(),
+    sourceNotice: originState === "missing" ? "未找到可打开的生成对话。" : originState === "error" ? "来源对话查询失败，请重试。" : undefined,
+    onNewQuestion: originState === "missing" && canWrite() ? newQuestionFromReport : undefined,
     onSelect: id => { if (reportContextCurrent()) openReport(id); }, onRetry: () => { if (reportContextCurrent()) setRevision(value => value + 1); },
     onCopy: () => { if (reportContextCurrent()) void navigator.clipboard?.writeText(`${window.location.origin}${window.location.pathname}#${pathForReader({})}`).catch(() => undefined); }, agent: reportAgent,
   };
@@ -1149,13 +1242,14 @@ function AgentWorkspaceSession(props: WorkbenchAgentWorkspaceProps) {
   const nextDeadline = onlineJobs.map(job => job.userReadableUntil).filter((date): date is string => !!date)
     .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
   useReportDeadline(nextDeadline, !!nextDeadline);
-  const exampleReports: ExampleReport[] = onlineJobs.map(job => {
+  const exampleReports: (ExampleReport & ReportReferenceOption)[] = onlineJobs.map(job => {
     const reportId = job.reportId || job.id;
+    // Report versions are opaque backend revisions, independent of job numbers.
     const reportVersion = job.reportVersion || state.reader.knownSections.find(ref => ref.reportId === reportId && ref.reportVersion?.trim())?.reportVersion;
-    return { number: job.number, finished: job.completedAt || job.createdAt,
+    return { number: job.number, title: reportJobTitle(job), finished: job.completedAt || job.createdAt,
       reference: { id: `report:${reportId}${reportVersion ? `:${reportVersion}` : ""}`, kind: "report", label: job.query || `报告 #${job.number}`, reportId, reportVersion, studyId: job.studyId } };
   });
-  const reports = exampleReports.map(item => item.reference);
+  const reports: ReportReferenceOption[] = exampleReports.slice();
   exampleReports.sort((a, b) => Date.parse(b.finished) - Date.parse(a.finished) || b.number - a.number);
   useEffect(() => {
     const draft = props.initialSelection;

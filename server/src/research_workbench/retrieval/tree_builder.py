@@ -483,6 +483,9 @@ def _atoms(
             if target_report_id is not None:
                 meta["target_report_id"] = target_report_id
         sources = tuple(dict.fromkeys((*inherited, *_direct_sources(value))))
+        if report and type(value.get("needsReview")) in (bool, list):
+            # Carry the warning flag, never pending claim text, into retained metadata.
+            meta["needsReview"] = bool(value["needsReview"])
         for key in (
             "role",
             "status",
@@ -930,6 +933,8 @@ def build_report_tree(
         if key in report_data
     }
     metadata["unresolved_source_ids"] = unresolved
+    if type(report_data.get("needsReview")) in (bool, list):
+        metadata["needsReview"] = bool(report_data["needsReview"])
     document = builder.add(builder.nodes[0], 1, "", "report", title, metadata=metadata)
     for key in (*_REPORT_SINGLETONS, *_REPORT_COLLECTIONS):
         value = report_data.get(key)

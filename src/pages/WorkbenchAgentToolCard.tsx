@@ -100,7 +100,7 @@ export function ResearchProgressCard({ card, onOpenReport, onRefresh }: { card: 
   const title = researchTitle(card.title, card.query);
   const [draft, setDraft] = useState<{ query: string; days: ResearchDays; action: string } | null>(null);
   const canOpen = !archived && !deleted && (card.reportReady === true || (card.reportReady !== false && (phase === "ready" || card.jobStatus === "complete")));
-  return <section className="wb-agent-research-progress" aria-label="研究进度" data-call-id={card.callId} data-quality={complete ? quality.qualityStatus : undefined}><h3 style={{ overflowWrap: "anywhere" }}>{title}</h3>
+  return <section className="wb-agent-research-progress" aria-label="研究进度" data-call-id={card.callId} tabIndex={-1} data-quality={complete ? quality.qualityStatus : undefined}><h3 style={{ overflowWrap: "anywhere" }}>{title}</h3>
     <AgentSkillBadge skill={card.toolName} />
     {title !== card.query && <details><summary>完整原提问</summary><p style={{ overflowWrap: "anywhere" }}>{card.query}</p></details>}
     <p role="status">{archived ? "已归档" : deleted ? "已删除" : complete ? copy.status : Object.hasOwn(progressLabels, phase) ? progressLabels[phase] : "等待服务端更新进度"}</p>

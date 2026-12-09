@@ -71,12 +71,12 @@
         "aclgraph"
       ],
       "include": [
-        "topics[id!=aclgraph].entries; ACL Graph is served by three analysis chunks and topics.json retains only its frozen archive",
+        "topics[id!=aclgraph].entries; ACL Graph is served by three analysis chunks; its discovery ledger and frozen archives in topics.json are excluded",
         "report.references[kind=pr]",
         "report.pendingEvidence",
         "report.evidenceDetails and cited report sections/taxonomy/gaps/bottleneckMigration/conclusions"
       ],
-      "boundary": "ACL Graph uses three AclGraphAnalysis chunks and topics.json retains only its frozen archive. Speculative-decoding initial report remains reachable. Paper/documentation references never become PR identities."
+      "boundary": "ACL Graph uses three AclGraphAnalysis chunks. Its maintained discovery ledger and frozen archives in topics.json are excluded to avoid duplicating card identities or treating unreviewed leads as current topic evidence. Speculative-decoding initial report remains reachable. Paper/documentation references never become PR identities."
     },
     {
       "id": "aclgraph-analysis-1-2",
@@ -132,7 +132,7 @@
   ],
   "exclusions": [
     "Non-current daily versions, fixtures, synthetic/legacy public/data samples, and arbitrary repository JSON are not scanned.",
-    "public/word-reports/topics.json topics[id=aclgraph] is a frozen archive superseded by the three AclGraphAnalysis chunks.",
+    "public/word-reports/topics.json topics[id=aclgraph] contains a discovery ledger and frozen archives, excluded from corpus intake in favor of the three AclGraphAnalysis chunks.",
     "src/pages/aclgraph-dynamic-report.json is an offline archive snapshot outside runtime and corpus scope.",
     "ACL legacyArchive artifact paths and unimported topic drafts are not followed.",
     "GitHub issues, blobs, trees, commits, release links and papers cannot be normalized to PR identities."

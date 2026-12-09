@@ -515,6 +515,7 @@ class WorkbenchConfig:
                     "proxy",
                     "timeout_s",
                     "max_tokens",
+                    "reasoning_effort",
                     "history_max_turns",
                     "history_max_tokens",
                     "strict_zdr",

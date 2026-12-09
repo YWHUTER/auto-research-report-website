@@ -70,6 +70,12 @@ def quality_projection(value):
         # Only requirement identifiers/reason codes belong in the directory, never prose.
         if any(not isinstance(item, str) or not CODE.fullmatch(item) for item in items):
             return unknown
+        if key == "reasonCodes" and "local_claims_need_review" in items:
+            # Keep an unresolved factual concern visible within the eight-code cap.
+            items = [
+                "local_claims_need_review",
+                *(item for item in items if item != "local_claims_need_review"),
+            ]
         codes[key] = list(
             dict.fromkeys(item[:MAX_QUALITY_TEXT_CHARS] for item in items[:MAX_QUALITY_ISSUES])
         )

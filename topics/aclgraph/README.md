@@ -17,7 +17,29 @@
 
 正文更改后运行 `npm run freeze:analysis`、`npm run prepare:feedback` 以及测试/构建门禁。必须追加新 hash 并更新生成指针；旧 analysis-text、feedback documents/media、6 份 MOD bundle、68 版日报、8 版学术稿、3 版工程稿的所有旧文件不得覆写或删除。首页继续通过 #204 的统计虚拟模块取得计数，不重新加载完整 ACL 数据。
 
-本轮纠偏及固定来源见 [`aclgraph-issue160-audit-20261209.md`](../../docs/topic-reviews/aclgraph-issue160-audit-20261209.md)。#161 的机制图和逐题阅读留待独立 PR2；11 月 18 日审计保留原文，本轮没有覆盖它。
+三步已分别处理证据纠偏、逐题阅读与机制图、候选索引对账。#248 的六题共 55 张卡（26 论文、29 PR），#250 已整合逐题阅读与机制图；数量只描述本次快照，不是后续配额。问题与结论仍来自三份 JSON，`aclgraph-readings/*` 维护对象、坐标、关系与阅读位置，不能另写一套结论。详见 [`aclgraph-issue160-audit-20261209.md`](../../docs/topic-reviews/aclgraph-issue160-audit-20261209.md) 和 [`aclgraph-pr2-integration-20261209.md`](../../docs/topic-reviews/aclgraph-pr2-integration-20261209.md)；11 月 18 日审计保留原文。
+
+## 候选证据索引对账（2026-12-09）
+
+`public/word-reports/topics.json` 的 ACL Graph `entries` 是可追溯到真实日报的发现线索；`candidates.json` 明确选择 11 月 12 日以后新增的 23 条候选及理由。生成器保留原 11 条，共 34 个 repo＋PR 去重候选（19 Ascend、15 vLLM）。这些候选尚待一手复核，不代表 34 个已确认研究问题，也不是穷尽全部图相关日报条目。
+
+`coverage` 描述核对过的当前日报归档：2026-10-22 至 12-06，44 个实际归档日、46 个日历日，1,151 条流程记录、1,119 个独立 PR。12 月 3、4 日不在该目录中，不算已覆盖日报；覆盖条数与选入的 34 条候选是两个口径。`counts` 只统计 `entries`。
+
+`evidenceIndex` 将当前 55 张卡逐一关联身份，29 个 PR 中 20 个有真实日报主条目、3 个仅有外部一手证据、6 个仅有尚未登记固定版本的专题卡。8 个 PR 继承 PR1 的固定版本核验记录（可同时有日报入口），其余不冒充本轮已核验。`primaryEvidence` 保留固定 head、核验日期、条件与原链接；本次只做索引对账，没有重新读取上游最新状态。
+
+Ascend #22737、#23481、#23804 只登记为 `external_primary`，没有 `day/version/stage/number` 日报定位，`dailyOccurrences` 为空；不得伪造日报章节或 `flow-index.json` 行。该索引不反写旧 `survey`、工程报告或论文。需要真正重写旧导读时，仍走下文的原子导入流程。
+
+```powershell
+python -X utf8 scripts/aclgraph_curation.py
+python -X utf8 scripts/aclgraph_curation.py --check
+python -X utf8 -m unittest discover -s scripts -p "test_aclgraph_curation.py"
+npm run check:topic-survey
+npm run prepare:feedback
+```
+
+生成器先重建并核对真实日报流程，再投影候选、统计和当前卡片来源；`--check` 已纳入专题门禁。新日报或卡片变化后重新对账，新增候选须明确编辑 `candidates.json`，不能靠改覆盖日期伪装更新。官方反馈发布只追加新 hash，保留所有旧入口。
+
+首页统计继续由 `vite.config.ts` 的 `virtual:aclgraph-summary` 从当前三份 JSON 派生，不把 34 条线索当作 29 张 PR 卡。社区语料白名单继续以三份分析 JSON 为 ACL 来源，排除 `topics.json` 中的 ACL 发现台账和冻结稿，避免重复身份或把未审线索当成当前证据；没有新增运行时 JSON 内容源，无须扩大白名单或修改 `community-corpus.mjs` 的抽取行为。
 
 ## 旧精简导读维护与 v5 CSUR 冻结资源
 

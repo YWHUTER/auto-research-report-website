@@ -2,9 +2,72 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const digest = /^[a-f0-9]{64}$/;
+
+export function isPinnedPublicRoute(route) {
+  if (typeof route !== "string" || !route.startsWith("/") || route.startsWith("//")) return false;
+  const url = new URL(route, "https://reader.invalid");
+  if (url.hash || url.pathname !== route.split("?")[0]) return false;
+  const name = /^\/group-mods(?:\/[a-z0-9-]+)?$/.test(url.pathname) ? "snapshot" :
+    /^\/reports\/\d{4}-\d{2}-\d{2}$/.test(url.pathname) ||
+    (/^\/topics\/[a-z0-9-]+$/.test(url.pathname) && url.searchParams.get("view") === "report")
+      ? "version" : null;
+  return name !== null && url.searchParams.getAll(name).length === 1 &&
+    digest.test(url.searchParams.get(name) ?? "");
+}
+
+// Input files may legitimately have changed since publication; the old index and
+// its receipt must still agree before they can define historical URL identities.
+export async function previousPublicIndex(base = root) {
+  const dir = join(base, "public/feedback-pages");
+  const optional = async name => readFile(join(dir, name)).catch(error => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  const [bytes, receiptBytes] = await Promise.all([optional("index.json"), optional("release.json")]);
+  if (!bytes && !receiptBytes) return {};
+  if (!bytes || !receiptBytes) throw Error("Incomplete previous public publication");
+  const receipt = JSON.parse(receiptBytes);
+  if (receipt.index !== sha256(bytes) || !digest.test(receipt.inputs ?? ""))
+    throw Error("Previous public publication index does not match its receipt");
+  const index = JSON.parse(bytes);
+  if (!index || Array.isArray(index) || typeof index !== "object" ||
+      Object.values(index).some(value => typeof value !== "string" || !digest.test(value)))
+    throw Error("Invalid previous public publication index");
+  return index;
+}
+
+// Preserve the historical archive, not the pixels of today's renderer. Never
+// infer cross-page image equality from a DOM fingerprint (CSS is not in it).
+export async function preservedPublicVersion(document, previousIndex, base = root) {
+  const version = previousIndex[document.route];
+  if (!isPinnedPublicRoute(document.route) || version === undefined) return null;
+  const verified = async (folder, hash, extension) => {
+    if (typeof hash !== "string" || !digest.test(hash)) throw Error("Invalid historical public digest");
+    const path = join(base, "public/feedback-pages", folder, hash + extension);
+    const bytes = await readFile(path);
+    if (sha256(bytes) !== hash) throw Error("Historical public hash mismatch: " + path);
+    return bytes;
+  };
+  const previous = JSON.parse(await verified("documents", version, ".json"));
+  if (!Array.isArray(previous.blocks) || !previous.blocks.length)
+    throw Error("Invalid historical public document: " + document.route);
+  for (const block of previous.blocks) {
+    if (Object.hasOwn(block, "media")) await verified("media", block.media, ".png");
+  }
+  const identity = value => ({ ...value, blocks: value.blocks.map(block => {
+    const copy = { ...block };
+    if (Object.hasOwn(copy, "media")) copy.media = "archived-image";
+    return copy;
+  }) });
+  if (!isDeepStrictEqual(identity(previous), identity(document)))
+    throw Error("Historical public content changed at " + document.route + "; publish a new version instead.");
+  return version;
+}
 
 // Track published data and reader rendering, including newly added topic modules.
 // Workbench-only code, tests and generated archives do not define the public reader.

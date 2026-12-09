@@ -19,6 +19,7 @@ export type AclGraphModalNavScope = "problem" | "global";
 export type AclGraphCardModalProps = {
   entry: AclGraphModalEntry;
   brief?: LifecycleBrief;
+  generalTopic?: boolean;
   problemCardTotal: number;
   globalCardTotal: number;
   globalScopeLabel?: string;
@@ -67,7 +68,7 @@ function FieldGrid({ fields }: { fields: readonly (readonly [string, string])[] 
 
 export default function AclGraphCardModal({
   entry, brief, problemCardTotal, globalCardTotal, navScope, onNavScopeChange,
-  previous, next, onSelectEntry, onClose, globalScopeLabel = "全专题",
+  previous, next, onSelectEntry, onClose, globalScopeLabel = "全专题", generalTopic = false,
 }: AclGraphCardModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -174,8 +175,8 @@ export default function AclGraphCardModal({
               <AclGraphBadge badge={READ_DEPTH_BADGES[card.readDepth]} />
               {arxivUrl && <a className="acl-badge acl-tone-blue" href={arxivUrl} target="_blank" rel="noopener noreferrer">arXiv {card.arxivId}</a>}
             </> : <>
-              {card.state !== "closed" && <AclGraphBadge badge={VLLM_STATUS_BADGES[card.vllmStatus]} />}
-              <AclGraphBadge badge={ASCEND_APPLICABILITY_BADGES[card.ascendApplicability]} />
+              {!generalTopic && card.state !== "closed" && <AclGraphBadge badge={VLLM_STATUS_BADGES[card.vllmStatus]} />}
+              {!generalTopic && <AclGraphBadge badge={ASCEND_APPLICABILITY_BADGES[card.ascendApplicability]} />}
               <span className="acl-badge acl-tone-gray">{card.hardwareDependency}</span>
               <AclGraphBadge badge={formatPrStateBadge(card.state, card.mergedAt)} />
             </>}

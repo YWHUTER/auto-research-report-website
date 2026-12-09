@@ -53,15 +53,29 @@ ERROR_CODES = frozenset(
         "missing_api_key",
         "usage_unreconciled",
         "non_go_billing_source",
+        "empty_answer",
+        "truncated_empty_answer",
     }
 )
+ERROR_KINDS = ERROR_CODES | {"upstream_http_error", "connection_error", "stream_error"}
+FINISH_REASONS = frozenset({"stop", "length", "content_filter", "tool_calls", "function_call"})
+REASONING_EFFORTS = frozenset({"none", "low", "medium", "high"})
 
 
 class AnswerLLMError(ValueError):
     def __init__(
-        self, code="provider_unavailable", *, retryable=False, delivery_state="sent_unknown"
+        self,
+        code="provider_unavailable",
+        *,
+        retryable=False,
+        delivery_state="sent_unknown",
+        error_kind=None,
+        usage=None,
     ):
         self.code = code if code in ERROR_CODES else "provider_unavailable"
+        self.error_kind = error_kind if error_kind in ERROR_KINDS else self.code
+        # Only validated scalar receipt fields, never raw HTTP/parser exceptions.
+        self.usage = usage
         self.retryable = bool(retryable)
         self.delivery_state = (
             delivery_state
@@ -79,6 +93,7 @@ class AnswerLLMConfig:
     proxy: str | None = field(default=None, repr=False)
     timeout_s: float = 45.0
     max_tokens: int = 2048
+    reasoning_effort: str | None = field(default=None, repr=False)
     history_max_turns: int = 8
     history_max_tokens: int = 6000
     strict_zdr: bool = True
@@ -118,6 +133,11 @@ class AnswerLLMConfig:
                 raise ValueError
             object.__setattr__(self, "timeout_s", positive_seconds(self.timeout_s))
             object.__setattr__(self, "max_tokens", bounded_integer(self.max_tokens, 64, 16384))
+            if self.reasoning_effort is not None and (
+                not isinstance(self.reasoning_effort, str)
+                or self.reasoning_effort not in REASONING_EFFORTS
+            ):
+                raise ValueError
             object.__setattr__(
                 self, "history_max_turns", bounded_integer(self.history_max_turns, 0, 32)
             )
@@ -156,6 +176,24 @@ class AnswerLLMStreamChunk:
     cached_tokens: int = 0
     cost_nusd: int | None = None
     done: bool = False
+    finish_reason: str | None = None
+    reasoning_tokens: int | None = None
+    http_status: int | None = None
+    elapsed_ms: int | None = None
+
+    def diagnostics(self):
+        return {
+            name: getattr(self, name)
+            for name in (
+                "finish_reason",
+                "reasoning_tokens",
+                "http_status",
+                "elapsed_ms",
+                "input_tokens",
+                "output_tokens",
+            )
+            if getattr(self, name) is not None
+        }
 
 
 @dataclass(frozen=True)
@@ -165,6 +203,8 @@ class AnswerLLMResult:
     output_tokens: int | None = None
     cached_tokens: int = 0
     cost_nusd: int | None = None
+    finish_reason: str | None = None
+    reasoning_tokens: int | None = None
 
 
 class _PublicTransport(httpx.AsyncHTTPTransport):
@@ -231,7 +271,13 @@ def _usage(value, *, require_go=False):
             cost = int(number)
         except (ValueError, InvalidOperation):
             raise AnswerLLMError("invalid_response") from None
-    return dict(input_tokens=inp, output_tokens=out, cached_tokens=cached, cost_nusd=cost)
+    receipt = dict(input_tokens=inp, output_tokens=out, cached_tokens=cached, cost_nusd=cost)
+    details = value.get("completion_tokens_details")
+    reasoning = details.get("reasoning_tokens") if isinstance(details, dict) else None
+    # Optional diagnostics must neither expose text nor invalidate billable usage.
+    if type(reasoning) is int and 0 <= reasoning <= out:
+        receipt["reasoning_tokens"] = reasoning
+    return receipt
 
 
 class OpenAICompatibleAnswerLLMClient:
@@ -275,12 +321,20 @@ class OpenAICompatibleAnswerLLMClient:
         )
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
-        if self.config.model == "glm-5.3":
-            # Thinking shares the output cap with the visible answer. Bound it
-            # for normal answers and routing as well as JSON extraction.
-            payload["reasoning_effort"] = "low"
         if self.config.include_usage:
             payload["stream_options"] = {"include_usage": True}
+        effort = self.config.reasoning_effort
+        if effort is None:
+            if self.config.model == "glm-5.3":
+                # Bound thinking within the shared output cap for answers,
+                # routing and JSON extraction. Explicit configuration wins.
+                effort = "low"
+            elif (
+                self.config.base_url in ZDR_BASE_URLS and self.config.model == "deepseek-v4.1-flash"
+            ):
+                effort = "none"
+        if effort is not None:
+            payload["reasoning_effort"] = effort
         try:
             encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode()
         except (TypeError, ValueError, UnicodeError, RecursionError):
@@ -290,7 +344,15 @@ class OpenAICompatibleAnswerLLMClient:
         return payload
 
     async def stream(
-        self, messages, *, cancel_event=None, session_id=None, before_send=None, json_mode=False
+        self,
+        messages,
+        *,
+        cancel_event=None,
+        session_id=None,
+        before_send=None,
+        turn_id=None,
+        call_id=None,
+        json_mode=False,
     ):
         if not self.config.configured:
             raise AnswerLLMError("missing_api_key", retryable=True, delivery_state="not_sent")
@@ -298,34 +360,53 @@ class OpenAICompatibleAnswerLLMClient:
         if cancel_event is not None and cancel_event.is_set():
             raise asyncio.CancelledError
         queue = asyncio.Queue(maxsize=4)
+        receipt = {}
+        start = time.monotonic()
 
         async def produce():
+            failure = None
             try:
                 async with asyncio.timeout(self.config.timeout_seconds):
-                    await self._produce(payload, queue, before_send=before_send)
+                    await self._produce(payload, queue, receipt, before_send=before_send)
             except AnswerLLMError as exc:
                 # A fresh exception drops parser/HTTP exception context and its
                 # raw request/response references before crossing the boundary.
-                await queue.put(
-                    AnswerLLMError(
-                        exc.code, retryable=exc.retryable, delivery_state=exc.delivery_state
-                    )
+                failure = AnswerLLMError(
+                    exc.code,
+                    retryable=exc.retryable,
+                    delivery_state=exc.delivery_state,
+                    error_kind=exc.error_kind,
                 )
             except Exception as exc:
                 unsent = isinstance(
                     exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
                 )
-                await queue.put(
-                    AnswerLLMError(
-                        "timeout"
-                        if isinstance(exc, (TimeoutError, httpx.TimeoutException))
-                        else "provider_unavailable",
-                        retryable=True,
-                        delivery_state="not_sent" if unsent else "sent_unknown",
-                    )
+                timeout = isinstance(exc, (TimeoutError, httpx.TimeoutException))
+                failure = AnswerLLMError(
+                    "timeout" if timeout else "provider_unavailable",
+                    retryable=True,
+                    delivery_state="not_sent" if unsent else "sent_unknown",
+                    error_kind="timeout"
+                    if timeout
+                    else "connection_error"
+                    if unsent
+                    else "stream_error",
                 )
             finally:
-                LOG.info("answer_llm_request")
+                receipt["elapsed_ms"] = int((time.monotonic() - start) * 1000)
+                metadata = dict(
+                    receipt,
+                    stage="answer",
+                    model=self.config.model,
+                    turn_id=turn_id,
+                    call_id=call_id,
+                )
+                if failure is not None:
+                    metadata.update(error_code=failure.code, error_kind=failure.error_kind)
+                LOG.info("answer_llm_request", extra=metadata)
+            if failure is not None:
+                failure.usage = AnswerLLMStreamChunk(**receipt)
+                await queue.put(failure)
 
         producer = asyncio.create_task(produce())
         cancellation = (
@@ -354,7 +435,7 @@ class OpenAICompatibleAnswerLLMClient:
                     task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
 
-    async def _produce(self, payload, queue, *, before_send=None):
+    async def _produce(self, payload, queue, receipt, *, before_send=None):
         start = time.monotonic()
 
         def check_deadline():
@@ -382,6 +463,7 @@ class OpenAICompatibleAnswerLLMClient:
         ) as response:
             check_deadline()
             status = response.status_code
+            receipt["http_status"] = status
             if status != 200:
                 raise AnswerLLMError(
                     "rate_limited"
@@ -390,6 +472,7 @@ class OpenAICompatibleAnswerLLMClient:
                     if status in {401, 403}
                     else "provider_unavailable",
                     retryable=status in {408, 429} or status >= 500,
+                    error_kind="upstream_http_error",
                 )
             if response.headers.get("content-encoding", "identity").lower() not in {"", "identity"}:
                 raise AnswerLLMError("invalid_response")
@@ -399,7 +482,7 @@ class OpenAICompatibleAnswerLLMClient:
             ):
                 raise AnswerLLMError("invalid_response")
             buf, total = bytearray(), 0
-            usage, finished = {}, False
+            finished = False
             iterator = (
                 response.aiter_bytes() if response.is_stream_consumed else response.aiter_raw()
             )
@@ -427,7 +510,10 @@ class OpenAICompatibleAnswerLLMClient:
                     if data == b"[DONE]":
                         if not finished:
                             raise AnswerLLMError("invalid_response")
-                        await queue.put(AnswerLLMStreamChunk(done=True, **usage))
+                        # A definitive receipt is shared with optional consumers.
+                        # The answer generator validates body text after settlement.
+                        receipt["elapsed_ms"] = int((time.monotonic() - start) * 1000)
+                        await queue.put(AnswerLLMStreamChunk(done=True, **receipt))
                         return
                     try:
                         value = json.loads(data)
@@ -440,7 +526,7 @@ class OpenAICompatibleAnswerLLMClient:
                         }:
                             raise ValueError
                         if value.get("usage") is not None:
-                            usage = _usage(value["usage"], require_go=is_opencode)
+                            receipt.update(_usage(value["usage"], require_go=is_opencode))
                         choices = value.get("choices", [])
                         if not isinstance(choices, list) or len(choices) > 1:
                             raise ValueError
@@ -450,7 +536,13 @@ class OpenAICompatibleAnswerLLMClient:
                             if not isinstance(text, str):
                                 raise ValueError
                             text.encode("utf-8")
-                            if choice.get("finish_reason") is not None:
+                            finish_reason = choice.get("finish_reason")
+                            if finish_reason is not None:
+                                if not isinstance(finish_reason, str):
+                                    raise ValueError
+                                receipt["finish_reason"] = (
+                                    finish_reason if finish_reason in FINISH_REASONS else "other"
+                                )
                                 finished = True
                             if text:
                                 await queue.put(AnswerLLMStreamChunk(text=text))
@@ -461,7 +553,7 @@ class OpenAICompatibleAnswerLLMClient:
                 if len(buf) > self.config.max_line_bytes:
                     raise AnswerLLMError("response_too_large")
             check_deadline()
-            raise AnswerLLMError("provider_unavailable", retryable=True)
+            raise AnswerLLMError("provider_unavailable", retryable=True, error_kind="stream_error")
 
     async def complete(self, messages, **kwargs):
         pieces, last = [], AnswerLLMStreamChunk()
@@ -474,6 +566,8 @@ class OpenAICompatibleAnswerLLMClient:
             last.output_tokens,
             last.cached_tokens,
             last.cost_nusd,
+            last.finish_reason,
+            last.reasoning_tokens,
         )
 
 
@@ -707,8 +801,58 @@ def build_answer_generator(client, *, allow_fallback=True):
             service.ledger.mark_call_sent_unknown(call["call_id"])
             state.inflight_calls.add(call["call_id"])
         emitted = False
+        pieces = []
+        last = AnswerLLMStreamChunk()
+        reconciled = False
         send_error = None
         send_admitted = False
+
+        def record_diagnostics(receipt, error=None):
+            metadata = dict(
+                receipt.diagnostics(),
+                stage="answer",
+                model=client.config.model,
+                turn_id=state.turn_id,
+                call_id=call["call_id"],
+            )
+            if error is not None:
+                metadata.update(error_code=error.code, error_kind=error.error_kind)
+            service.journal.update_metadata(
+                state.owner_user_id, state.turn_id, answerDiagnostics=metadata
+            )
+            return metadata
+
+        async def record_usage(receipt):
+            nonlocal reconciled
+            if reconciled or receipt.input_tokens is None or receipt.cost_nusd is None:
+                return
+            completed = service.ledger.complete_call(
+                call["call_id"],
+                input_tokens=receipt.input_tokens,
+                output_tokens=receipt.output_tokens,
+                cached_tokens=receipt.cached_tokens,
+                cost_nusd=receipt.cost_nusd,
+            )
+            reconciled = True
+            # A paid optional tail still requires a fully completed main response.
+            if receipt.done and not _planning:
+                state.main_answer_reconciled = True
+            if not state.terminal:
+                await service.emit(
+                    state,
+                    "usage.recorded",
+                    dict(
+                        usageId=completed["usage_identity"],
+                        inputTokens=receipt.input_tokens,
+                        outputTokens=receipt.output_tokens,
+                        cachedTokens=receipt.cached_tokens,
+                        tokens=receipt.input_tokens + receipt.output_tokens,
+                        costNusd=receipt.cost_nusd,
+                        currency="USD",
+                        priceVersion=completed["price_version"],
+                        state="settled",
+                    ),
+                )
 
         def before_send():
             nonlocal send_error, send_admitted
@@ -724,6 +868,8 @@ def build_answer_generator(client, *, allow_fallback=True):
             cancel_event=context.cancel_event,
             session_id=context.session_id,
             before_send=before_send,
+            turn_id=state.turn_id,
+            call_id=call["call_id"],
         )
         # Keep the first token responsive, then coalesce tiny supplier deltas.
         # Each yield is durably journaled; per-token fsync on mounted storage can
@@ -732,32 +878,12 @@ def build_answer_generator(client, *, allow_fallback=True):
         last_flush = time.monotonic()
         try:
             async for chunk in stream:
-                if chunk.done and chunk.input_tokens is not None and chunk.cost_nusd is not None:
-                    completed = service.ledger.complete_call(
-                        call["call_id"],
-                        input_tokens=chunk.input_tokens,
-                        output_tokens=chunk.output_tokens,
-                        cached_tokens=chunk.cached_tokens,
-                        cost_nusd=chunk.cost_nusd,
-                    )
-                    if not _planning:
-                        state.main_answer_reconciled = True
-                    if not state.terminal:
-                        await service.emit(
-                            state,
-                            "usage.recorded",
-                            dict(
-                                usageId=completed["usage_identity"],
-                                inputTokens=chunk.input_tokens,
-                                outputTokens=chunk.output_tokens,
-                                cachedTokens=chunk.cached_tokens,
-                                tokens=chunk.input_tokens + chunk.output_tokens,
-                                costNusd=chunk.cost_nusd,
-                                currency="USD",
-                                priceVersion=completed["price_version"],
-                                state="settled",
-                            ),
-                        )
+                last = chunk
+                if chunk.done:
+                    await record_usage(chunk)
+                    record_diagnostics(chunk)
+                if chunk.text:
+                    pieces.append(chunk.text)
                 buffered += chunk.text
                 if buffered and (
                     not emitted
@@ -777,11 +903,15 @@ def build_answer_generator(client, *, allow_fallback=True):
                 service.verify_sources(state, state.source_ids)
                 emitted = True
                 yield {"text": buffered}
-            if not emitted:
+            if not "".join(pieces).strip():
                 # Authoritative usage above remains settled. An empty provider
                 # answer is not a successful user turn, and must not be retried
                 # implicitly or replaced by an invented answer.
-                raise fail("provider_unavailable")
+                raise AnswerLLMError(
+                    "truncated_empty_answer" if last.finish_reason == "length" else "empty_answer",
+                    delivery_state="completed",
+                    usage=last,
+                )
             yield {"citations": list(evidence.citations)}
         except asyncio.CancelledError:
             if not send_admitted:
@@ -792,8 +922,14 @@ def build_answer_generator(client, *, allow_fallback=True):
                 service.ledger.mark_call_provably_unsent(call["call_id"])
             if send_error is not None:
                 raise send_error from None
+            receipt = exc.usage or AnswerLLMStreamChunk()
+            # A failed answer can still have a definitive billable receipt.
+            # Missing receipt/cost stays sent_unknown; no request is resent.
+            await record_usage(receipt)
+            metadata = record_diagnostics(receipt, exc)
+            LOG.info("answer_llm_failure", extra=metadata)
             if allow_fallback and not _planning and exc.retryable and not emitted:
-                LOG.info("answer_llm_fallback")
+                LOG.info("answer_llm_fallback", extra=metadata)
                 await context.checkpoint()
                 yield deterministic_answer(evidence, tool)
             else:

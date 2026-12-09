@@ -765,7 +765,9 @@
   }
 }
 
-@media (max-width: 480px) {
+/* Once desktop navigation folds, allow the brand to yield space to the
+   account and its keyboard focus ring, including classic scrollbars. */
+@media (max-width: 1440px) {
   .site-header .site-brand {
     min-width: 0;
     flex-shrink: 1;

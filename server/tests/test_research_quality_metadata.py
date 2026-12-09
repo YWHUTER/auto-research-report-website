@@ -35,6 +35,48 @@ def quality_data(status="limited", **overrides):
     }
 
 
+@pytest.mark.parametrize("attempts", [24, 32, 64])
+@pytest.mark.parametrize("reason", ["page_limit", "filtered_candidates", "irrelevant_candidates"])
+def test_p2_receipts_survive_publication_quality_and_tree(env, attempts, reason):
+    from research_workbench.retrieval.tree_builder import build_report_tree
+
+    report = report_data(
+        quality=quality_data("limited", reasonCodes=["local_claims_need_review"]),
+        synthesisStatus="needs_review",
+        researchProcess={"model_attempts": 12, "maxModelAttempts": attempts},
+        candidateCoverage=[{"status": "limited", "reason": reason, "pageFetched": 2}],
+        coverageWarnings=["bounded candidate sampling"],
+        needsReview=[{"path": "sections[0]", "reasonCode": "unsupported_claim"}],
+        sections=[{"title": "完整正文", "needsReview": True, "body": "保留有依据的研究结论。"}],
+        review={"status": "needs_review", "issues": [{"reason": "局部数值需人工复核"}]},
+    )
+    bundle = env.publish(report=report)
+    job = env.research.get_job(OWNER, env.study["id"], bundle.job["id"])
+    assert job["qualityStatus"] == "limited" and job["bodyProduced"] is True
+    assert job["reasonCodes"] == ["local_claims_need_review"]
+    assert job["quality"]["issues"] == ["局部数值需人工复核"]
+    stream, _ = env.research.open_artifact(
+        OWNER, bundle.job["id"], "json", study_id=env.study["id"]
+    )
+    with stream:
+        restored = json.load(stream)
+    assert restored == report
+    tree = build_report_tree(restored, report_id=bundle.job["id"])
+    document = tree.at_level(1)[0]
+    assert document.metadata["candidateCoverage"][0]["reason"] == reason
+    assert document.metadata["needsReview"] is True
+    assert any("保留有依据" in node.body for node in tree.nodes)
+    assert any(node.metadata.get("needsReview") is True for node in tree.nodes)
+
+
+def test_local_claim_review_reason_survives_first_eight_code_limit():
+    result = metadata(
+        quality_data(reasonCodes=[f"warning_{i}" for i in range(10)] + ["local_claims_need_review"])
+    )
+    assert len(result["reasonCodes"]) == 8
+    assert result["reasonCodes"][0] == "local_claims_need_review"
+
+
 @pytest.fixture
 def env(tmp_path):
     world = World(tmp_path / "quality-world", version=4)

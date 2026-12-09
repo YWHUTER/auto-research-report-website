@@ -12,3 +12,8 @@ for (const topic of ["aclgraph", "speculative-decoding"]) {
 const parallel = spawnSync(process.execPath, ["scripts/build-distributed-parallel.mjs", "--check"], { stdio: "inherit" });
 if (parallel.error) throw parallel.error;
 if (parallel.status !== 0) process.exit(parallel.status ?? 1);
+
+const aclgraph = spawnSync(process.platform === "win32" ? "python" : "python3",
+  ["-X", "utf8", "scripts/aclgraph_curation.py", "--check"], { stdio: "inherit" });
+if (aclgraph.error) throw aclgraph.error;
+if (aclgraph.status !== 0) process.exit(aclgraph.status ?? 1);

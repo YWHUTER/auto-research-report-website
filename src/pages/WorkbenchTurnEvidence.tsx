@@ -40,7 +40,7 @@ export default function WorkbenchTurnEvidence({ turnId, load, onOpenReport }: {
             <p>{hit.text}</p>
             <div className="wb-agent-actions">{hit.reportId && onOpenReport && <button type="button" onClick={() => onOpenReport(hit.reportId!, hit.sectionId)}>查看来源章节</button>}
             {hit.url && isSafeHttpUrl(hit.url) && <a href={hit.url} target="_blank" rel="noopener noreferrer">打开原始来源</a>}
-            {hit.reportUrl && /^\/#\/reports\/\d{4}-\d{2}-\d{2}\?section=[A-Za-z0-9_-]+$/.test(hit.reportUrl) && <a href={hit.reportUrl}>打开公开日报</a>}</div>
+            {hit.reportUrl && /^\/#\/reports\/\d{4}-\d{2}-\d{2}\?section=[A-Za-z0-9_-]+$/.test(hit.reportUrl) && <a href={hit.reportUrl} target="_blank" rel="noopener noreferrer">打开公开日报</a>}</div>
           </li>)}</ul>
         </>}
     </>}

@@ -276,7 +276,18 @@ export function normalizeAgentSessionDetail(value: unknown, expectedSessionId?: 
   return { ...value, messages, turns: turns.map(turn => normalizeAgentTurn(turn, sessionId)), turnsNextCursor: value.turnsNextCursor ?? null } as AgentSessionDetail;
 }
 
+export interface ResearchReportOrigin { sessionId: string; projectId: string | null; callId: string; }
 export class WorkbenchAgentApi extends AgentHttpClient {
+  getReportOrigin(projectId: string, jobId: string, signal?: AbortSignal): Promise<ResearchReportOrigin | null> {
+    return this.request(`/api/agent/projects/${agentPathId(projectId)}/jobs/${agentPathId(jobId)}/origin`, { signal, parse: value => {
+      if (!agentObject(value)) throw new Error("Invalid report origin");
+      if (value.source === null) return null;
+      if (!agentObject(value.source)) throw new Error("Invalid report origin");
+      const { sessionId, projectId, callId } = value.source;
+      const id = (value: unknown) => { const result = requiredString(value); agentPathId(result); return result; };
+      return { sessionId: id(sessionId), projectId: projectId === null ? null : id(projectId), callId: id(callId) };
+    } });
+  }
   listSessions(params: { studyId?: string | null; standaloneOnly?: boolean; limit?: number; offset?: number } = {}, signal?: AbortSignal): Promise<AgentSessionListPage> {
     return this.request(`/api/agent/sessions${agentQuery(params)}`, { signal });
   }

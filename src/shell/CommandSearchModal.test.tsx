@@ -57,6 +57,20 @@ describe("command search loaded topics and fallback", () => {
 });
 
 describe("pure command search query filtering", () => {
+  it.each([
+    ["EngineTailor", "engine-architecture", "enginetailor"],
+    ["2611.37129", "engine-architecture", "enginetailor"],
+    ["https://arxiv.org/pdf/2611.37129", "engine-architecture", "enginetailor"],
+    ["Atrex-Bench", "kernel-integration", "atrex"],
+    ["AKA", "kernel-integration", "atrex"],
+  ])("opens the RSI paper for %s", (query, problem, card) => {
+    for (const source of [topics, undefined]) {
+      const results = computeCommandSearchResults({ ...inputs, topics: source, query, category: "topic" });
+      const paper = results.find(row => row.id === `topic-rsi-card-${card}`);
+      expect(paper?.to).toBe(`/topics/rsi?view=analysis&problem=${problem}&card=${card}`);
+    }
+  });
+
   it.each(["loaded", "fallback"])("finds distributed parallel entry points and source cards with %s topics", mode => {
     const source = mode === "loaded" ? topics : undefined;
     for (const query of ["分布式并行计算优化", "PCP", "tensor parallelism", "data parallelism", "expert parallelism"]) {

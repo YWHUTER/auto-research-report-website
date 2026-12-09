@@ -21,6 +21,9 @@ import EngineeringTopicWorkbench, { EngineeringTopicCard } from "./EngineeringTo
 import PdDisaggregationTopic, { PdDisaggregationTopicCard, pdStats } from "./PdDisaggregationTopic";
 import InferenceDiagnosisTopic, { InferenceDiagnosisTopicCard } from "./InferenceDiagnosisTopic";
 import DistributedParallelTopic, { DistributedParallelTopicCard } from "./DistributedParallelTopic";
+import RsiTopic, { RsiTopicCard } from "./RsiTopic";
+import SparseKvTopic, { SparseKvTopicCard } from "./SparseKvTopic";
+import { sparseKvStats } from "./sparse-kv-data";
 
 export type Entry = {
   workId: string;
@@ -77,12 +80,13 @@ export default function TopicPages({ index, error }: { index?: TopicIndex; error
     if (t.id === "aclgraph") return sum + getAclGraphAnalysisStats().prs;
     if (t.id === "kv-quantization") return sum + kvQuantizationStats.prs;
     if (t.id === "pd-disaggregation") return sum + pdStats.prs;
+    if (t.id === "sparse-kv") return sum + sparseKvStats.prs;
     return sum + (t.counts?.total ?? 0);
   }, pipelineStats.prs);
 
   return (
     <div className="topic-page">
-      {topic && <RelatedGroupMods topicId={topic.id} />}
+      {topic && <RelatedGroupMods topicId={topic.id} hideEmpty={topic.id === "rsi"} />}
       {topic ? (
         view === "analysis-source" ? (
           <PinnedAnalysis topic={topic.id} version={query.get("version") ?? ""} />
@@ -104,6 +108,10 @@ export default function TopicPages({ index, error }: { index?: TopicIndex; error
           <KvQuantizationTopic topic={topic} />
         ) : topic.id === "pd-disaggregation" ? (
           <PdDisaggregationTopic topic={topic} />
+        ) : topic.id === "rsi" ? (
+          <RsiTopic topic={topic} />
+        ) : topic.id === "sparse-kv" ? (
+          <SparseKvTopic topic={topic} />
         ) : topic.academicPaper && (view !== "report" || !topic.report) ? (
           <TopicAcademicPaper key={topic.academicPaper.version} topic={topic} paper={topic.academicPaper} reportAvailable={index?.schemaVersion === 2 && Boolean(topic.report)} />
         ) : index?.schemaVersion === 2 && topic.report ? (
@@ -151,6 +159,10 @@ export default function TopicPages({ index, error }: { index?: TopicIndex; error
                 <KvQuantizationTopicCard key={row.id} topic={row} />
               ) : row.id === "pd-disaggregation" ? (
                 <PdDisaggregationTopicCard key={row.id} topic={row} />
+              ) : row.id === "rsi" ? (
+                <RsiTopicCard key={row.id} topic={row} />
+              ) : row.id === "sparse-kv" ? (
+                <SparseKvTopicCard key={row.id} topic={row} />
               ) : row.academicPaper ? (
                 <AcademicPaperCard key={row.id} topic={row} paper={row.academicPaper} />
               ) : row.report && index?.schemaVersion === 2 ? (
